@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 266">
+<title>Miolo, um cérebro de fones verdes</title>
+<g stroke="#102e2a" stroke-linejoin="round" stroke-linecap="round" stroke-width="8">
+ <path fill="#ffb5a3" d="M44 169Q16 140 38 103Q34 62 79 53Q95 15 144 31Q190 0 222 43Q265 43 270 86Q309 106 281 160L194 207L98 204Z"/>
+ <path fill="#138367" d="M211 91Q252 62 273 92L296 160Q302 199 265 209Q230 220 216 180Z"/>
+ <path fill="#ffac95" d="M48 116Q26 90 56 73Q69 43 106 53Q115 29 148 32Q185 19 200 53Q241 49 249 89Q277 113 258 139Q286 177 250 196Q241 226 207 222Q183 244 149 222Q112 243 89 214Q50 210 52 173Q22 154 48 116Z"/>
+ <path fill="#ffd0b8" stroke="none" d="M53 116Q28 94 63 74Q82 49 103 59L140 83L165 45L209 59Q240 53 245 97Q271 113 252 144Q272 162 253 179Q229 198 199 187Q161 209 137 190Q69 204 70 163Z"/>
+ <path fill="none" stroke-width="6.5" d="M48 116q16-22 36-12m22-51q-10 19 13 26m81-26q-12 6-12 20m61 16q-6-7-14-5M149 222q-1-7 5-12m53 12q-9-7-6-16"/>
+ <path fill="#24cd91" d="M62 113C39-1 182-32 249 51C147-11 91 50 92 112Z"/>
+ <path fill="none" stroke="#c7fb9e" stroke-width="4" d="M70 80Q78 19 159 18"/>
+ <rect fill="#15855f" x="27" y="112" width="89" height="115" rx="38" transform="rotate(-12 70 169)"/>
+ <rect fill="#3be39b" x="17" y="118" width="72" height="108" rx="33" transform="rotate(-12 53 172)"/>
+ <path fill="#ffed57" stroke-width="4" d="m54 141-20 36 17-3 3 27 19-39-15 3Z"/>
+ <path fill="#102e2a" stroke-width="5" d="M142 143q1-14 11-13t9 14v20q-2 12-12 11t-8-13Zm69-5q1-14 11-13t9 14v20q-2 12-11 11t-9-13Z"/>
+ <path fill="white" stroke="none" d="M147 140a4 4 0 1 0 8 0a4 4 0 1 0-8 0m69-5a4 4 0 1 0 8 0a4 4 0 1 0-8 0"/>
+ <path d="M177 174q9 10 19-1" fill="none" stroke-width="6"/>
+ <path d="m123 178 11-1m102-6 9-1" fill="none" stroke="#ff8168" stroke-width="8"/>
+</g></svg>

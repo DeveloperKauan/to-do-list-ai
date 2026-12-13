@@ -1,0 +1,149 @@
+import { report } from './report.js';
+import { subjects, topics, bank, questions, essayTopic } from './demo.js';
+import { state, diagnostic, overview, persistent, correct } from './state.js';
+import { action, link, icon, mascot, safe, kicker, tutorButton } from './ui.js';
+const title = (tag, t, desc, i) => `<div class="intro">${kicker(tag, i)}<h1>${t}</h1><p>${desc}</p></div>`;
+const date = (t) => new Date(t).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' });
+const square = (i) => `<span class="square">${icon(i)}</span>`;
+const tag = (l) => `<span class="tag ${l.stage}">${l.label}</span>`;
+const done = () => state.run.length === diagnostic.length;
+const stats = () => {
+  const attempts = state.answers.length;
+  const seen = overview().filter((l) => l.last);
+  return `<div class="stats">${[
+    [attempts, 'Respostas', 'layers'],
+    [seen.filter((l) => l.stage === 'rever').length, 'Para rever', 'rotate-ccw'],
+    [state.read.length, 'Aulas lidas', 'book-open'],
+  ]
+    .map(([n, t, i]) => `<div>${icon(i)}<b>${n}</b>${t}</div>`)
+    .join('')}</div>`;
+};
+const focusList = (list) =>
+  list
+    .map(
+      (l) =>
+        `<a class="item" href="#aula/${l.id}">${square(l.icon)}<div><small>${l.subject}</small><strong>${l.title}</strong></div>${tag(l)}${icon('chevron-right')}</a>`,
+    )
+    .join('');
+export function dashboard(result = false) {
+  const list = overview();
+  const main = list[0];
+  const started = state.run.length > 0;
+  const any = state.answers.length > 0;
+  const showDiagnostic = (!done() && (started || !any)) || (!result && !!state.pending);
+  const n = state.run.filter(correct).length;
+  return `<div class="between lead"><div>${kicker(result ? 'Seu diagnóstico' : 'Meu cursinho', 'graduation-cap')}<h1>${result ? 'Você acertou ' + n + ' de ' + diagnostic.length + '.' : 'Bora estudar?'}</h1></div>
+ ${result ? link('painel', 'Meu painel', 'arrow-up-right', 'outline small') : `<label class="goal">Objetivo<select id="goal">${['Vestibulares', 'ENEM', 'Provão Paulista', 'Fuvest', 'Unicamp', 'Unesp'].map((s) => `<option ${s === state.goal ? 'selected' : ''}>${s}</option>`).join('')}</select></label>`}</div>
+ <div class="layout">
+ <div class="stack">
+ <section class="focus panel">
+ <div>${kicker(showDiagnostic ? (started ? 'Em andamento' : 'Comece aqui') : main.stage === 'rever' ? 'Sua prioridade' : 'Próximo passo', 'target')}
+ <h2>${showDiagnostic ? (started ? 'Retome de onde parou.' : 'Encontre seu foco.') : main.title}</h2>
+ <p>${showDiagnostic ? (state.pending ? 'Sua correção está aberta. Continue para ver o próximo passo.' : started ? state.run.length + ' de 8 questões respondidas. Seu próximo assunto é ' + topics[diagnostic[state.run.length].topic].title + '.' : 'Teste oito disciplinas e veja o que vale revisar primeiro.') : main.reason}</p>
+ ${showDiagnostic ? link('diagnostico', started ? 'Continuar diagnóstico' : 'Fazer diagnóstico') : link('aula/' + main.id, main.stage === 'rever' ? 'Revisar agora' : 'Abrir aula')}</div>${mascot}</section>
+ ${
+   result
+     ? report()
+     : `<section class="panel"><div class="between"><h3>${any ? 'Por onde seguir' : 'Conheça as aulas'}</h3>${link('aulas', 'Ver todas', 'arrow-right', 'plain small')}</div>
+ ${focusList(list.filter((l) => showDiagnostic || l !== main).slice(0, 3))}</section>`
+ }
+ </div>
+ <aside class="stack">
+ <section class="panel">${kicker('Seu ritmo', 'chart-no-axes-column')}${stats()}${done() && !result ? link('resultado', 'Raio X do diagnóstico', 'chart-no-axes-column', 'soft full') : ''}${link('progresso', 'Ver meu progresso', 'arrow-right', 'outline full')}</section>
+ <section class="panel peach">${kicker('Miolo · Tutor de IA', 'sparkles')}<h3>Ficou com dúvida?</h3><p>${any ? 'Explore a sugestão de ' + main.title + ' com o Miolo.' : 'Veja como usar o cursinho e tirar dúvidas durante a prática.'}</p>${tutorButton()}</section>
+ </aside>
+ </div>
+ <div class="between note"><span>Prévia · As sugestões mostram primeiro o que você errou e depois o que acertou com dica.</span>
+ ${result ? action('restart', 'Refazer diagnóstico', 'rotate-ccw', 'plain') : link(done() ? 'resultado' : 'diagnostico', done() ? 'Ver diagnóstico' : 'Ir ao diagnóstico', 'arrow-right', 'plain')}</div>
+ ${remember()}`;
+}
+export const filters = { subject: '', status: '', search: '' };
+const norm = (s) =>
+  s
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+export function catalog(exercises) {
+  const options = exercises
+    ? ['Salvas', 'Para rever', 'Não resolvidas', 'Resolvidas']
+    : ['Para rever', 'Lidas', 'Não lidas'];
+  return `${exercises ? title('Prática', 'Banco de questões', 'Teste os exemplos, guarde os favoritos e volte aos erros.', 'layers') : title('Cursinho', 'Aulas', 'Escolha uma dúvida para começar. Cada aula termina com uma questão comentada.', 'book-open')}
+ <div class="filters"><label class="search">${icon('search')}<input id="search" aria-label="Buscar conteúdo" placeholder="Buscar assunto ou disciplina" type="search" value="${safe(filters.search)}"></label>
+ ${[
+   ['subject', subjects, 'Todas as disciplinas'],
+   ['status', options, exercises ? 'Todas as questões' : 'Todas as aulas'],
+ ]
+   .map(
+     ([key, items, all]) =>
+       `<select id="${key}" aria-label="${all}"><option value="">${all}</option>${items.map((x) => `<option ${x === filters[key] ? 'selected' : ''}>${x}</option>`).join('')}</select>`,
+   )
+   .join('')}</div>
+ <div id="results">${matches(exercises)}</div>`;
+}
+export const bookmark = (q) =>
+  `<button type="button" class="save" aria-label="Salvar questão" data-act="save-${q.id}" aria-pressed="${state.bookmarks.includes(q.id)}">${icon('bookmark')}</button>`;
+export function matches(exercises) {
+  const list = overview().filter((l) => {
+    const read = state.read.includes(l.id);
+    return (
+      (!filters.subject || filters.subject === l.subject) &&
+      (!filters.status ||
+        {
+          Salvas: state.bookmarks.includes(l.sample.id),
+          'Para rever': l.stage === 'rever',
+          'Não resolvidas': !l.last,
+          Resolvidas: !!l.last,
+          Lidas: read,
+          'Não lidas': !read,
+        }[filters.status]) &&
+      norm([l.subject, l.title, l.lead, exercises ? l.sample.text : ''].join(' ')).includes(
+        norm(filters.search.trim()),
+      )
+    );
+  });
+  return `<p class="fine" role="status">${list.length} ${list.length === 1 ? 'exemplo' : 'exemplos'} · Prévia do cursinho</p>${list.length ? `<div class="${exercises ? 'stack' : 'grid'}">${list.map((l) => (exercises ? `<article class="panel exercise"><a href="#questao/${l.sample.id}"><div class="row"><b>${l.subject} · ${l.title}</b>${tag(l)}</div><p>${l.sample.text}</p><strong>${l.last ? 'Refazer' : 'Resolver'} ${icon('arrow-right')}</strong></a>${bookmark(l.sample)}</article>` : `<a href="#aula/${l.id}" class="tile"><div class="between">${square(l.icon)}${state.read.includes(l.id) ? '<span class="tag acerto">Lida</span>' : tag(l)}</div><small>${l.subject}</small><h3>${l.title}</h3><p>${l.lead}</p>${icon('arrow-right')}</a>`)).join('')}</div>` : `<div class="empty">${mascot}<h3>Nada por aqui ainda.</h3>${action('clear', 'Limpar filtros', 'rotate-ccw')}</div>`}`;
+}
+export function lesson(l) {
+  const q = bank.find((q) => q.topic === l.id);
+  const read = state.read.includes(l.id);
+  return `${link('aulas', 'Todas as aulas', 'arrow-left', 'back plain')}
+ <div class="layout"><article class="panel reader">${kicker(l.subject, l.icon)}<h1>${l.title}</h1>
+ <h3>${l.lead}</h3><p>${l.body}</p>
+ <div class="formula">${l.rule}</div>
+ <h3>Exemplo resolvido</h3><p>${l.example}</p>
+ <div class="talk">${mascot}<div><b>De olho na prova</b><br>${l.trap}</div></div>
+ <div class="row">${link('questao/' + q.id, 'Praticar agora')}${action('read', read ? 'Lida · Desmarcar' : 'Marcar como lida', 'check', 'plain')}</div></article>
+ <aside class="stack">
+ <section class="panel peach">${kicker('Miolo · Prévia', 'sparkles')}<h3>Quer outro jeito de entender?</h3>${tutorButton()}</section>
+ <section class="panel"><label for="notes"><strong>Minhas anotações</strong></label><textarea id="notes" rows="6" maxlength="3000" placeholder="Explique com suas palavras…">${safe(state.notes[l.id] || '')}</textarea><small>${persistent ? 'Neste navegador' : 'Nesta aba'} · <a href="#progresso">Meus dados</a></small></section>
+ </aside></div>`;
+}
+export const remember = () =>
+  `<label class="remember"><input id="remember" type="checkbox" ${persistent ? 'checked' : ''}><span><b>Salvar neste navegador</b><small>${persistent ? 'Seu progresso e seus textos ficam neste aparelho. Desmarque para manter só nesta aba.' : 'Por enquanto, tudo fica só nesta aba. Ative em um aparelho pessoal para voltar depois.'}</small></span></label>`;
+export function progress() {
+  const list = overview().filter((l) => l.last);
+  const count = list.filter((l) => correct(l.last)).length;
+  const notes = Object.entries(state.notes).filter(([id, n]) => topics[id] && n.trim());
+  return `${title('Desempenho', 'Seu progresso', 'Veja sua última tentativa em cada assunto e escolha o que retomar.', 'chart-no-axes-column')}
+ <div class="layout"><div class="stack"><section class="panel"><h3>Mapa de habilidades</h3>
+ ${list.length ? `<p>${count} acertos nos ${list.length} assuntos praticados</p><progress value="${count}" max="${list.length}" aria-label="Assuntos com acerto"></progress>${focusList(list)}` : `<div class="empty">${mascot}<p>Responda ao diagnóstico para ver suas primeiras pistas.</p>${link('diagnostico', 'Começar')}</div>`}</section>
+ ${notes.length ? `<section class="panel"><h3>Meu caderno</h3>${notes.map(([id, n]) => `<a class="item" href="#aula/${id}"><div><b>${topics[id].title}</b><p>${safe(n)}</p></div>${icon('arrow-up-right')}</a>`).join('')}</section>` : ''}
+ </div><aside class="stack"><section class="panel">${kicker('Histórico', 'clock')}${stats()}${state.answers
+   .slice(-5)
+   .reverse()
+   .map(
+     (a) =>
+       `<a class="item" href="#questao/${a.id}">${icon(correct(a) ? 'circle-check' : 'rotate-ccw')}<div>${topics[questions[a.id].topic].title}</div><small>${date(a.time)}</small></a>`,
+   )
+   .join('')}${link('questoes', 'Abrir questões', 'arrow-right', 'plain')}</section>
+ <section class="panel"><h3>Meus dados</h3>${remember()}${action('reset', 'Apagar meus dados', 'trash-2', 'plain')}</section></aside></div>`;
+}
+export function writing() {
+  return `${title('Laboratório de escrita', 'Redação', 'Escreva no seu ritmo e use o roteiro do Miolo para revisar.', 'notebook-pen')}
+ <div class="layout"><article class="panel"><label for="essay">${kicker('Tema de prática', 'pencil')}<span class="topic">${essayTopic}</span></label><textarea rows="14" maxlength="6000" id="essay" placeholder="Escreva seu texto aqui…">${safe(state.essay)}</textarea><div class="between"><small id="count">${words()}</small>${action('download', 'Baixar texto', 'download', 'plain')}</div></article>
+ <aside class="stack"><section class="panel peach">${kicker('Revisão guiada', 'list-checks')}<h3>Releia seu texto</h3>
+ ${['Apresentei minha posição?', 'Expliquei como o exemplo sustenta a ideia?', 'Liguei os parágrafos?', 'Retomei a tese na conclusão?'].map((t, i) => `<label class="check"><input type="checkbox" data-check="${i}" ${state.checks.includes(i) ? 'checked' : ''}>${t}</label>`).join('')}
+ ${tutorButton()}</section>${remember()}</aside></div>`;
+}
+export const words = () =>
+  `${state.essay.match(/\S+/g)?.length || 0} palavras · ${state.essay.length}/6000 caracteres`;
