@@ -5,7 +5,7 @@ O Prepara é um cursinho digital independente para vestibulares. A primeira expe
 ## Começar pelo front-end entregue
 
 - Execute `python -m http.server 4173 --directory prepara` na raiz e abra [a página inicial](http://localhost:4173/). O front usa módulos ES e precisa de HTTP. Não há dependências de execução nem compilação.
-- Rode `node --test tests/prepara.test.mjs` com Node 24. Para publicar de forma independente, configure **outro projeto de hospedagem** com a pasta pública `prepara/`. Preserve a lista de tarefas e seu deploy na raiz. Não altere o Meu Provão.
+- Rode `node --test tests/prepara.test.mjs` com Node 24. O arquivo `netlify.toml` configura a publicação estática da pasta `prepara/` na raiz do domínio. Importe a branch `main` em um projeto Netlify próprio, sem comando de build. A To-Do List original permanece na branch `reserva-todo-list`; se seu deploy antigo ainda acompanha `main`, altere a branch de produção dele antes de publicar. Não altere o Meu Provão.
 - As URLs usam fragmentos. A landing é `#inicio`. A área do aluno começa em `#painel`. O caminho principal é `#diagnostico` → `#resultado` → `#aula/{id}` → `#questao/{id}`. Existem também `#aulas`, `#questoes`, `#redacao` e `#progresso`.
 - A prévia tem exemplos locais, respostas guiadas do Miolo e indicações ordenadas pela última tentativa. Não há IA generativa, banco definitivo, inferência estatística, autenticação, pagamentos, telemetria ou sincronização. A seleção de vestibular registra uma preferência visual. Não use a prévia para avaliar estudantes.
 - A sessão usa `sessionStorage` por padrão. A opção “Salvar neste navegador” move os dados para `localStorage`. O aluno pode apagá-los em Progresso. A chave exclusiva é `prepara:preview:1`. Descarte esses exemplos na migração para produção, sem enviá-los ao servidor.
@@ -68,4 +68,4 @@ Primeiro entregue um corte vertical de uma disciplina, com duas habilidades e ma
 - [ ] O tutor respeita a etapa, aponta a fonte da explicação e admite ausência de informação. A correção básica funciona com o provedor indisponível.
 - [ ] Busca, filtros, favoritos, notas e redação funcionam com catálogo real, estados vazios e falhas de rede.
 - [ ] Revalidar teclado, leitor de tela, zoom, redução de movimento, Android e Safari no iPhone. Testar telas de 320 a 1440 px e conexão lenta.
-- [ ] Confirmar isolamento de contas, exclusão de dados, limites de uso e ausência de segredos e gabaritos no cliente. Manter o aplicativo original da raiz funcionando.
+- [ ] Confirmar isolamento de contas, exclusão de dados, limites de uso e ausência de segredos e gabaritos no cliente. Manter o aplicativo original disponível na branch `reserva-todo-list`.
