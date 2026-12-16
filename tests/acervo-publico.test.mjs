@@ -10,9 +10,9 @@ const indice = abrirIndice(cadernos);
 
 test('o índice estático é reproduzível e não exporta chave, respostas ou manifesto', () => {
   execFileSync(process.execPath, [new URL('../pesquisa/gerar-acervo.mjs', import.meta.url).pathname,'--check']);
-  assert.deepEqual(cadernos.map(c => c.itens.length), [89,89,87,89,95,95,95,95]);
-  assert.equal(indice.itens.length, 734);
-  assert.equal(new Set(indice.itens.map(o => o.id)).size, 734);
+  assert.deepEqual(cadernos.map(c => c.itens.length), [89,89,87,89,95,95,95,95,89]);
+  assert.equal(indice.itens.length, 823);
+  assert.equal(new Set(indice.itens.map(o => o.id)).size, 823);
   for (const id of ['2023-164','2024-129','2025-123','2025-132','2025-174','2026-159']) {
     assert.ok(!indice.itens.some(o=>o.id===id));
   }
@@ -117,4 +117,13 @@ test('2023 dia 1 separa idiomas e não recoloca a anulada do dia 2', () => {
   assert.deepEqual(f({edicao:'2023',idioma:'Espanhol'}).itens.map(x=>x.pagina),[4,4,5,5,5]);
   assert.deepEqual(f({edicao:'2023',idioma:'Inglês'}).itens.map(x=>x.pagina),[2,2,2,3,3]);
   assert.equal(indice.itens.some(x=>x.id==='2023-164'),false);
+});
+
+
+test('2022 D2: a 141 do azul permanece consultável, a 157 anulada não entra', () => {
+  const total = buscar(indice,new URLSearchParams({edicao:'2022',dia:'2º dia'})).total;
+  assert.equal(total,89);
+  assert.equal(indice.itens.find(x=>x.id==='2022-141').url,
+    'https://download.inep.gov.br/enem/provas_e_gabaritos/2022_PV_impresso_D2_CD7.pdf#page=18');
+  assert.equal(indice.itens.some(x=>x.id==='2022-157'),false);
 });

@@ -28,7 +28,7 @@ def ir_questoes(pg):
 
 def ler(pg):
     ir_questoes(pg)
-    expect(pg.locator('.respostas h2')).to_have_text('734 questões')
+    expect(pg.locator('.respostas h2')).to_have_text('823 questões')
     sem_estouro(pg)
     pg.get_by_role('button', name='Próximas').click()
     expect(pg.get_by_role('button', name='Anteriores')).to_be_visible()
@@ -58,7 +58,7 @@ def ler(pg):
     busca.press('Enter')
     expect(pg.locator('.respostas h2')).to_have_text('0 questões')
     pg.get_by_role('button', name='Ver todas as questões').click()
-    expect(pg.locator('.respostas h2')).to_have_text('734 questões')
+    expect(pg.locator('.respostas h2')).to_have_text('823 questões')
     pg.locator('.ficha a').first.click()
     url = pg.url
     pg.reload()
@@ -68,7 +68,7 @@ def ler(pg):
 
 def ler_2026(pg):
     ir_questoes(pg)
-    expect(pg.locator('.respostas h2')).to_have_text('734 questões')
+    expect(pg.locator('.respostas h2')).to_have_text('823 questões')
     pg.locator('summary').press('Enter')
     pg.get_by_role('checkbox', name='2026 (184)').press('Space')
     pg.get_by_label('Disciplina', exact=True).select_option('Matemática')
@@ -90,7 +90,7 @@ def ler_2026(pg):
 
 def idiomas_2026(pg):
     ir_questoes(pg)
-    expect(pg.locator('.respostas h2')).to_have_text('734 questões')
+    expect(pg.locator('.respostas h2')).to_have_text('823 questões')
     pg.locator('summary').press('Enter')
     pg.get_by_role('checkbox', name='2026 (184)').press('Space')
     pg.get_by_label('Dia da prova', exact=True).select_option('1º dia')
@@ -153,6 +153,16 @@ def idiomas_2023(pg):
         sem_estouro(pg)
 
 
+def ler_2022(pg):
+    pg.goto(pg.url.split('#')[0] + '#questoes/2022-141')
+    expect(pg.locator('main h1')).to_contain_text('Enem 2022 · Questão 141')
+    assert pg.get_by_role('link', name='Abrir caderno oficial').get_attribute('href').endswith('/2022_PV_impresso_D2_CD7.pdf#page=18')
+    assert not pg.get_by_text('Conferir resposta').count()
+    sem_estouro(pg)
+    pg.goto(pg.url.split('#')[0] + '#questoes/2022-157')
+    expect(pg.locator('main h1')).to_have_text('Questão indisponível')
+
+
 def indisponivel(pg):
     pg.route('**/acervo-enem.json', lambda r: r.fulfill(status=503, body=''))
     pg.get_by_role('link', name='Questões de vestibular', exact=True).click()
@@ -160,7 +170,7 @@ def indisponivel(pg):
     assert pg.locator('.ficha, .exercise').count() == 0
     pg.unroute('**/acervo-enem.json')
     pg.get_by_role('button', name='Tentar de novo').click()
-    expect(pg.locator('.respostas h2')).to_have_text('734 questões')
+    expect(pg.locator('.respostas h2')).to_have_text('823 questões')
 
 
 def demonstracao(pg):
@@ -188,7 +198,7 @@ if __name__ == '__main__':
         browser = p.chromium.launch(executable_path=os.getenv('PREPARA_BROWSER'), args=['--disable-dev-shm-usage'])
         origem = 'http://127.0.0.1:' + str(srv.server_port) + '/'
         for largura in (320, 390, 768, 1280):
-            for ensaio in (ler, ler_2026, idiomas_2026, idiomas_2025, idiomas_2024, idiomas_2023, indisponivel, demonstracao):
+            for ensaio in (ler, ler_2026, idiomas_2026, idiomas_2025, idiomas_2024, idiomas_2023, ler_2022, indisponivel, demonstracao):
                 erros, requests = [], []
                 pg = browser.new_page(viewport=dict(width=largura, height=800),
                                       is_mobile=largura <= 390, has_touch=largura <= 390,
