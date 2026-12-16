@@ -1,0 +1,225 @@
+/* Somente o host do acervo importa esta folha, depois de style.css. */
+.acervo {
+  overflow-wrap: anywhere;
+}
+.acervo .entreTitulo,
+.acervo .linhaBusca,
+.acervo .recortes {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.acervo .entreTitulo {
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+.acervo .entreTitulo h1 {
+  flex: 1 1 8em;
+  font-size: clamp(1.9rem, 4.4vw, 3.45rem);
+}
+.acervo .entreTitulo .face {
+  width: clamp(52px, 13vw, 96px);
+  transform: rotate(8deg);
+}
+.acervo .entreTitulo select {
+  max-width: 23rem;
+}
+.acervo :is(.consultaLayout, .treinoLayout, .fichas, .refinar, .consulta) {
+  display: grid;
+  min-width: 0;
+  gap: 16px;
+}
+.acervo :is(.consultaLayout, .treinoLayout) {
+  align-items: start;
+}
+.acervo :is(.consultaLayout, .treinoLayout, .fichas) > * {
+  min-width: 0;
+}
+.acervo .linhaBusca {
+  flex-wrap: nowrap;
+}
+.acervo .linhaBusca label {
+  flex: 1;
+  padding-inline: 10px;
+  gap: 7px;
+}
+.acervo .linhaBusca .btn {
+  min-height: 48px;
+  padding: 10px;
+}
+.acervo .consulta {
+  border-color: var(--ink);
+  box-shadow: 3px 4px var(--ink);
+  margin-right: 4px;
+}
+.acervo .consulta details {
+  margin: 0;
+  padding: 0;
+  border-block: 1px solid var(--line);
+}
+.acervo .consulta details[open] {
+  padding-bottom: 16px;
+}
+.acervo .consulta summary {
+  min-height: 48px;
+  color: var(--green);
+}
+.acervo .consulta legend {
+  font-size: .9rem;
+  font-weight: 700;
+  padding: 0 0 6px;
+}
+.acervo .recortes {
+  gap: 6px;
+}
+.acervo .recortes label {
+  position: relative;
+  cursor: pointer;
+}
+.acervo .recortes input {
+  position: absolute;
+  opacity: 0;
+}
+.acervo .recortes span {
+  display: flex;
+  align-items: center;
+  padding: 8px 12px;
+  min-height: 44px;
+  border: 1px solid #82948e;
+  border-radius: 13px;
+  font-size: .91rem;
+  font-weight: 600;
+}
+.acervo .recortes input:checked + span {
+  background: var(--ink);
+  color: white;
+}
+.acervo .recortes input:focus-visible + span {
+  outline: 3px solid #006dd3;
+  outline-offset: 2px;
+}
+.acervo .respostas h2 {
+  font-size: 1.42rem;
+  margin: 10px 0 18px;
+}
+.acervo .fichas {
+  margin-bottom: 24px;
+}
+.acervo .ficha {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(16px, 2vw, 24px);
+}
+.acervo .ficha .row {
+  flex-wrap: nowrap;
+}
+.acervo .ficha .numero {
+  display: grid;
+  place-items: center;
+  min-width: 54px;
+  min-height: 54px;
+  background: #b1f4da;
+  border-radius: 50% 45% 48% 34%;
+  font: 800 .97rem/1.2 var(--heading);
+  letter-spacing: -.03em;
+}
+.acervo .ficha:nth-child(3n + 2) .numero {
+  background: var(--peach);
+}
+.acervo .ficha:nth-child(3n) .numero {
+  background: #fff3b3;
+}
+.acervo .ficha h3 {
+  margin-top: 4px;
+}
+.acervo .ficha p {
+  margin-block: 12px;
+}
+.acervo .ficha .between {
+  border-top: 1px solid var(--line);
+  margin-top: auto;
+  padding-top: 8px;
+}
+.acervo .ficha a {
+  padding-inline: 0;
+  color: var(--green);
+}
+.acervo .fonte {
+  position: relative;
+  padding-right: 20px;
+  background: #b1f4da;
+  border: var(--border);
+  margin-right: 5px;
+  box-shadow: var(--shadow);
+}
+.acervo .fonte .face {
+  position: absolute;
+  width: 21%;
+  max-width: 95px;
+  right: 4%;
+  top: 16px;
+  transform: rotate(9deg);
+}
+.acervo .fonte :is(h2, p, b) {
+  display: block;
+  max-width: 76%;
+  margin-block: 0 10px;
+  color: var(--ink);
+}
+.acervo .fonte h2 {
+  font-size: clamp(1.55rem, 3vw, 2.6rem);
+}
+.acervo .fonte a {
+  background: var(--yellow);
+  margin: 8px 0 14px;
+}
+.acervo .fonte small {
+  color: var(--ink);
+}
+.acervo .treino h2 {
+  margin: 6px 0 18px;
+  font-size: clamp(1.22rem, 2vw, 1.62rem);
+  line-height: 1.35;
+}
+.acervoContexto {
+  margin-top: -14px;
+  max-width: 74ch;
+}
+.acervo .consulta details {
+  border-bottom: 0;
+}
+.acervo .consulta details[open] {
+  padding-bottom: 0;
+}
+.acervo .consulta details > .between {
+  margin-top: 16px;
+}
+.acervo .respostas small + .fichas {
+  margin-top: 14px;
+}
+.acervo .fonte a.plain {
+  background: transparent;
+  box-shadow: none;
+  margin: 8px 0 0;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+@media (min-width: 620px) {
+  .acervo :is(.fichas, .refinar) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 920px) {
+  .acervo .consultaLayout {
+    grid-template-columns: minmax(320px, 30%) minmax(0, 1fr);
+    gap: 32px;
+  }
+  .acervo .treinoLayout {
+    grid-template-columns: 39% minmax(0, 1fr);
+    gap: 32px;
+  }
+  .acervo .refinar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

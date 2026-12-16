@@ -1,0 +1,68 @@
+const host = 'https://download.inep.gov.br';
+const catalogoInep = 'https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/provas-e-gabaritos';
+const texto = v => typeof v === 'string' && v.trim().length > 0 && v.length < 280;
+const cmp = new Intl.Collator('pt-BR', { numeric: true });
+const exigir = b => { if (!b) throw new Error('Acervo incompatível'); };
+
+export const campos = { edicao: 'Ano da prova', disciplina: 'Disciplina', assunto: 'Assunto', habilidade: 'Habilidade' };
+export const normal = s => String(s).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
+
+// Formato público e fechado. Não importar o carregador privado no navegador.
+export function abrirIndice(cadernos) {
+  exigir(Array.isArray(cadernos) && cadernos.length);
+  const edicoes = new Set();
+  const itens = [];
+  for (const caderno of cadernos) {
+    const { edicao, prova, itens: lista } = caderno;
+    const original = new URL(prova);
+    exigir(Object.keys(caderno).length === 3 && Number.isSafeInteger(edicao) &&
+      edicao >= 2000 && edicao < 2100 && !edicoes.has(edicao) && original.origin === host &&
+      original.href === host + '/enem/provas_e_gabaritos/' + edicao + '_PV_impresso_D2_CD7.pdf' &&
+      Array.isArray(lista) && lista.length > 0 && lista.length <= 90);
+    edicoes.add(edicao);
+    let ultima = 90;
+    for (const t of lista) {
+      exigir(Array.isArray(t) && t.length === 5);
+      const [numero, pagina, disciplina, assunto, habilidade] = t;
+      exigir(Number.isInteger(numero) && numero > ultima && numero <= 180 &&
+        Number.isInteger(pagina) && pagina >= 2 && pagina <= 31 && [disciplina, assunto, habilidade].every(texto));
+      ultima = numero;
+      const valores = { edicao: String(edicao), disciplina, assunto, habilidade };
+      itens.push({
+        id: edicao + '-' + numero, edicao, numero, pagina, disciplina, assunto, habilidade,
+        url: original.href + '#page=' + pagina, fonte: catalogoInep + '/' + edicao,
+        termos: normal([edicao, numero, disciplina, assunto, habilidade, 'ENEM'].join(' ')),
+        campos: Object.fromEntries(Object.entries(valores).map(([k,v]) => [k, [normal(v), v]])),
+      });
+    }
+  }
+  itens.sort((a,b) => b.edicao - a.edicao || a.numero - b.numero);
+  return { itens, edicoes: [...edicoes].sort((a,b) => b-a) };
+}
+
+// AND entre campos; OR ao marcar vários anos. Uma faceta ignora apenas a própria seleção.
+export function buscar(indice, consulta, cursor = 0) {
+  const palavras = normal(consulta.get('q') || '').split(/\s+/).filter(Boolean);
+  const ativos = Object.keys(campos).map(k => [k, consulta.getAll(k).map(normal)]).filter(([,v]) => v.length);
+  const encontrados = [];
+  const facetas = Object.fromEntries(Object.keys(campos).map(k => [k, new Map()]));
+  for (const item of indice.itens) {
+    if (!palavras.every(p => item.termos.includes(p))) continue;
+    const falhas = ativos.filter(([k, vs]) => !vs.includes(item.campos[k][0]));
+    if (falhas.length > 1) continue;
+    if (!falhas.length) encontrados.push(item);
+    for (const [k,map] of Object.entries(facetas)) {
+      if (falhas.length && falhas[0][0] !== k) continue;
+      const [norm, valor] = item.campos[k];
+      if (!map.has(norm)) map.set(norm, { valor, total: 0 });
+      map.get(norm).total++;
+    }
+  }
+  const total = encontrados.length, limite = 12;
+  return {
+    itens: encontrados.slice(cursor, cursor + limite), total,
+    proximo: cursor + limite < total ? cursor + limite : null,
+    facetas: Object.fromEntries(Object.entries(facetas).map(([k, m]) =>
+      [k,[...m.values()].sort((a,b) => k === 'edicao' ? b.valor-a.valor : cmp.compare(a.valor,b.valor))])),
+  };
+}

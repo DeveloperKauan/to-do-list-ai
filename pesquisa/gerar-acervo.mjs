@@ -1,0 +1,39 @@
+// Somente build/revisão. O deploy estático não executa carregadores nem abre chaves.
+import {createHash} from 'node:crypto';
+import {readFileSync, writeFileSync} from 'node:fs';
+import {carregarEnem2023D2Azul} from '../bases/enem/2023-regular-d2-c7/index.mjs';
+import {carregarEnem2024D2Azul} from '../bases/enem/2024-regular-d2-c7/index.mjs';
+import {carregarEnem2025D2Azul} from '../bases/enem/2025-regular-d2-c7/index.mjs';
+import {abrirIndice} from '../prepara/acervo-indice.js';
+
+const cadernos = [carregarEnem2023D2Azul(), carregarEnem2024D2Azul(), carregarEnem2025D2Azul()].map(registros => {
+  const { edicao } = registros[0];
+  const prova = registros[0].url.split('#')[0];
+  const itens = registros.map(r => {
+    if (r.edicao !== edicao || r.prova !== 'ENEM' || r.tipo !== 'objetiva' ||
+        r.correcao !== 'pendente' || r.resolucao !== 'pendente' ||
+        r.classificacao !== 'sugerida' || r.permissao !== 'metadados' || !r.publicado ||
+        r.trilhas.length !== 1 || r.url.split('#')[0] !== prova || !/#page=\d+$/.test(r.url)) {
+      throw new Error('Inclua apenas ocorrências públicas sem chave, solução ou anulação');
+    }
+    const { disciplina, assunto, habilidade } = r.trilhas[0];
+    return [Number(r.numero), Number(new URL(r.url).hash.slice(6)), disciplina, assunto, habilidade];
+  });
+  return { edicao, prova, itens };
+});
+abrirIndice(cadernos);
+const bytes = JSON.stringify(cadernos) + '\n';
+const sha = createHash('sha256').update(bytes).digest('hex');
+const json = new URL('../prepara/acervo-enem.json', import.meta.url);
+const manifesto = new URL('./acervo-enem.sha256', import.meta.url);
+const linha = sha + '  prepara/acervo-enem.json\n';
+
+if (process.argv[2] === '--check') {
+  if (readFileSync(json, 'utf8') !== bytes || readFileSync(manifesto, 'utf8') !== linha) {
+    throw new Error('Acervo público desatualizado: rode node pesquisa/gerar-acervo.mjs');
+  }
+} else {
+  writeFileSync(json, bytes);
+  writeFileSync(manifesto, linha);
+}
+console.log(cadernos.map(c => c.edicao + ': ' + c.itens.length).join(', ') + ' · ' + sha);

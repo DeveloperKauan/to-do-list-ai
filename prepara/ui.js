@@ -49,7 +49,7 @@ export function home(resume) {
  </div>
  <div class="strip"><div class="wrap features">
  ${[
-   ['Questões comentadas', 'layers'],
+   ['Questões de vestibular', 'layers'],
    ['Aulas rápidas', 'book-open'],
    ['Diagnóstico por habilidade', 'target'],
  ]
@@ -78,8 +78,8 @@ export function home(resume) {
    [
      'questoes',
      'layers',
-     'Treine com correção',
-     'Separe favoritas, refaça os erros e compare as alternativas.',
+     'Encontre questões do Enem',
+     'Filtre por ano, assunto ou habilidade e abra o caderno oficial na página certa.',
    ],
    [
      'redacao',

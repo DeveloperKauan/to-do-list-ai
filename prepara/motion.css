@@ -1,0 +1,97 @@
+/* Depois de style.css. O estado da resposta nunca depende da animação. */
+:is(.filters, [data-motion="filter"]) select:has(option[value=""]):not(:has(option[value=""]:checked)),
+:is(.filters, .consulta) .search:has(input:not(:placeholder-shown)) {
+  border-color: var(--green);
+  background-color: #ddf9eb;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Um gesto do Miolo, sem loop durante o estudo. */
+  .miolo,
+  .focus .face {
+    animation-iteration-count: 1;
+    animation-fill-mode: forwards;
+  }
+
+  /* A tela não desliza ao voltar à prova ou ao trocar o recorte. */
+  .workspace.acervo,
+  .workspace:has(.question, .filters),
+  .feedback .talk {
+    animation: none;
+  }
+
+  :is(.filters, .consulta) .search,
+  :is(.filters, [data-motion="filter"]) select,
+  .option,
+  [data-motion="option"] {
+    transition: border-color 110ms, background-color 110ms;
+  }
+
+  /* A cor da caixa muda de imediato, sem perder contraste no meio da troca. */
+  [data-motion="filter"] input[type="checkbox"] + span {
+    transition: scale 110ms var(--ease);
+  }
+  [data-motion="filter"] label:active input[type="checkbox"] + span {
+    scale: 0.97;
+  }
+
+  /* A marca acompanha a escolha. Restaurar uma escolha não a reanima. */
+  :is(.option, [data-motion="option"]) > input + :is(span, b) {
+    transition: scale 130ms var(--ease);
+  }
+  :is(.option, [data-motion="option"]) > input:enabled:checked + :is(span, b) {
+    scale: 1.06;
+  }
+
+  /* Não mover o texto nem o alvo de foco de scrollIntoView. */
+  :is(.feedback, [data-motion="feedback"]) .face {
+    animation: prepara-miolo 200ms var(--ease);
+  }
+  [data-motion="feedback"]:not(:empty):not(:has(.face)),
+  [data-motion="resume"]:focus:not(:has(.ico)) {
+    animation: prepara-tinta 150ms ease-out;
+  }
+
+  [data-motion="resume"]:focus .ico,
+  .focus [href="#diagnostico"] .ico {
+    animation: prepara-seta 180ms var(--ease);
+  }
+
+  /* Apenas o segmento atual; não repetir a barra inteira a cada resposta. */
+  .track .now,
+  [data-motion="progress"] {
+    transform-origin: left center;
+    animation: prepara-passo 180ms var(--ease);
+  }
+
+  .btn:enabled:active,
+  a.btn:active,
+  .tile:active {
+    transition-duration: 0s;
+  }
+
+  @keyframes prepara-miolo {
+    45% { transform: translateY(2px) rotate(-5deg); }
+  }
+  @keyframes prepara-tinta {
+    from { opacity: 0.86; }
+  }
+  @keyframes prepara-seta {
+    from { translate: -4px 0; }
+  }
+  @keyframes prepara-passo {
+    from { scale: 0.8 1; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* style.css desliga transições e animações, mas :hover e :active
+     ainda deslocavam os alvos instantaneamente. Manter cor, sombra e foco. */
+  :is(.btn, .tile, .mint, .outline, .primary):is(:hover, :active),
+  :is(.tile, .btn):hover > .ico {
+    transform: none !important;
+  }
+  .brand:hover .face {
+    transform: rotate(-9deg);
+  }
+}

@@ -10,7 +10,7 @@ export function practice({ q, exam, attempt, draft }) {
   const right = correct(attempt);
   const picked = attempt?.choice ?? draft.choice;
   return `<div class="narrow">
- <div class="between"><a class="btn plain" href="#${exam ? 'painel' : 'questoes'}">${icon('arrow-left')}${exam ? 'Pausar e sair' : 'Questões'}</a><span class="fine">${exam ? 'Diagnóstico · ' + (index + 1) + ' de ' + diagnostic.length : 'Prática livre'} · Prévia</span></div>
+ <div class="between"><a class="btn plain" href="#${exam ? 'painel' : 'exemplos'}">${icon('arrow-left')}${exam ? 'Pausar e sair' : 'Questões'}</a><span class="fine">${exam ? 'Diagnóstico · ' + (index + 1) + ' de ' + diagnostic.length : 'Prática livre'} · Prévia</span></div>
  ${exam ? `<div class="track" role="progressbar" aria-valuenow="${state.run.length}" aria-valuemax="${diagnostic.length}" aria-label="Progresso do diagnóstico">${diagnostic.map((_, i) => `<span class="${i < state.run.length ? 'complete' : i === index ? 'now' : ''}"></span>`).join('')}</div>` : ''}
  <article class="panel question">
  <div class="between">${kicker(l.subject + ' · ' + l.title, l.icon)}${bookmark(q)}</div>
@@ -25,7 +25,7 @@ export function practice({ q, exam, attempt, draft }) {
  <div class="talk ${right ? '' : 'review'}">${mascot}<div><h3>${right ? 'Acertou!' : 'Vamos rever?'}</h3>
  ${right ? '' : `<p>${q.choices[picked].reason}</p>`}<b>${letter(q.correct)} · ${q.choices[q.correct].text}</b><p>${q.solution}</p></div></div>
  <details><summary>Entender as outras alternativas</summary>${q.choices.map((c, i) => (i === q.correct || i === picked ? '' : `<p><b>${letter(i)}.</b> ${c.reason}</p>`)).join('')}</details>
- <div class="row">${exam ? action('next', last ? 'Ver meu resultado' : 'Próxima questão', 'arrow-right', 'primary') : link('aula/' + l.id, 'Revisar aula', 'book-open')}${tutorButton()}${exam ? '' : link('questoes', 'Mais questões', 'arrow-right', 'plain')}</div></section>`
+ <div class="row">${exam ? action('next', last ? 'Ver meu resultado' : 'Próxima questão', 'arrow-right', 'primary') : link('aula/' + l.id, 'Revisar aula', 'book-open')}${tutorButton()}${exam ? '' : link('exemplos', 'Mais exemplos', 'arrow-right', 'plain')}</div></section>`
      : `
  <div class="talk" id="hint" role="status" ${draft.showHint ? '' : 'hidden'}>${mascot}<div>${q.hint}</div></div>
  <div class="between actions">${action('hint', draft.showHint ? 'Ocultar dica' : 'Pedir uma dica', 'lightbulb', 'plain')}<button class="btn primary" ${picked == null ? 'disabled' : ''}>Conferir ${icon('check')}</button></div>`

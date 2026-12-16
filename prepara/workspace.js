@@ -67,7 +67,8 @@ export function catalog(exercises) {
   const options = exercises
     ? ['Salvas', 'Para rever', 'Não resolvidas', 'Resolvidas']
     : ['Para rever', 'Lidas', 'Não lidas'];
-  return `${exercises ? title('Prática', 'Banco de questões', 'Teste os exemplos, guarde os favoritos e volte aos erros.', 'layers') : title('Cursinho', 'Aulas', 'Escolha uma dúvida para começar. Cada aula termina com uma questão comentada.', 'book-open')}
+  return `${exercises ? title('Demonstração', 'Questões de exemplo', 'Teste a prática com correção na prévia. Para questões reais, consulte o acervo.', 'layers') : title('Cursinho', 'Aulas', 'Escolha uma dúvida para começar. Cada aula termina com uma questão comentada.', 'book-open')}
+ ${exercises ? link('questoes', 'Ver questões de vestibular', 'arrow-right', 'plain small') : ''}
  <div class="filters"><label class="search">${icon('search')}<input id="search" aria-label="Buscar conteúdo" placeholder="Buscar assunto ou disciplina" type="search" value="${safe(filters.search)}"></label>
  ${[
    ['subject', subjects, 'Todas as disciplinas'],
@@ -135,7 +136,7 @@ export function progress() {
      (a) =>
        `<a class="item" href="#questao/${a.id}">${icon(correct(a) ? 'circle-check' : 'rotate-ccw')}<div>${topics[questions[a.id].topic].title}</div><small>${date(a.time)}</small></a>`,
    )
-   .join('')}${link('questoes', 'Abrir questões', 'arrow-right', 'plain')}</section>
+   .join('')}${link('exemplos', 'Abrir questões de exemplo', 'arrow-right', 'plain')}</section>
  <section class="panel"><h3>Meus dados</h3>${remember()}${action('reset', 'Apagar meus dados', 'trash-2', 'plain')}</section></aside></div>`;
 }
 export function writing() {

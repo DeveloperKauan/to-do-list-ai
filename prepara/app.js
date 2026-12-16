@@ -6,7 +6,7 @@ import { practice, tutorContent } from './practice.js';
 
 const main = $('main');
 const dialog = $('#tutor');
-let page, context, options, toastTimer;
+let page, context, options, toastTimer, acervo;
 const has = (dict, key) => Object.hasOwn(dict, key);
 function toast(text) {
   clearTimeout(toastTimer);
@@ -28,6 +28,7 @@ function questionContext(exam, id) {
   return { exam, q, l: topics[q.topic], key, draft, attempt: saved };
 }
 function render() {
+  acervo?.sair();
   const [route, id] = location.hash.slice(1).split('/');
 
   if (dialog.open) dialog.close();
@@ -37,7 +38,8 @@ function render() {
     painel: 'Meu painel',
     aulas: 'Aulas',
     aula: 'Aula',
-    questoes: 'Questões',
+    questoes: 'Questões de vestibular',
+    exemplos: 'Questões da demonstração',
     questao: 'Prática',
     diagnostico: 'Diagnóstico',
     resultado: 'Resultado',
@@ -48,7 +50,7 @@ function render() {
   if (page === 'diagnostico' && state.run.length === diagnostic.length && !state.pending) page = 'resultado';
   if (page === 'resultado' && state.run.length !== diagnostic.length) page = 'painel';
   if (page === 'aula' && !has(topics, id)) page = 'aulas';
-  if (page === 'questao' && !has(questions, id)) page = 'questoes';
+  if (page === 'questao' && !has(questions, id)) page = 'exemplos';
   if (page === 'aula') context.l = topics[id];
   if (['painel', 'resultado', 'progresso'].includes(page) && state.answers.length) {
     const priority = overview()[0];
@@ -61,14 +63,14 @@ function render() {
   }
   if (page === 'redacao') context.writing = true;
   if (['questao', 'diagnostico'].includes(page)) context = questionContext(page === 'diagnostico', id);
-  if (['aulas', 'questoes'].includes(page) && filters.page !== page)
+  if (['aulas', 'exemplos'].includes(page) && filters.page !== page)
     Object.assign(filters, { subject: '', status: '', search: '', page });
   const content = {
     inicio: () => home(state.answers.length || state.read.length),
     painel: () => dashboard(),
     resultado: () => dashboard(true),
     aulas: () => catalog(false),
-    questoes: () => catalog(true),
+    exemplos: () => catalog(true),
     aula: () => lesson(context.l),
     questao: () => practice(context),
     diagnostico: () => practice(context),
@@ -76,7 +78,24 @@ function render() {
     redacao: writing,
   };
   document.title = (page === 'aula' ? context.l.title : titles[page]) + ' · Prepara';
-  frame({ aula: 'aulas', questao: 'questoes', diagnostico: 'painel', resultado: 'painel' }[page] || page);
+  frame({ aula: 'aulas', questao: 'questoes', exemplos: 'questoes', diagnostico: 'painel', resultado: 'painel' }[page] || page);
+  if (page === 'questoes') {
+    $('header [data-act="tutor"]')?.remove();
+    $('footer span').textContent = 'Questões de provas oficiais · Consulta';
+    main.innerHTML = '<div class="wrap workspace acervo"><p role="status">Abrindo acervo…</p></div>';
+    const cont = main.firstElementChild;
+    main.focus({ preventScroll: true });
+    if (acervo) acervo.abrir(cont, id);
+    else import('./acervo.js').then(({ criarAcervo }) => {
+      if (cont.isConnected) (acervo ||= criarAcervo()).abrir(cont, id);
+    }).catch(() => {
+      if (cont.isConnected) {
+        cont.innerHTML = '<h1>Acervo indisponível</h1><p role="alert">Recarregue esta página para abrir as questões.</p>';
+        main.focus();
+      }
+    });
+    return;
+  }
   main.innerHTML =
     page === 'inicio' ? content[page]() : `<div class="wrap workspace">${content[page]()}</div>`;
   main.focus({ preventScroll: true });
@@ -98,7 +117,7 @@ function showPractice() {
   }
 }
 function refresh() {
-  $('#results').innerHTML = matches(page === 'questoes');
+  $('#results').innerHTML = matches(page === 'exemplos');
 }
 function toggle(list, x) {
   if (list.includes(x)) list.splice(list.indexOf(x), 1);
@@ -213,7 +232,7 @@ document.addEventListener('click', (event) => {
     case 'save':
       toggle(state.bookmarks, arg);
       b.setAttribute('aria-pressed', String(state.bookmarks.includes(arg)));
-      if (filters.status === 'Salvas' && page === 'questoes') refresh();
+      if (filters.status === 'Salvas' && page === 'exemplos') refresh();
       toast(state.bookmarks.includes(arg) ? 'Questão salva' : 'Removida das salvas');
       break;
     case 'hint': {

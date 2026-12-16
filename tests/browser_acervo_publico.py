@@ -1,0 +1,129 @@
+"""Abrir a página que será servida pelo deploy, sem back-end nem dados simulados."""
+import os
+import threading
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from playwright.sync_api import sync_playwright, expect
+
+STATIC = Path(__file__).resolve().parents[1] / 'prepara'
+
+
+class Arquivos(SimpleHTTPRequestHandler):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, directory=str(STATIC), **kwargs)
+
+    def log_message(self, *args):
+        pass
+
+
+def sem_estouro(pg):
+    pg.evaluate('document.fonts.ready')
+    assert pg.evaluate('document.documentElement.scrollWidth <= innerWidth'), pg.viewport_size
+
+
+def ir_questoes(pg):
+    pg.get_by_role('link', name='Questões de vestibular', exact=True).click()
+    expect(pg.locator('main h1')).to_have_text('Questões de vestibular')
+
+
+def ler(pg):
+    ir_questoes(pg)
+    expect(pg.locator('.respostas h2')).to_have_text('265 questões')
+    sem_estouro(pg)
+    pg.get_by_role('button', name='Próximas').click()
+    expect(pg.get_by_role('button', name='Anteriores')).to_be_visible()
+    pg.get_by_role('button', name='Anteriores').click()
+    expect(pg.get_by_role('button', name='Anteriores')).not_to_be_visible()
+    pg.locator('summary').press('Enter')
+    pg.get_by_role('checkbox', name='2023 (89)').press('Space')
+    pg.get_by_label('Disciplina', exact=True).select_option('Matemática')
+    pg.get_by_role('button', name='Aplicar filtros').click()
+    busca = pg.get_by_role('searchbox')
+    busca.fill('probabilidade')
+    busca.press('Enter')
+    expect(pg.locator('.respostas h2')).to_have_text('3 questões')
+    abrir = pg.locator('.ficha a').first
+    expect(abrir).to_be_visible()
+    abrir.press('Enter')
+    expect(pg.locator('main h1')).to_contain_text('Enem 2023')
+    href = pg.get_by_role('link', name='Abrir caderno oficial').get_attribute('href')
+    assert href.startswith('https://download.inep.gov.br/enem/provas_e_gabaritos/2023_PV_impresso_D2_CD7.pdf#page=')
+    assert pg.get_by_role('link', name='Ir ao acervo do Inep').is_visible()
+    assert not pg.get_by_role('radio').count() and not pg.get_by_text('Conferir resposta').count()
+    sem_estouro(pg)
+    pg.get_by_role('link', name='Voltar à busca').press('Enter')
+    expect(busca).to_have_value('probabilidade')
+    expect(abrir).to_be_focused()
+    busca.fill('sem_resultado_xyz')
+    busca.press('Enter')
+    expect(pg.locator('.respostas h2')).to_have_text('0 questões')
+    pg.get_by_role('button', name='Ver todas as questões').click()
+    expect(pg.locator('.respostas h2')).to_have_text('265 questões')
+    pg.locator('.ficha a').first.click()
+    url = pg.url
+    pg.reload()
+    expect(pg.get_by_role('link',name='Abrir caderno oficial')).to_be_visible()
+    assert pg.url == url
+
+
+def indisponivel(pg):
+    pg.route('**/acervo-enem.json', lambda r: r.fulfill(status=503, body=''))
+    pg.get_by_role('link', name='Questões de vestibular', exact=True).click()
+    expect(pg.locator('main h1')).to_have_text('Acervo indisponível')
+    assert pg.locator('.ficha, .exercise').count() == 0
+    pg.unroute('**/acervo-enem.json')
+    pg.get_by_role('button', name='Tentar de novo').click()
+    expect(pg.locator('.respostas h2')).to_have_text('265 questões')
+
+
+def demonstracao(pg):
+    pg.get_by_role('link', name='Fazer diagnóstico grátis').click()
+    for i in range(8):
+        pg.locator('label.option').nth(i % 4).click()
+        pg.get_by_role('button', name='Conferir').click()
+        pg.get_by_role('button', name='Ver meu resultado' if i == 7 else 'Próxima questão').click()
+    pg.wait_for_url('**/#resultado')
+    pg.reload()
+    expect(pg.locator('main h1')).to_be_visible()
+    sem_estouro(pg)
+    pg.get_by_role('navigation').get_by_role('link', name='Questões', exact=True).click()
+    pg.get_by_role('link', name='Treinar com os exemplos da demonstração').click()
+    expect(pg.locator('main h1')).to_have_text('Questões de exemplo')
+    pg.locator('.exercise a').first.click()
+    pg.locator('label.option').first.click()
+    pg.get_by_role('button', name='Conferir').click()
+    expect(pg.locator('.feedback')).to_be_visible()
+
+
+if __name__ == '__main__':
+    with ThreadingHTTPServer(('127.0.0.1', 0), Arquivos) as srv, sync_playwright() as p:
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        browser = p.chromium.launch(executable_path=os.getenv('PREPARA_BROWSER'), args=['--disable-dev-shm-usage'])
+        origem = 'http://127.0.0.1:' + str(srv.server_port) + '/'
+        for largura in (320, 390, 768, 1280):
+            for ensaio in (ler, indisponivel, demonstracao):
+                erros, requests = [], []
+                pg = browser.new_page(viewport=dict(width=largura, height=800),
+                                      is_mobile=largura <= 390, has_touch=largura <= 390,
+                                      reduced_motion='reduce' if largura in (320, 768) else 'no-preference')
+                pg.set_default_timeout(4500)
+                pg.on('pageerror', lambda e: erros.append(str(e)))
+                pg.on('request', lambda r: requests.append((r.url, r.method)))
+                pg.goto(origem)
+                assert not any('acervo-enem.json' in url for url, _ in requests)
+                try:
+                    ensaio(pg)
+                    assert not erros, erros
+                    assert all(u.startswith(origem) and '/v1/' not in u and m == 'GET' for u,m in requests)
+                    print(ensaio.__name__, largura, 'ok', flush=True)
+                except Exception:
+                    print('Falhou', ensaio.__name__, largura, erros, pg.locator('main').inner_text()[:550])
+                    raise
+                finally:
+                    pg.close()
+        pg = browser.new_page(java_script_enabled=False)
+        pg.goto(origem+'#questoes')
+        expect(pg.get_by_role('link',name='Consultar cadernos no Inep')).to_be_visible()
+        print('Acesso ao Inep sem JavaScript: ok')
+        browser.close()
+        srv.shutdown()
