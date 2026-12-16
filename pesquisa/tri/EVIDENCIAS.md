@@ -26,6 +26,8 @@ Duas janelas: antes de abrir a chave publicada, a estimativa oficial por padrão
 
 ## Corte piloto e bloqueios
 
+A [contraprova retrospectiva](CONTROLE-2022.md) verificou também o código de prova, a exclusão técnica adicional no pacote pós-2022 e a escala. Ela não altera o corte prospectivo.
+
 **2022, Matemática, caderno 7, fim de 23/11/2022**, é o candidato a primeiro corte: a [comunicação oficial](https://www.gov.br/pt-br/noticias/educacao-e-pesquisa/2022/11/gabarito-oficial-do-exame-foi-divulgado-pelo-inep-nesta-quarta-feira) confirma a data da publicação, os dois PDFs atuais não indicam edição posterior e há 44 itens válidos. Ainda não está elegível para medir erro:
 
 | Papel | Fonte examinada | Decisão |

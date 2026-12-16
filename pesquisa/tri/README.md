@@ -3,6 +3,7 @@
 **Estado:** verificação de um caderno real e testes de implementação. **0/20 cortes avaliados com notas oficiais.** Não há estimativa liberada para alunos. A interface, o Netlify e a base de questões não mudam. Não há microdados, parâmetros inventados, chaves nem resultados individuais nesta pasta.
 
 Veja o [estado do primeiro backtest](EVIDENCIAS.md) e a [conferência de fontes](proveniencia-d2-c7.json), incluindo como gerar a curva a partir de agregados autorizados.
+A [contraprova retrospectiva de MT 2022](CONTROLE-2022.md) separa a chave pública, o cálculo posterior e a nota final que ainda falta avaliar.
 
 ## Reproduzir o que já foi verificado
 
