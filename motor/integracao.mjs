@@ -83,6 +83,8 @@ export function prepararLote(registros, fonte) {
     // Aplicar vetos vigentes sem substituir as classificações históricas por futuras.
     diagnosticar: (eventos, opcoes) => diagnosticar(eventos.filter(e => !anuladas.has(e.id)), opcoes),
     simulado: opcoes => montarSimulado(copia, opcoes),
+    disponivelNoSimulado: (rodada, ref) =>
+      permissoesDoItem(rodada, ref, {registros:copia, encerrado:false}).exibir && liberados.has(chave(ref)),
     itensDaSessao: () => structuredClone(itens),
     orientarTexto: t => revisarTexto(registro(t), t),
     orientarReescrita: (antes, depois) => acompanharReescrita(registro(depois), antes, depois)
