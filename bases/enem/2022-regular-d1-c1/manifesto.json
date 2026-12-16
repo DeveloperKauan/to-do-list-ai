@@ -1,0 +1,26 @@
+{
+  "lote": "enem-2022-regular-d1-c1",
+  "edicao": 2022,
+  "anoAplicacao": 2022,
+  "dia": 1,
+  "caderno": "1 Azul",
+  "aplicacao": "regular",
+  "origem": "Inep",
+  "conferidoEm": "2026-12-16",
+  "indice": "https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/provas-e-gabaritos/2022",
+  "prova": {
+    "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2022_PV_impresso_D1_CD1.pdf",
+    "sha256": "4aafd3567873578507f2bd47970c71d701c3db776654188b7d597e7284303adc"
+  },
+  "gabarito": {
+    "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2022_GB_impresso_D1_CD1.pdf",
+    "sha256": "023dda43b3b4e7b275d7155d9d856451dc14d607f891601c65f9a0fcc3c8ed7e"
+  },
+  "sha256Sequencia": "fd9fa49d60134564e1725f3cea0b9e78521fea8f50f76db8d729dadc76219a02",
+  "posicoesPorParticipante": 90,
+  "referencias": 95,
+  "excluidas": 0,
+  "revisao": "Prepara: classificação editorial sugerida por IA a partir de cada questão, não matriz oficial do Inep.",
+  "licencaPortal": "https://creativecommons.org/licenses/by-nd/3.0/deed.pt_BR",
+  "escopo": "Somente metadados e links dos originais. Questões de inglês e espanhol são alternativas. Redação fora."
+}
