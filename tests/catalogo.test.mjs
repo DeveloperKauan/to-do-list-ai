@@ -13,7 +13,7 @@ test('um ID, duas variantes com chaves próprias e nenhuma resposta pública',()
   assert.equal(r.total,1);
   assert.equal(r.itens[0].ocorrencias.length,2);
   assert.doesNotMatch(JSON.stringify(r),/gabarito|fonteCorrecao|"solucao"|revisor|PRIVADA/i);
-  assert.deepEqual(r.facetas.prova.map(x=>x.total),[1,1,1]);
+  assert.deepEqual(r.facetas.prova.map(x=>x.total),[1,1]);
   assert.deepEqual(r.facetas.disciplina,[{valor:'Matemática',total:1}]);
   r.itens[0].ocorrencias[0].numero='alterado';
   assert.equal(filtrar({caderno:['azul']}).itens[0].ocorrencias[0].numero,'1');
@@ -22,7 +22,7 @@ test('AND entre facetas, OR interno, ano de ingresso separado da aplicação',()
   assert.equal(filtrar({prova:['ENEM','Fuvest'],dia:[2]}).total,3);
   assert.equal(filtrar({edicao:[2027],anoAplicacao:[2026],fase:[2]}).total,2);
   assert.equal(filtrar({edicao:[2027],anoAplicacao:[2027]}).total,0);
-  assert.equal(filtrar({serie:[3],correcao:['anulada'],resolucao:['pendente']}).total,1);
+  assert.equal(filtrar({serie:[3],correcao:['anulada'],resolucao:['pendente']}).total,0);
   assert.equal(filtrar({assunto:['Probabilidade condicional'],habilidade:['Interpretar gráficos']}).total,0);
   assert.equal(filtrar({caderno:['Azul'],prova:['Fuvest']}).total,0);
 });
@@ -66,4 +66,14 @@ test('mesma letra em dois cadernos, revisão, anulação e versão antiga',()=>{
   assert.equal(avaliar({...c,correcao:'oficial'},responder(c)).acertou,null);
   assert.throws(()=>avaliar(a,responder(b)));
   assert.throws(()=>avaliar(a,{...responder(a),versao:'v0'}));
+});
+
+test('anulada fica fora da busca, das facetas e de outro caderno do mesmo item',()=>{
+  const [a,b,c,d]=dados;
+  assert.equal(d.correcao,'anulada');
+  assert.equal(buscar().itens.some(x=>x.id===d.id),false);
+  assert.equal(buscar().facetas.correcao.some(x=>x.valor==='anulada'),false);
+  const vetado=criarCatalogo([a,b,c,{...a,ocorrencia:'retificacao',publicado:false,correcao:'anulada'}]).buscar();
+  assert.equal(vetado.itens.some(x=>x.id===a.id),false);
+  assert.equal(vetado.itens.some(x=>x.id===c.id),true);
 });

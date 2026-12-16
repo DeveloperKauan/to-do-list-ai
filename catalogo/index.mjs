@@ -38,8 +38,9 @@ function publicar(r) {
 }
 export function criarCatalogo(registros) {
   const indices = [], vistos = new Set(), escopos = new Map();
+  const anuladas = new Set(registros.filter(r => r.correcao === "anulada" && valido(r.id)).map(r => r.id));
   for (const r of registros) {
-    if (r.permissao !== 'metadados' || r.publicado !== true) continue;
+    if (r.permissao !== 'metadados' || r.publicado !== true || anuladas.has(r.id)) continue;
     const item = publicar(r);
     exigir(!vistos.has(item.ocorrencia));
     vistos.add(item.ocorrencia);
