@@ -1,0 +1,29 @@
+{
+  "lote": "enem-2020-regular-d1-c1",
+  "edicao": 2020,
+  "anoAplicacao": 2021,
+  "dia": 1,
+  "caderno": "1 Azul",
+  "aplicacao": "regular",
+  "origem": "Inep",
+  "conferidoEm": "2026-12-16",
+  "indice": "https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/provas-e-gabaritos/2020",
+  "prova": {
+    "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2020_PV_impresso_D1_CD1.pdf",
+    "sha256": "ab25200a67d34c0c0be86316572d5ca5a93d7836f005fc1a90b1f195f7e5fdd2"
+  },
+  "gabarito": {
+    "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2020_GB_impresso_D1_CD1.pdf",
+    "sha256": "18a2a04c1eecbec4f4dd77973f9ee32efe10829ebe30ca0dd9b286eb7f8672bb"
+  },
+  "sha256Sequencia": "ec4c16e58a744d84727ea61609fa18f16e2b15b7f7b6dfe52cd2717118c28379",
+  "posicoesPorParticipante": 90,
+  "referencias": 95,
+  "excluidas": 0,
+  "revisao": "Prepara: classificação editorial sugerida por IA a partir de cada questão, não matriz oficial do Inep.",
+  "licencaPortal": "https://creativecommons.org/licenses/by-nd/3.0/deed.pt_BR",
+  "escopo": "Somente metadados e links dos originais. Questões de inglês e espanhol são alternativas. Redação fora.",
+  "dataAplicacao": "2021-01-17",
+  "gabaritoAtualizadoEm": "2021-01-28",
+  "calendarioOficial": "https://www.gov.br/casacivil/pt-br/assuntos/noticias/2020/dezembro/devido-a-pandemia-enem-2020-tera-novas-regras"
+}

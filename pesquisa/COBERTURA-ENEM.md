@@ -7,7 +7,7 @@ Retrato em 16/12/2026. Recorte principal: aplicação regular nacional impressa,
 | 2017 | Par localizado; falta conferir e classificar | Par localizado; falta conferir e classificar |
 | 2018 | Par localizado; falta conferir e classificar | Par localizado; falta conferir e classificar |
 | 2019 | Par localizado; falta conferir e classificar | Par localizado; falta conferir e classificar |
-| 2020 | Par localizado; falta conferir e classificar | 88 no índice; 2 anuladas fora |
+| 2020 | 95 no índice | 88 no índice; 2 anuladas fora |
 | 2021 | 95 no índice | 89 no índice; 1 anulada fora |
 | 2022 | 95 no índice | 89 no índice; 1 anulada fora |
 | 2023 | 95 no índice | 89 no índice; 1 anulada fora |
@@ -15,9 +15,9 @@ Retrato em 16/12/2026. Recorte principal: aplicação regular nacional impressa,
 | 2025 | 95 no índice | 87 no índice; 3 anuladas fora |
 | 2026 | 95 no índice | 89 no índice; 1 anulada fora |
 
-O índice reúne 1.190 referências, com etiquetas sugeridas, sem correção automática. Os 20 pares de prova e gabarito da aplicação principal estão localizados; 7 cadernos ainda não foram classificados ou validados para inclusão. A disponibilidade das fontes não confirma respostas, equivalência ou licença de reutilização. Em 2017–2019 os nomes dos gabaritos variam: conferi-los no catálogo da banca.
+O índice reúne 1.285 referências, com etiquetas sugeridas, sem correção automática. Os 20 pares de prova e gabarito da aplicação principal estão localizados; 6 cadernos ainda não foram classificados ou validados para inclusão. A disponibilidade das fontes não confirma respostas, equivalência ou licença de reutilização. Em 2017–2019 os nomes dos gabaritos variam: conferi-los no catálogo da banca.
 
-A edição [2020](../bases/enem/2020-regular-d2-c7/README.md) foi aplicada no calendário regular impresso em janeiro de 2021. O filtro usa o ano da edição, não o ano em que a aplicação ocorreu.
+A edição 2020 foi aplicada no calendário regular impresso em janeiro de 2021 ([dia 1](../bases/enem/2020-regular-d1-c1/README.md), [dia 2](../bases/enem/2020-regular-d2-c7/README.md)). O filtro usa o ano da edição, não o ano em que a aplicação ocorreu.
 
 ## Fora desse denominador
 

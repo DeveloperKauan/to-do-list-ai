@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {carregarEnem2022D1Azul} from '../bases/enem/2022-regular-d1-c1/index.mjs';
+import {carregarEnem2021D1Azul} from '../bases/enem/2021-regular-d1-c1/index.mjs';
 
-test('2022 D1: 90 posições por opção de idioma e páginas do azul originais', () => {
-  const dados=carregarEnem2022D1Azul();
+test('2021 D1: 90 posições por opção de idioma e páginas do azul originais', () => {
+  const dados=carregarEnem2021D1Azul();
   assert.equal(dados.length,95);
   for(const lingua of ['Inglês','Espanhol']) {
     assert.deepEqual(dados.filter(r=>!r.idioma || r.idioma===lingua).map(r=>Number(r.numero)),

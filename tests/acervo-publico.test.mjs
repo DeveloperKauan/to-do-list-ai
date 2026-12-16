@@ -10,9 +10,9 @@ const indice = abrirIndice(cadernos);
 
 test('o índice estático é reproduzível e não exporta chave, respostas ou manifesto', () => {
   execFileSync(process.execPath, [new URL('../pesquisa/gerar-acervo.mjs', import.meta.url).pathname,'--check']);
-  assert.deepEqual(cadernos.map(c => c.itens.length), [89,89,87,89,95,95,95,95,89,95,89,95,88]);
-  assert.equal(indice.itens.length, 1190);
-  assert.equal(new Set(indice.itens.map(o => o.id)).size, 1190);
+  assert.deepEqual(cadernos.map(c => c.itens.length), [89,89,87,89,95,95,95,95,89,95,89,95,88,95]);
+  assert.equal(indice.itens.length, 1285);
+  assert.equal(new Set(indice.itens.map(o => o.id)).size, 1285);
   for (const id of ['2023-164','2024-129','2025-123','2025-132','2025-174','2026-159']) {
     assert.ok(!indice.itens.some(o=>o.id===id));
   }
@@ -86,7 +86,7 @@ test('2025 dia 1 não confunde números ou recortes com 2026 e com o dia 2', () 
   const filtrar = params => buscar(indice, new URLSearchParams(params));
   assert.equal(filtrar({edicao:'2025',dia:'1º dia'}).total,95);
   assert.equal(filtrar({edicao:'2025',dia:'2º dia'}).total,87);
-  assert.equal(filtrar({idioma:"Inglês"}).total,30);
+  assert.equal(filtrar({idioma:"Inglês"}).total,35);
   assert.deepEqual(filtrar({edicao:'2025',idioma:'Espanhol'}).itens.map(x=>x.pagina),[4,4,4,5,5]);
   assert.deepEqual(filtrar({edicao:'2025',idioma:'Inglês'}).itens.map(x=>x.pagina),[2,2,2,3,3]);
   const r = indice.itens.find(x=>x.id==='2025-6');
@@ -163,7 +163,14 @@ test('2021 D1: filtros separam idioma e dia sem alterar a exclusão do D2', () =
 
 test('edição 2020 aplicada em 2021: o filtro não a mistura com a edição 2021', () => {
   const f = p => buscar(indice,new URLSearchParams(p));
-  assert.equal(f({edicao:'2020'}).total,88);
+  assert.equal(f({edicao:'2020'}).total,183);
+  assert.equal(f({edicao:'2020',dia:'2º dia'}).total,88);
+  assert.equal(f({edicao:'2020',dia:'1º dia'}).total,95);
+  for(const [l,pgs] of [['Inglês',[2,2,3,3,3]],['Espanhol',[4,4,5,5,5]]]) {
+    const r=f({edicao:'2020',idioma:l}).itens;
+    assert.ok(r.every(o=>o.anoAplicacao===2021 && o.edicao===2020));
+    assert.deepEqual(r.map(o=>o.pagina),pgs);
+  }
   assert.equal(f({edicao:'2021'}).total,184);
   assert.ok(f({edicao:'2020'}).itens.every(x=>x.edicao===2020 && x.anoAplicacao===2021));
   assert.equal(indice.itens.find(x=>x.id==='2020-178').url,'https://download.inep.gov.br/enem/provas_e_gabaritos/2020_PV_impresso_D2_CD7.pdf#page=31');

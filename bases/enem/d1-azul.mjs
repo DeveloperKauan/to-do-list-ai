@@ -4,8 +4,9 @@ const ids = ['en','es'].flatMap(l => [1,2,3,4,5].map(n => n+'-'+l))
 const idiomas = {en:'Inglês', es:'Espanhol'};
 
 export function carregarD1Azul(manifesto, itens) {
-  const {edicao} = manifesto;
-  if (!Number.isInteger(edicao) || manifesto.lote !== 'enem-'+edicao+'-regular-d1-c1' ||
+  const {edicao,anoAplicacao = edicao} = manifesto;
+  if (!Number.isInteger(edicao) || !Number.isInteger(anoAplicacao) || (anoAplicacao !== edicao && anoAplicacao !== edicao+1) ||
+      manifesto.lote !== 'enem-'+edicao+'-regular-d1-c1' ||
       manifesto.dia !== 1 || manifesto.caderno !== '1 Azul' || manifesto.aplicacao !== 'regular' ||
       itens.length !== manifesto.referencias || itens.length !== ids.length ||
       itens.some((r,i)=>ids[i]!==id(r) ||
@@ -21,7 +22,7 @@ export function carregarD1Azul(manifesto, itens) {
     return {
       id: manifesto.lote+'-q'+local, ocorrencia: 'enem-'+edicao+'-regular-d1-azul1-'+local,
       versao:'v1', numero:String(numero), prova:'ENEM', tipo:'objetiva',
-      edicao, anoAplicacao:edicao, aplicacao:'regular', dia:1, caderno:'1 Azul', origem:'INEP',
+      edicao, anoAplicacao, aplicacao:'regular', dia:1, caderno:'1 Azul', origem:'INEP',
       url:manifesto.prova.url+'#page='+pagina,
       ...(idioma ? {idioma:idiomas[idioma]} : {}),
       ...(textoBasePagina ? {textoBasePagina} : {}),
