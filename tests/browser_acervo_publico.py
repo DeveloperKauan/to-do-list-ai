@@ -28,7 +28,7 @@ def ir_questoes(pg):
 
 def ler(pg):
     ir_questoes(pg)
-    expect(pg.locator('.respostas h2')).to_have_text('1.375 questões')
+    expect(pg.locator('.respostas h2')).to_have_text('1.470 questões')
     sem_estouro(pg)
     pg.get_by_role('button', name='Próximas').click()
     expect(pg.get_by_role('button', name='Anteriores')).to_be_visible()
@@ -58,7 +58,7 @@ def ler(pg):
     busca.press('Enter')
     expect(pg.locator('.respostas h2')).to_have_text('0 questões')
     pg.get_by_role('button', name='Ver todas as questões').click()
-    expect(pg.locator('.respostas h2')).to_have_text('1.375 questões')
+    expect(pg.locator('.respostas h2')).to_have_text('1.470 questões')
     pg.locator('.ficha a').first.click()
     url = pg.url
     pg.reload()
@@ -68,7 +68,7 @@ def ler(pg):
 
 def ler_2026(pg):
     ir_questoes(pg)
-    expect(pg.locator('.respostas h2')).to_have_text('1.375 questões')
+    expect(pg.locator('.respostas h2')).to_have_text('1.470 questões')
     pg.locator('summary').press('Enter')
     pg.get_by_role('checkbox', name='2026 (184)').press('Space')
     pg.get_by_label('Disciplina', exact=True).select_option('Matemática')
@@ -90,7 +90,7 @@ def ler_2026(pg):
 
 def idiomas_2026(pg):
     ir_questoes(pg)
-    expect(pg.locator('.respostas h2')).to_have_text('1.375 questões')
+    expect(pg.locator('.respostas h2')).to_have_text('1.470 questões')
     pg.locator('summary').press('Enter')
     pg.get_by_role('checkbox', name='2026 (184)').press('Space')
     pg.get_by_label('Dia da prova', exact=True).select_option('1º dia')
@@ -154,6 +154,12 @@ def idiomas_2023(pg):
 
 
 def ler_2019(pg):
+    for sufixo, lingua, pagina in (('en', 'Inglês', 3), ('es', 'Espanhol', 4)):
+        pg.goto(pg.url.split('#')[0] + '#questoes/2019-5-' + sufixo)
+        expect(pg.locator('main h1')).to_contain_text('Enem 2019 · Questão 5 · ' + lingua)
+        href = pg.get_by_role('link', name='Abrir caderno oficial').get_attribute('href')
+        assert href.endswith('/2019_PV_impresso_D1_CD1.pdf#page=' + str(pagina))
+        sem_estouro(pg)
     pg.goto(pg.url.split('#')[0] + '#questoes/2019-173')
     expect(pg.locator('main h1')).to_contain_text('Enem 2019 · Questão 173')
     assert pg.get_by_role('link', name='Abrir caderno oficial').get_attribute('href') == 'https://download.inep.gov.br/educacao_basica/enem/provas/2019/2019_PV_impresso_D2_CD7.pdf#page=28'
@@ -217,7 +223,7 @@ def indisponivel(pg):
     assert pg.locator('.ficha, .exercise').count() == 0
     pg.unroute('**/acervo-enem.json')
     pg.get_by_role('button', name='Tentar de novo').click()
-    expect(pg.locator('.respostas h2')).to_have_text('1.375 questões')
+    expect(pg.locator('.respostas h2')).to_have_text('1.470 questões')
 
 
 def demonstracao(pg):

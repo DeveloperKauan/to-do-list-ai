@@ -10,9 +10,9 @@ const indice = abrirIndice(cadernos);
 
 test('o índice estático é reproduzível e não exporta chave, respostas ou manifesto', () => {
   execFileSync(process.execPath, [new URL('../pesquisa/gerar-acervo.mjs', import.meta.url).pathname,'--check']);
-  assert.deepEqual(cadernos.map(c => c.itens.length), [89,89,87,89,95,95,95,95,89,95,89,95,88,95,90]);
-  assert.equal(indice.itens.length, 1375);
-  assert.equal(new Set(indice.itens.map(o => o.id)).size, 1375);
+  assert.deepEqual(cadernos.map(c => c.itens.length), [89,89,87,89,95,95,95,95,89,95,89,95,88,95,90,95]);
+  assert.equal(indice.itens.length, 1470);
+  assert.equal(new Set(indice.itens.map(o => o.id)).size, 1470);
   for (const id of ['2023-164','2024-129','2025-123','2025-132','2025-174','2026-159']) {
     assert.ok(!indice.itens.some(o=>o.id===id));
   }
@@ -86,7 +86,7 @@ test('2025 dia 1 não confunde números ou recortes com 2026 e com o dia 2', () 
   const filtrar = params => buscar(indice, new URLSearchParams(params));
   assert.equal(filtrar({edicao:'2025',dia:'1º dia'}).total,95);
   assert.equal(filtrar({edicao:'2025',dia:'2º dia'}).total,87);
-  assert.equal(filtrar({idioma:"Inglês"}).total,35);
+  assert.equal(filtrar({idioma:"Inglês"}).total,40);
   assert.deepEqual(filtrar({edicao:'2025',idioma:'Espanhol'}).itens.map(x=>x.pagina),[4,4,4,5,5]);
   assert.deepEqual(filtrar({edicao:'2025',idioma:'Inglês'}).itens.map(x=>x.pagina),[2,2,2,3,3]);
   const r = indice.itens.find(x=>x.id==='2025-6');
@@ -185,7 +185,12 @@ test('edição 2020 aplicada em 2021: o filtro não a mistura com a edição 202
 test('2019: caderno azul regular usa o caminho histórico do Inep, sem aceitar outras aplicações', () => {
   const f = p => buscar(indice,new URLSearchParams(p));
   assert.equal(f({edicao:'2019',dia:'2º dia'}).total,90);
-  assert.equal(f({edicao:'2019',dia:'1º dia'}).total,0);
+  assert.equal(f({edicao:'2019',dia:'1º dia'}).total,95);
+  assert.equal(f({edicao:'2019'}).total,185);
+  for(const [idioma,pgs] of [['Inglês',[2,2,2,3,3]],['Espanhol',[3,3,4,4,4]]]) {
+    assert.deepEqual(f({edicao:'2019',idioma}).itens.map(o=>o.pagina),pgs);
+  }
+  assert.ok(indice.itens.find(o=>o.id==='2019-5-es').url.endsWith('/2019_PV_impresso_D1_CD1.pdf#page=4'));
   const i = f({edicao:'2019',q:'probabilidade condicional'}).itens[0];
   assert.equal(i.id,'2019-173');
   assert.equal(i.url,'https://download.inep.gov.br/educacao_basica/enem/provas/2019/2019_PV_impresso_D2_CD7.pdf#page=28');

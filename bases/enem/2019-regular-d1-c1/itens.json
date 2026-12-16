@@ -1,0 +1,677 @@
+[
+  {
+    "numero": 1,
+    "pagina": 2,
+    "disciplina": "Inglês",
+    "assunto": "Intenção comunicativa",
+    "habilidade": "Identificar a finalidade global de um texto informativo sobre animais de estimação",
+    "idioma": "en"
+  },
+  {
+    "numero": 2,
+    "pagina": 2,
+    "disciplina": "Inglês",
+    "assunto": "Argumentação em cartas do leitor",
+    "habilidade": "Reconhecer a posição de um leitor em resposta a uma publicação",
+    "idioma": "en"
+  },
+  {
+    "numero": 3,
+    "pagina": 2,
+    "disciplina": "Inglês",
+    "assunto": "Interpretação de canções",
+    "habilidade": "Inferir a origem do sentimento expresso pelo eu lírico em uma letra de canção",
+    "idioma": "en"
+  },
+  {
+    "numero": 4,
+    "pagina": 3,
+    "disciplina": "Inglês",
+    "assunto": "Estratégias argumentativas",
+    "habilidade": "Relacionar exemplos repetidos em um texto a sua ideia central sobre educação",
+    "idioma": "en"
+  },
+  {
+    "numero": 5,
+    "pagina": 3,
+    "disciplina": "Inglês",
+    "assunto": "Humor e linguagem visual",
+    "habilidade": "Inferir o sentido de uma fala pelo contraste entre o objeto mostrado e o hábito da personagem",
+    "idioma": "en"
+  },
+  {
+    "numero": 1,
+    "pagina": 3,
+    "disciplina": "Espanhol",
+    "assunto": "Identidade cultural",
+    "habilidade": "Relacionar referências a diferentes povos à identidade apresentada num poema",
+    "idioma": "es"
+  },
+  {
+    "numero": 2,
+    "pagina": 3,
+    "disciplina": "Espanhol",
+    "assunto": "Leitura de textos informativos",
+    "habilidade": "Localizar a característica atribuída a uma geração em uma descrição jornalística",
+    "idioma": "es"
+  },
+  {
+    "numero": 3,
+    "pagina": 4,
+    "disciplina": "Espanhol",
+    "assunto": "Relação entre ficção e divulgação",
+    "habilidade": "Identificar a finalidade de introduzir uma fábula em um texto de divulgação",
+    "idioma": "es"
+  },
+  {
+    "numero": 4,
+    "pagina": 4,
+    "disciplina": "Espanhol",
+    "assunto": "Poesia e cultura",
+    "habilidade": "Interpretar a representação de um alimento típico na construção de uma identidade cultural",
+    "idioma": "es"
+  },
+  {
+    "numero": 5,
+    "pagina": 4,
+    "disciplina": "Espanhol",
+    "assunto": "Consumo e intenção comunicativa",
+    "habilidade": "Identificar a crítica sugerida por perguntas sobre o uso e o descarte de eletrônicos",
+    "idioma": "es"
+  },
+  {
+    "numero": 6,
+    "pagina": 5,
+    "disciplina": "Língua Portuguesa",
+    "assunto": "Intenção comunicativa",
+    "habilidade": "Inferir o propósito de contrastes usados em uma campanha sobre expressão pública"
+  },
+  {
+    "numero": 7,
+    "pagina": 5,
+    "disciplina": "Língua Portuguesa",
+    "assunto": "Interpretação de canções",
+    "habilidade": "Identificar a relação retratada na letra a partir da mudança de comportamento narrada"
+  },
+  {
+    "numero": 8,
+    "pagina": 6,
+    "disciplina": "Literatura",
+    "assunto": "Construção narrativa",
+    "habilidade": "Identificar a função de uma carta na apresentação de um conflito narrativo"
+  },
+  {
+    "numero": 9,
+    "pagina": 6,
+    "disciplina": "Educação Física",
+    "assunto": "Esporte e mídia",
+    "habilidade": "Analisar como a mediação audiovisual altera a experiência de quem acompanha um esporte"
+  },
+  {
+    "numero": 10,
+    "pagina": 7,
+    "disciplina": "Língua Portuguesa",
+    "assunto": "Recursos expressivos em campanhas",
+    "habilidade": "Interpretar a relação entre escolhas gráficas e a mensagem de conscientização"
+  },
+  {
+    "numero": 11,
+    "pagina": 7,
+    "disciplina": "Educação Física",
+    "assunto": "Esportivização e cultura",
+    "habilidade": "Explicar como o enquadramento institucional de um evento modifica o estatuto de práticas corporais indígenas"
+  },
+  {
+    "numero": 12,
+    "pagina": 8,
+    "disciplina": "Língua Portuguesa",
+    "assunto": "Acessibilidade em quadrinhos",
+    "habilidade": "Relacionar escolhas de linguagem em quadrinhos à participação de leitores diversos"
+  },
+  {
+    "numero": 13,
+    "pagina": 8,
+    "disciplina": "Literatura",
+    "assunto": "Modernismo brasileiro",
+    "habilidade": "Inferir a posição de uma personagem sobre estilos literários a partir de seu diálogo"
+  },
+  {
+    "numero": 14,
+    "pagina": 9,
+    "disciplina": "Literatura",
+    "assunto": "Interpretação de poemas",
+    "habilidade": "Relacionar imagens de viagem à experiência do eu lírico diante de uma separação"
+  },
+  {
+    "numero": 15,
+    "pagina": 9,
+    "disciplina": "Língua Portuguesa",
+    "assunto": "Gêneros digitais",
+    "habilidade": "Identificar como um texto informativo apresenta um acervo cultural disponibilizado on-line"
+  },
+  {
+    "numero": 16,
+    "pagina": 9,
+    "disciplina": "Literatura",
+    "assunto": "Humor e construção narrativa",
+    "habilidade": "Interpretar o efeito da sucessão de acontecimentos incomuns numa narrativa humorística"
+  },
+  {
+    "numero": 17,
+    "pagina": 10,
+    "disciplina": "Língua Portuguesa",
+    "assunto": "Leitura de infográficos",
+    "habilidade": "Identificar um padrão de comportamento on-line representado visualmente"
+  },
+  {
+    "numero": 18,
+    "pagina": 10,
+    "disciplina": "Língua Portuguesa",
+    "assunto": "Tecnologia e colaboração",
+    "habilidade": "Identificar a consequência atribuída ao desenvolvimento colaborativo de software"
+  },
+  {
+    "numero": 19,
+    "pagina": 11,
+    "disciplina": "Língua Portuguesa",
+    "assunto": "Privacidade e redes sociais",
+    "habilidade": "Reconhecer o problema de privacidade que o texto aponta no compartilhamento familiar de imagens"
+  },
+  {
+    "numero": 20,
+    "pagina": 11,
+    "disciplina": "Língua Portuguesa",
+    "assunto": "Dados e tecnologia",
+    "habilidade": "Identificar a finalidade de uma plataforma de dados a partir de seus exemplos de uso"
+  },
+  {
+    "numero": 21,
+    "pagina": 11,
+    "disciplina": "Literatura",
+    "assunto": "Ponto de vista narrativo",
+    "habilidade": "Relacionar a percepção de uma criança à representação de estigmas sociais"
+  },
+  {
+    "numero": 22,
+    "pagina": 12,
+    "disciplina": "Literatura",
+    "assunto": "Linguagem figurada",
+    "habilidade": "Interpretar a transformação de uma atitude a partir da comparação figurada do poema"
+  },
+  {
+    "numero": 23,
+    "pagina": 12,
+    "disciplina": "Língua Portuguesa",
+    "assunto": "Linguagem verbal e visual",
+    "habilidade": "Relacionar um objeto simbólico e a mensagem de um cartaz de solidariedade"
+  },
+  {
+    "numero": 24,
+    "pagina": 12,
+    "disciplina": "Língua Portuguesa",
+    "assunto": "Sequências textuais",
+    "habilidade": "Reconhecer o chamado à participação que caracteriza uma sequência injuntiva"
+  },
+  {
+    "numero": 25,
+    "pagina": 12,
+    "disciplina": "Artes",
+    "assunto": "Samba-enredo e cultura popular",
+    "habilidade": "Identificar o aspecto cultural valorizado na representação carnavalesca de um artista"
+  },
+  {
+    "numero": 26,
+    "pagina": 13,
+    "disciplina": "Língua Portuguesa",
+    "assunto": "Comparação entre textos",
+    "habilidade": "Comparar direitos previstos com as condições vividas por pessoas idosas"
+  },
+  {
+    "numero": 27,
+    "pagina": 13,
+    "disciplina": "Educação Física",
+    "assunto": "Educação para a saúde",
+    "habilidade": "Identificar a finalidade de ações escolares que combinam práticas corporais e educação em saúde"
+  },
+  {
+    "numero": 28,
+    "pagina": 14,
+    "disciplina": "Literatura",
+    "assunto": "Cidade e representação literária",
+    "habilidade": "Inferir o efeito do olhar narrativo sobre a paisagem dos subúrbios"
+  },
+  {
+    "numero": 29,
+    "pagina": 14,
+    "disciplina": "Língua Portuguesa",
+    "assunto": "Comunicação em redes",
+    "habilidade": "Relacionar a circulação de saberes à atuação de quem participa de comunidades digitais"
+  },
+  {
+    "numero": 30,
+    "pagina": 14,
+    "disciplina": "Língua Portuguesa",
+    "assunto": "História do português brasileiro",
+    "habilidade": "Comparar como diferentes textos descrevem o contato e a permanência de elementos linguísticos"
+  },
+  {
+    "numero": 31,
+    "pagina": 15,
+    "disciplina": "Artes",
+    "assunto": "Ressignificação de objetos",
+    "habilidade": "Relacionar a combinação de objetos comuns à mudança de sua função numa escultura"
+  },
+  {
+    "numero": 32,
+    "pagina": 15,
+    "disciplina": "Educação Física",
+    "assunto": "Atividade física e saúde",
+    "habilidade": "Distinguir a ação de uma substância estudada da variedade de efeitos atribuídos à atividade física"
+  },
+  {
+    "numero": 33,
+    "pagina": 15,
+    "disciplina": "Literatura",
+    "assunto": "Recursos sonoros na prosa",
+    "habilidade": "Relacionar escolhas vocabulares e cadência à expressividade de um trecho"
+  },
+  {
+    "numero": 34,
+    "pagina": 16,
+    "disciplina": "Língua Portuguesa",
+    "assunto": "Etimologia e cultura",
+    "habilidade": "Relacionar o nome dos meses a práticas e referências de sociedades que usaram o calendário"
+  },
+  {
+    "numero": 35,
+    "pagina": 16,
+    "disciplina": "Educação Física",
+    "assunto": "Imagem corporal e saúde",
+    "habilidade": "Reconhecer um risco associado à pressão social por um padrão de corpo"
+  },
+  {
+    "numero": 36,
+    "pagina": 16,
+    "disciplina": "Artes",
+    "assunto": "Expressionismo abstrato",
+    "habilidade": "Relacionar o modo de pintar observado no ateliê à construção de uma obra"
+  },
+  {
+    "numero": 37,
+    "pagina": 17,
+    "disciplina": "Língua Portuguesa",
+    "assunto": "Mobilização em redes sociais",
+    "habilidade": "Inferir o que casos de organização digital indicam sobre a ação coletiva"
+  },
+  {
+    "numero": 38,
+    "pagina": 17,
+    "disciplina": "Língua Portuguesa",
+    "assunto": "Tecnologia e criatividade",
+    "habilidade": "Distinguir padrões de composição e criatividade em uma discussão sobre textos produzidos por computador"
+  },
+  {
+    "numero": 39,
+    "pagina": 17,
+    "disciplina": "Literatura",
+    "assunto": "Interpretação de poemas",
+    "habilidade": "Inferir a atitude do eu lírico ao rever uma experiência afetiva"
+  },
+  {
+    "numero": 40,
+    "pagina": 18,
+    "disciplina": "Artes",
+    "assunto": "Futurismo",
+    "habilidade": "Identificar um valor estético defendido num manifesto de vanguarda"
+  },
+  {
+    "numero": 41,
+    "pagina": 18,
+    "disciplina": "Literatura",
+    "assunto": "Narrativa alegórica",
+    "habilidade": "Relacionar o desejo de uma personagem aos limites de sua realidade"
+  },
+  {
+    "numero": 42,
+    "pagina": 18,
+    "disciplina": "Língua Portuguesa",
+    "assunto": "Divulgação científica",
+    "habilidade": "Reconhecer como uma referência da cultura popular aproxima o leitor de uma explicação científica"
+  },
+  {
+    "numero": 43,
+    "pagina": 19,
+    "disciplina": "Língua Portuguesa",
+    "assunto": "Gêneros híbridos",
+    "habilidade": "Relacionar o formato de uma carta de jogo à apresentação de informações biográficas"
+  },
+  {
+    "numero": 44,
+    "pagina": 19,
+    "disciplina": "Literatura",
+    "assunto": "Coesão e efeitos de sentido",
+    "habilidade": "Relacionar escolhas de tempos verbais à distinção de referentes em um poema"
+  },
+  {
+    "numero": 45,
+    "pagina": 19,
+    "disciplina": "Artes",
+    "assunto": "Música e variação linguística",
+    "habilidade": "Reconhecer como o registro popular participa da criação de uma peça musical"
+  },
+  {
+    "numero": 46,
+    "pagina": 21,
+    "disciplina": "Geografia",
+    "assunto": "Agentes externos do relevo",
+    "habilidade": "Relacionar a transformação da superfície pela ação humana à discussão sobre uma época geológica"
+  },
+  {
+    "numero": 47,
+    "pagina": 21,
+    "disciplina": "Geografia",
+    "assunto": "Sensoriamento remoto",
+    "habilidade": "Relacionar a produção de imagens de satélite à reflexão de energia por diferentes superfícies"
+  },
+  {
+    "numero": 48,
+    "pagina": 21,
+    "disciplina": "Filosofia",
+    "assunto": "Racionalismo e natureza",
+    "habilidade": "Interpretar a separação entre ser humano e natureza associada a uma tradição filosófica"
+  },
+  {
+    "numero": 49,
+    "pagina": 21,
+    "disciplina": "Geografia",
+    "assunto": "Agricultura e impactos ambientais",
+    "habilidade": "Relacionar uma prática agrícola ao impacto relatado sobre organismos do ambiente"
+  },
+  {
+    "numero": 50,
+    "pagina": 22,
+    "disciplina": "Filosofia",
+    "assunto": "Hospitalidade e alteridade",
+    "habilidade": "Interpretar as implicações éticas de acolher alguém sem impor condições prévias"
+  },
+  {
+    "numero": 51,
+    "pagina": 22,
+    "disciplina": "Filosofia",
+    "assunto": "Direito e convivência",
+    "habilidade": "Identificar a função social atribuída ao Direito em uma formulação filosófica"
+  },
+  {
+    "numero": 52,
+    "pagina": 22,
+    "disciplina": "História",
+    "assunto": "História da alimentação",
+    "habilidade": "Interpretar a circulação de um alimento como intercâmbio de práticas culturais"
+  },
+  {
+    "numero": 53,
+    "pagina": 22,
+    "disciplina": "Geografia",
+    "assunto": "Geopolítica e instituições internacionais",
+    "habilidade": "Relacionar uma demanda de reforma institucional à posição geopolítica dos países envolvidos"
+  },
+  {
+    "numero": 54,
+    "pagina": 23,
+    "disciplina": "História",
+    "assunto": "Cercamentos e conflitos sociais",
+    "habilidade": "Relacionar protestos de trabalhadores à mudança na posse e no uso de terras comunais"
+  },
+  {
+    "numero": 55,
+    "pagina": 23,
+    "disciplina": "História",
+    "assunto": "Independência do Brasil e hierarquias sociais",
+    "habilidade": "Interpretar o que uma trajetória individual revela sobre a participação de grupos fora das elites"
+  },
+  {
+    "numero": 56,
+    "pagina": 23,
+    "disciplina": "Geografia",
+    "assunto": "Cadeias produtivas globais",
+    "habilidade": "Relacionar a dispersão espacial de unidades de produção à concentração do poder econômico"
+  },
+  {
+    "numero": 57,
+    "pagina": 23,
+    "disciplina": "Geografia",
+    "assunto": "Climas áridos e semiáridos",
+    "habilidade": "Comparar a distribuição de áreas secas no mapa a partir de fatores de umidade"
+  },
+  {
+    "numero": 58,
+    "pagina": 23,
+    "disciplina": "Filosofia",
+    "assunto": "Agostinho e liberdade",
+    "habilidade": "Interpretar a relação entre livre-arbítrio e responsabilidade moral numa argumentação filosófica"
+  },
+  {
+    "numero": 59,
+    "pagina": 24,
+    "disciplina": "Geografia",
+    "assunto": "Deriva continental",
+    "habilidade": "Identificar a hipótese geológica implícita na comparação entre dois arranjos dos continentes"
+  },
+  {
+    "numero": 60,
+    "pagina": 24,
+    "disciplina": "História",
+    "assunto": "Cidades medievais",
+    "habilidade": "Reconhecer marcas do ordenamento e da proteção das cidades medievais"
+  },
+  {
+    "numero": 61,
+    "pagina": 25,
+    "disciplina": "Geografia",
+    "assunto": "Relações sociedade e natureza",
+    "habilidade": "Comparar formas de representar a natureza em dois textos"
+  },
+  {
+    "numero": 62,
+    "pagina": 25,
+    "disciplina": "Sociologia",
+    "assunto": "Liberdade religiosa e laicidade",
+    "habilidade": "Relacionar práticas de discriminação às garantias de liberdade de crença"
+  },
+  {
+    "numero": 63,
+    "pagina": 25,
+    "disciplina": "História",
+    "assunto": "Mercantilismo e liberalismo",
+    "habilidade": "Comparar concepções históricas sobre intervenção estatal e concorrência"
+  },
+  {
+    "numero": 64,
+    "pagina": 25,
+    "disciplina": "Filosofia",
+    "assunto": "Método científico",
+    "habilidade": "Identificar o papel de formular hipóteses num relato sobre investigação da natureza"
+  },
+  {
+    "numero": 65,
+    "pagina": 26,
+    "disciplina": "Filosofia",
+    "assunto": "Maquiavel e ética política",
+    "habilidade": "Distinguir critérios morais pessoais das exigências atribuídas à ação política"
+  },
+  {
+    "numero": 66,
+    "pagina": 26,
+    "disciplina": "Sociologia",
+    "assunto": "Direito à saúde e políticas públicas",
+    "habilidade": "Reconhecer princípios de acesso à saúde na concepção de um sistema público"
+  },
+  {
+    "numero": 67,
+    "pagina": 26,
+    "disciplina": "Filosofia",
+    "assunto": "Racionalismo moderno",
+    "habilidade": "Comparar textos para identificar o lugar da razão na constituição do pensamento moderno"
+  },
+  {
+    "numero": 68,
+    "pagina": 26,
+    "disciplina": "Geografia",
+    "assunto": "Organização comunitária e comércio",
+    "habilidade": "Relacionar a produção coletiva de uma comunidade à sua participação na economia regional"
+  },
+  {
+    "numero": 69,
+    "pagina": 27,
+    "disciplina": "Geografia",
+    "assunto": "Fronteira agrícola e ocupação",
+    "habilidade": "Interpretar o avanço de frentes de ocupação sobre áreas protegidas"
+  },
+  {
+    "numero": 70,
+    "pagina": 27,
+    "disciplina": "Sociologia",
+    "assunto": "Construção social da imagem corporal",
+    "habilidade": "Interpretar uma crítica à naturalização de padrões de aparência"
+  },
+  {
+    "numero": 71,
+    "pagina": 27,
+    "disciplina": "Sociologia",
+    "assunto": "Reestruturação produtiva e trabalho",
+    "habilidade": "Identificar uma condição de inserção laboral em um processo de reorganização da produção"
+  },
+  {
+    "numero": 72,
+    "pagina": 27,
+    "disciplina": "História",
+    "assunto": "Constituição de 1824",
+    "habilidade": "Interpretar regras eleitorais para identificar o sistema de voto e seus critérios de acesso"
+  },
+  {
+    "numero": 73,
+    "pagina": 28,
+    "disciplina": "História",
+    "assunto": "Sincretismo religioso",
+    "habilidade": "Relacionar uma celebração cristã à incorporação de práticas preexistentes"
+  },
+  {
+    "numero": 74,
+    "pagina": 28,
+    "disciplina": "Filosofia",
+    "assunto": "Foucault e subjetividade",
+    "habilidade": "Relacionar a formação do sujeito a interações e circunstâncias sociais"
+  },
+  {
+    "numero": 75,
+    "pagina": 28,
+    "disciplina": "Filosofia",
+    "assunto": "Ciência moderna e natureza",
+    "habilidade": "Comparar textos sobre o modo como o conhecimento moderno trata a natureza"
+  },
+  {
+    "numero": 76,
+    "pagina": 28,
+    "disciplina": "Filosofia",
+    "assunto": "Totalitarismo e exclusão",
+    "habilidade": "Identificar uma forma de exclusão discutida em uma análise filosófica do totalitarismo"
+  },
+  {
+    "numero": 77,
+    "pagina": 29,
+    "disciplina": "Geografia",
+    "assunto": "Arte urbana e espaço público",
+    "habilidade": "Relacionar uma prática artística de rua à apropriação de espaços urbanos"
+  },
+  {
+    "numero": 78,
+    "pagina": 29,
+    "disciplina": "Filosofia",
+    "assunto": "Kant e moral",
+    "habilidade": "Comparar textos sobre a origem da obrigação moral e sua relação com o mundo sensível"
+  },
+  {
+    "numero": 79,
+    "pagina": 29,
+    "disciplina": "História",
+    "assunto": "Cidadania nas cidades gregas",
+    "habilidade": "Identificar um critério social que limitava a participação política nas cidades-estado"
+  },
+  {
+    "numero": 80,
+    "pagina": 29,
+    "disciplina": "História",
+    "assunto": "Revolta da Vacina",
+    "habilidade": "Interpretar a mobilização popular como questionamento do modo de atuação do Estado"
+  },
+  {
+    "numero": 81,
+    "pagina": 29,
+    "disciplina": "História",
+    "assunto": "Mineração e tráfico colonial",
+    "habilidade": "Relacionar o deslocamento de pessoas escravizadas a uma atividade econômica do período colonial"
+  },
+  {
+    "numero": 82,
+    "pagina": 30,
+    "disciplina": "História",
+    "assunto": "Governo JK e interiorização",
+    "habilidade": "Interpretar uma proposta de construção nacional considerando seus efeitos econômicos e territoriais"
+  },
+  {
+    "numero": 83,
+    "pagina": 30,
+    "disciplina": "Geografia",
+    "assunto": "Globalização e desigualdade",
+    "habilidade": "Localizar o aspecto da globalização criticado em um discurso público"
+  },
+  {
+    "numero": 84,
+    "pagina": 30,
+    "disciplina": "História",
+    "assunto": "Direitos humanos no pós-guerra",
+    "habilidade": "Identificar a mudança no tratamento internacional de pessoas e grupos vulneráveis"
+  },
+  {
+    "numero": 85,
+    "pagina": 30,
+    "disciplina": "História",
+    "assunto": "Patrimônio, memória e museus",
+    "habilidade": "Interpretar uma crítica a formas de representação de culturas em acervos museológicos"
+  },
+  {
+    "numero": 86,
+    "pagina": 31,
+    "disciplina": "História",
+    "assunto": "Expansão marítima e disputas coloniais",
+    "habilidade": "Identificar a motivação econômica da disputa entre potências pelo controle de riquezas coloniais"
+  },
+  {
+    "numero": 87,
+    "pagina": 31,
+    "disciplina": "Sociologia",
+    "assunto": "Trabalho análogo à escravidão",
+    "habilidade": "Relacionar o enfrentamento de uma violação trabalhista à atuação coordenada do poder público"
+  },
+  {
+    "numero": 88,
+    "pagina": 31,
+    "disciplina": "Geografia",
+    "assunto": "Bônus demográfico",
+    "habilidade": "Relacionar a estrutura etária da população a políticas capazes de aproveitar o aumento da população ativa"
+  },
+  {
+    "numero": 89,
+    "pagina": 31,
+    "disciplina": "Geografia",
+    "assunto": "Latitude e iluminação da Terra",
+    "habilidade": "Explicar a relação entre posição geográfica e duração da iluminação solar ao longo do ano"
+  },
+  {
+    "numero": 90,
+    "pagina": 31,
+    "disciplina": "Geografia",
+    "assunto": "Fome e distribuição de alimentos",
+    "habilidade": "Interpretar a distinção entre volume produzido e acesso à alimentação"
+  }
+]
