@@ -1,0 +1,618 @@
+[
+  {
+    "numero": 91,
+    "pagina": 2,
+    "disciplina": "Física",
+    "assunto": "Eletrização por atrito",
+    "habilidade": "Explicar o desequilíbrio de cargas produzido quando dois materiais são atritados"
+  },
+  {
+    "numero": 92,
+    "pagina": 2,
+    "disciplina": "Química",
+    "assunto": "Polímeros biodegradáveis",
+    "habilidade": "Comparar materiais pelo tempo de degradação e por sua contribuição ao acúmulo de resíduos"
+  },
+  {
+    "numero": 93,
+    "pagina": 3,
+    "disciplina": "Física",
+    "assunto": "Corrente elétrica e medidas",
+    "habilidade": "Relacionar perda de carga à intensidade de corrente e interpretar a ligação de um amperímetro"
+  },
+  {
+    "numero": 94,
+    "pagina": 3,
+    "disciplina": "Química",
+    "assunto": "Funções orgânicas",
+    "habilidade": "Identificar uma estrutura orgânica pelas insaturações e pela posição de seu grupo funcional"
+  },
+  {
+    "numero": 95,
+    "pagina": 4,
+    "disciplina": "Biologia",
+    "assunto": "Fragmentação de habitats",
+    "habilidade": "Identificar uma intervenção que favorece o deslocamento entre fragmentos de habitat"
+  },
+  {
+    "numero": 96,
+    "pagina": 4,
+    "disciplina": "Química",
+    "assunto": "Concentração e cinética",
+    "habilidade": "Combinar dados de uma hidrólise com conversões para obter a concentração molar em um instante"
+  },
+  {
+    "numero": 97,
+    "pagina": 4,
+    "disciplina": "Biologia",
+    "assunto": "Ciclo do carbono",
+    "habilidade": "Relacionar a exploração de combustíveis fósseis ao fluxo de carbono entre reservatórios"
+  },
+  {
+    "numero": 98,
+    "pagina": 4,
+    "disciplina": "Física",
+    "assunto": "Indução eletromagnética",
+    "habilidade": "Relacionar a variação do fluxo magnético à tensão produzida por um gerador"
+  },
+  {
+    "numero": 99,
+    "pagina": 5,
+    "disciplina": "Física",
+    "assunto": "Cinemática",
+    "habilidade": "Combinar etapas de aceleração e velocidade constante para prever tempos de chegada"
+  },
+  {
+    "numero": 100,
+    "pagina": 5,
+    "disciplina": "Química",
+    "assunto": "Propriedades ácido-base",
+    "habilidade": "Inferir a identidade de um gás a partir das alterações observadas em dois testes químicos"
+  },
+  {
+    "numero": 101,
+    "pagina": 5,
+    "disciplina": "Biologia",
+    "assunto": "Especiação",
+    "habilidade": "Interpretar um diagrama de separação populacional e identificar o papel do isolamento reprodutivo"
+  },
+  {
+    "numero": 102,
+    "pagina": 6,
+    "disciplina": "Química",
+    "assunto": "Polaridade e extração",
+    "habilidade": "Distinguir etapas de separação de misturas e identificar aquela que depende da afinidade com o solvente"
+  },
+  {
+    "numero": 103,
+    "pagina": 6,
+    "disciplina": "Química",
+    "assunto": "Acidificação da água",
+    "habilidade": "Relacionar a dissolução de um gás a alterações químicas no ambiente aquático"
+  },
+  {
+    "numero": 104,
+    "pagina": 6,
+    "disciplina": "Biologia",
+    "assunto": "Adaptações de aves aquáticas",
+    "habilidade": "Relacionar a impermeabilidade das penas às condições de flutuação de uma ave"
+  },
+  {
+    "numero": 105,
+    "pagina": 7,
+    "disciplina": "Física",
+    "assunto": "Máquinas térmicas",
+    "habilidade": "Explicar o efeito da temperatura externa sobre o funcionamento de um refrigerador"
+  },
+  {
+    "numero": 106,
+    "pagina": 7,
+    "disciplina": "Física",
+    "assunto": "Pressão hidrostática",
+    "habilidade": "Calcular uma diferença de pressão e usar o resultado para interpretar um gráfico de tempo"
+  },
+  {
+    "numero": 107,
+    "pagina": 7,
+    "disciplina": "Física",
+    "assunto": "Pressão e leis de escala",
+    "habilidade": "Determinar como a força e a área de apoio mudam quando um objeto é reproduzido em escala"
+  },
+  {
+    "numero": 108,
+    "pagina": 8,
+    "disciplina": "Biologia",
+    "assunto": "Sistema digestório",
+    "habilidade": "Relacionar a função de um revestimento às condições do trato digestório"
+  },
+  {
+    "numero": 109,
+    "pagina": 8,
+    "disciplina": "Física",
+    "assunto": "Ebulição e pressão",
+    "habilidade": "Relacionar a manutenção da ebulição em pressão regulada ao uso da energia fornecida"
+  },
+  {
+    "numero": 110,
+    "pagina": 8,
+    "disciplina": "Química",
+    "assunto": "Cinética e superfície de contato",
+    "habilidade": "Explicar a influência da área de contato na velocidade de um processo catalítico"
+  },
+  {
+    "numero": 111,
+    "pagina": 8,
+    "disciplina": "Física",
+    "assunto": "Interferência de ondas",
+    "habilidade": "Identificar o fenômeno ondulatório utilizado para reduzir um ruído"
+  },
+  {
+    "numero": 112,
+    "pagina": 8,
+    "disciplina": "Química",
+    "assunto": "Equilíbrio químico",
+    "habilidade": "Inferir como uma mudança de condição altera o estado de um indicador de umidade"
+  },
+  {
+    "numero": 113,
+    "pagina": 9,
+    "disciplina": "Física",
+    "assunto": "Lançamento horizontal",
+    "habilidade": "Selecionar a trajetória compatível com velocidade horizontal e aceleração vertical"
+  },
+  {
+    "numero": 114,
+    "pagina": 9,
+    "disciplina": "Física",
+    "assunto": "Ressonância acústica",
+    "habilidade": "Determinar uma frequência de ressonância a partir do comprimento de uma coluna de ar"
+  },
+  {
+    "numero": 115,
+    "pagina": 9,
+    "disciplina": "Biologia",
+    "assunto": "Genética e biotecnologia",
+    "habilidade": "Distinguir técnicas biotecnológicas a partir da descrição de uma alteração genética em uma planta"
+  },
+  {
+    "numero": 116,
+    "pagina": 10,
+    "disciplina": "Física",
+    "assunto": "Circuitos e divisores de tensão",
+    "habilidade": "Selecionar pontos de conexão num circuito e calcular a corrente de operação"
+  },
+  {
+    "numero": 117,
+    "pagina": 10,
+    "disciplina": "Biologia",
+    "assunto": "Reconhecimento celular",
+    "habilidade": "Relacionar a identificação seletiva de células ao princípio geral de uma técnica descrita em texto"
+  },
+  {
+    "numero": 118,
+    "pagina": 10,
+    "disciplina": "Biologia",
+    "assunto": "Aracnídeos",
+    "habilidade": "Identificar a estrutura corporal relacionada à conservação de água em animais terrestres"
+  },
+  {
+    "numero": 119,
+    "pagina": 11,
+    "disciplina": "Biologia",
+    "assunto": "Qualidade da água",
+    "habilidade": "Interpretar diferenças entre pontos de amostragem para localizar um provável aporte de matéria orgânica"
+  },
+  {
+    "numero": 120,
+    "pagina": 11,
+    "disciplina": "Química",
+    "assunto": "Energia de combustíveis",
+    "habilidade": "Converter uma demanda energética em massa equivalente de combustível"
+  },
+  {
+    "numero": 121,
+    "pagina": 11,
+    "disciplina": "Biologia",
+    "assunto": "Fotossíntese",
+    "habilidade": "Interpretar evidências indiretas da produção de oxigênio em diferentes faixas do espectro"
+  },
+  {
+    "numero": 122,
+    "pagina": 12,
+    "disciplina": "Biologia",
+    "assunto": "Densidade e exame parasitológico",
+    "habilidade": "Aplicar um critério de densidade para interpretar quais ovos seriam detectáveis em um exame descrito"
+  },
+  {
+    "numero": 123,
+    "pagina": 12,
+    "disciplina": "Química",
+    "assunto": "Separação de misturas",
+    "habilidade": "Selecionar um método de separação para dois líquidos imiscíveis"
+  },
+  {
+    "numero": 124,
+    "pagina": 12,
+    "disciplina": "Química",
+    "assunto": "Hidrocarbonetos e poluição",
+    "habilidade": "Relacionar propriedades do petróleo aos efeitos de um derramamento na superfície da água"
+  },
+  {
+    "numero": 125,
+    "pagina": 12,
+    "disciplina": "Biologia",
+    "assunto": "Equilíbrio de Hardy-Weinberg",
+    "habilidade": "Inferir frequências alélicas e proporções de grupos sanguíneos compatíveis"
+  },
+  {
+    "numero": 126,
+    "pagina": 13,
+    "disciplina": "Física",
+    "assunto": "Transformações nucleares",
+    "habilidade": "Distinguir processos de transformação no núcleo atômico a partir de uma descrição conceitual"
+  },
+  {
+    "numero": 127,
+    "pagina": 13,
+    "disciplina": "Biologia",
+    "assunto": "Sucessão ecológica",
+    "habilidade": "Relacionar plantas pioneiras à alteração de condições ambientais numa área em recuperação"
+  },
+  {
+    "numero": 128,
+    "pagina": 13,
+    "disciplina": "Física",
+    "assunto": "Calorimetria",
+    "habilidade": "Estimar a variação de temperatura a partir da energia perdida, massa e calor específico"
+  },
+  {
+    "numero": 129,
+    "pagina": 13,
+    "disciplina": "Biologia",
+    "assunto": "Interpretação de experimento",
+    "habilidade": "Comparar em um gráfico o efeito de opções sobre células-alvo e células saudáveis"
+  },
+  {
+    "numero": 130,
+    "pagina": 14,
+    "disciplina": "Física",
+    "assunto": "Radiação e espectro eletromagnético",
+    "habilidade": "Interpretar o aquecimento observado em diferentes regiões do espectro de luz"
+  },
+  {
+    "numero": 131,
+    "pagina": 14,
+    "disciplina": "Química",
+    "assunto": "Química verde",
+    "habilidade": "Comparar processos químicos segundo geração de resíduos, uso de energia e condições de reação"
+  },
+  {
+    "numero": 132,
+    "pagina": 15,
+    "disciplina": "Química",
+    "assunto": "Combustão e poluição atmosférica",
+    "habilidade": "Identificar efeitos ambientais associados à emissão de produtos gasosos e particulados"
+  },
+  {
+    "numero": 133,
+    "pagina": 15,
+    "disciplina": "Física",
+    "assunto": "Blindagem eletrostática",
+    "habilidade": "Explicar a proteção oferecida pelo envoltório condutor de um veículo numa tempestade"
+  },
+  {
+    "numero": 134,
+    "pagina": 15,
+    "disciplina": "Física",
+    "assunto": "Densidade e deslocamento de volume",
+    "habilidade": "Usar massa e diferença de volume para comparar a densidade de amostras"
+  },
+  {
+    "numero": 136,
+    "pagina": 16,
+    "disciplina": "Matemática",
+    "assunto": "Semelhança e escala",
+    "habilidade": "Determinar o tamanho de um componente de uma figura a partir de proporções e da área disponível"
+  },
+  {
+    "numero": 137,
+    "pagina": 16,
+    "disciplina": "Matemática",
+    "assunto": "Razões e leitura de imagens",
+    "habilidade": "Contar uma parte indicada numa imagem e construir sua razão em relação ao total"
+  },
+  {
+    "numero": 138,
+    "pagina": 17,
+    "disciplina": "Matemática",
+    "assunto": "Escala e volume",
+    "habilidade": "Determinar um fator linear de escala a partir da razão entre volumes"
+  },
+  {
+    "numero": 139,
+    "pagina": 17,
+    "disciplina": "Matemática",
+    "assunto": "Taxas e leitura de gráficos",
+    "habilidade": "Combinar duas séries gráficas para comparar produções por hora"
+  },
+  {
+    "numero": 140,
+    "pagina": 17,
+    "disciplina": "Matemática",
+    "assunto": "Áreas e otimização discreta",
+    "habilidade": "Calcular a área a revestir e comparar embalagens por custo e sobra"
+  },
+  {
+    "numero": 141,
+    "pagina": 17,
+    "disciplina": "Matemática",
+    "assunto": "Contagem de algarismos",
+    "habilidade": "Contar ocorrências de um algarismo em cada posição de um intervalo numérico"
+  },
+  {
+    "numero": 142,
+    "pagina": 18,
+    "disciplina": "Matemática",
+    "assunto": "Probabilidade em empates",
+    "habilidade": "Distinguir posições fixas e sorteadas para calcular a chance de uma pessoa ocupar uma posição específica"
+  },
+  {
+    "numero": 143,
+    "pagina": 18,
+    "disciplina": "Matemática",
+    "assunto": "Função afim e projeções",
+    "habilidade": "Estimar quando uma tendência linear alcança uma meta expressa como proporção"
+  },
+  {
+    "numero": 144,
+    "pagina": 18,
+    "disciplina": "Matemática",
+    "assunto": "Taxas e unidades de medida",
+    "habilidade": "Calcular o tempo para completar um volume a partir de uma vazão constante"
+  },
+  {
+    "numero": 145,
+    "pagina": 19,
+    "disciplina": "Matemática",
+    "assunto": "Escala e geometria espacial",
+    "habilidade": "Determinar o maior fator de redução compatível com as dimensões de um recipiente"
+  },
+  {
+    "numero": 146,
+    "pagina": 19,
+    "disciplina": "Matemática",
+    "assunto": "Inequações e intervalos",
+    "habilidade": "Combinar duas condições sobre medidas e determinar o intervalo que atende a ambas"
+  },
+  {
+    "numero": 147,
+    "pagina": 19,
+    "disciplina": "Matemática",
+    "assunto": "Razões e conversão de unidades",
+    "habilidade": "Converter uma medida de consumo por distância na medida recíproca apropriada"
+  },
+  {
+    "numero": 148,
+    "pagina": 20,
+    "disciplina": "Matemática",
+    "assunto": "Porcentagem e leitura de gráficos",
+    "habilidade": "Combinar proporções de categorias não sobrepostas para estimar uma contagem"
+  },
+  {
+    "numero": 149,
+    "pagina": 20,
+    "disciplina": "Matemática",
+    "assunto": "Logaritmos",
+    "habilidade": "Usar propriedades de logaritmos para reescrever uma lei de potência como relação afim"
+  },
+  {
+    "numero": 150,
+    "pagina": 20,
+    "disciplina": "Matemática",
+    "assunto": "Decaimento exponencial",
+    "habilidade": "Comparar idades estimadas pela fração remanescente de uma substância em decaimento"
+  },
+  {
+    "numero": 151,
+    "pagina": 20,
+    "disciplina": "Matemática",
+    "assunto": "Faces de sólidos geométricos",
+    "habilidade": "Identificar as formas e quantidades de faces de um tronco de pirâmide"
+  },
+  {
+    "numero": 152,
+    "pagina": 21,
+    "disciplina": "Matemática",
+    "assunto": "Proporcionalidade e volume",
+    "habilidade": "Relacionar alturas em dois recipientes a partir das áreas das bases e da variação de volume"
+  },
+  {
+    "numero": 153,
+    "pagina": 21,
+    "disciplina": "Matemática",
+    "assunto": "Velocidade, distância e tempo",
+    "habilidade": "Comparar tempos de dois percursos a partir das distâncias e velocidades em cada dia"
+  },
+  {
+    "numero": 154,
+    "pagina": 21,
+    "disciplina": "Matemática",
+    "assunto": "Notação científica",
+    "habilidade": "Converter uma medida em micrômetros para metros e escrevê-la em notação científica"
+  },
+  {
+    "numero": 155,
+    "pagina": 22,
+    "disciplina": "Matemática",
+    "assunto": "Progressão geométrica",
+    "habilidade": "Calcular um termo distante de uma sequência de medidas sucessivamente reduzidas pela metade"
+  },
+  {
+    "numero": 156,
+    "pagina": 22,
+    "disciplina": "Matemática",
+    "assunto": "Leitura de tabelas e receita",
+    "habilidade": "Comparar faturamentos calculados com preços e quantidades de vendas"
+  },
+  {
+    "numero": 158,
+    "pagina": 23,
+    "disciplina": "Matemática",
+    "assunto": "Contagem de caminhos",
+    "habilidade": "Contar trajetos em uma malha respeitando direções e pontos de passagem definidos"
+  },
+  {
+    "numero": 159,
+    "pagina": 23,
+    "disciplina": "Matemática",
+    "assunto": "Comparação de custos",
+    "habilidade": "Comparar orçamentos que combinam preço unitário e cobrança de frete"
+  },
+  {
+    "numero": 160,
+    "pagina": 23,
+    "disciplina": "Matemática",
+    "assunto": "Taxas de consumo e capacidade",
+    "habilidade": "Determinar um reabastecimento mínimo respeitando autonomia, distância e disponibilidade de postos"
+  },
+  {
+    "numero": 161,
+    "pagina": 24,
+    "disciplina": "Matemática",
+    "assunto": "Volume do cilindro",
+    "habilidade": "Relacionar altura e raio de dois cilindros de mesmo volume"
+  },
+  {
+    "numero": 162,
+    "pagina": 24,
+    "disciplina": "Matemática",
+    "assunto": "Geometria plana e restrições",
+    "habilidade": "Verificar numa planta se medidas de área e recuo satisfazem as condições estipuladas"
+  },
+  {
+    "numero": 163,
+    "pagina": 24,
+    "disciplina": "Matemática",
+    "assunto": "Permutações com repetição",
+    "habilidade": "Contar permutações que alternam dois tipos de letras e corrigir repetições"
+  },
+  {
+    "numero": 164,
+    "pagina": 24,
+    "disciplina": "Matemática",
+    "assunto": "Leitura de gráficos de função",
+    "habilidade": "Somar os intervalos em que um indicador ultrapassa um valor de referência"
+  },
+  {
+    "numero": 165,
+    "pagina": 25,
+    "disciplina": "Matemática",
+    "assunto": "Média ponderada e composição",
+    "habilidade": "Determinar a média necessária para um subgrupo para alcançar uma média geral desejada"
+  },
+  {
+    "numero": 166,
+    "pagina": 25,
+    "disciplina": "Matemática",
+    "assunto": "Funções e representações gráficas",
+    "habilidade": "Relacionar a forma de um recipiente ao gráfico de altura do líquido durante o enchimento"
+  },
+  {
+    "numero": 167,
+    "pagina": 25,
+    "disciplina": "Matemática",
+    "assunto": "Porcentagem e orçamento",
+    "habilidade": "Recalcular uma parcela das despesas para manter o orçamento total após reajustes"
+  },
+  {
+    "numero": 168,
+    "pagina": 26,
+    "disciplina": "Matemática",
+    "assunto": "Volume e deslocamento de líquido",
+    "habilidade": "Determinar a menor quantidade de sólidos deslocadores necessária para elevar o nível da água"
+  },
+  {
+    "numero": 169,
+    "pagina": 26,
+    "disciplina": "Matemática",
+    "assunto": "Conjuntos e inclusão-exclusão",
+    "habilidade": "Relacionar os totais de dois grupos e da sua união para calcular uma categoria exclusiva"
+  },
+  {
+    "numero": 170,
+    "pagina": 26,
+    "disciplina": "Matemática",
+    "assunto": "Divisão proporcional",
+    "habilidade": "Determinar a fração a transferir para igualar participações inicialmente desiguais"
+  },
+  {
+    "numero": 171,
+    "pagina": 26,
+    "disciplina": "Matemática",
+    "assunto": "Composição de figuras planas",
+    "habilidade": "Identificar polígonos que completam um padrão visual de revestimento"
+  },
+  {
+    "numero": 172,
+    "pagina": 27,
+    "disciplina": "Matemática",
+    "assunto": "Cone e relações métricas",
+    "habilidade": "Relacionar geratrizes, altura e comprimento da circunferência sob uma restrição de material"
+  },
+  {
+    "numero": 173,
+    "pagina": 27,
+    "disciplina": "Matemática",
+    "assunto": "Trigonometria no triângulo retângulo",
+    "habilidade": "Determinar uma dimensão pelo ângulo de incidência e pela geometria da sombra"
+  },
+  {
+    "numero": 174,
+    "pagina": 28,
+    "disciplina": "Matemática",
+    "assunto": "Área e densidade populacional",
+    "habilidade": "Estimar uma quantidade de pessoas somando produtos de áreas por densidades diferentes"
+  },
+  {
+    "numero": 175,
+    "pagina": 29,
+    "disciplina": "Matemática",
+    "assunto": "Operações com funções e gráficos",
+    "habilidade": "Construir a representação do lucro como diferença entre as funções de receita e custo"
+  },
+  {
+    "numero": 176,
+    "pagina": 30,
+    "disciplina": "Matemática",
+    "assunto": "Projeções ortogonais",
+    "habilidade": "Reconhecer as vistas de um sólido projetado em três planos perpendiculares"
+  },
+  {
+    "numero": 177,
+    "pagina": 31,
+    "disciplina": "Matemática",
+    "assunto": "Vistas e orientação espacial",
+    "habilidade": "Relacionar a vista superior de um telhado às direções de seus planos inclinados"
+  },
+  {
+    "numero": 178,
+    "pagina": 31,
+    "disciplina": "Matemática",
+    "assunto": "Valor esperado",
+    "habilidade": "Comparar opções ponderando seus desempenhos pelas probabilidades de dois cenários"
+  },
+  {
+    "numero": 179,
+    "pagina": 31,
+    "disciplina": "Matemática",
+    "assunto": "Densidade superficial e unidades",
+    "habilidade": "Converter área, quantidade e massa por área na massa total produzida"
+  },
+  {
+    "numero": 180,
+    "pagina": 31,
+    "disciplina": "Matemática",
+    "assunto": "Média ponderada",
+    "habilidade": "Comparar prestadores calculando médias ponderadas pelos pesos de cada critério"
+  }
+]

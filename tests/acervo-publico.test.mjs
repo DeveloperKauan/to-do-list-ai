@@ -10,9 +10,9 @@ const indice = abrirIndice(cadernos);
 
 test('o índice estático é reproduzível e não exporta chave, respostas ou manifesto', () => {
   execFileSync(process.execPath, [new URL('../pesquisa/gerar-acervo.mjs', import.meta.url).pathname,'--check']);
-  assert.deepEqual(cadernos.map(c => c.itens.length), [89,89,87,89,95,95,95,95,89,95,89,95]);
-  assert.equal(indice.itens.length, 1102);
-  assert.equal(new Set(indice.itens.map(o => o.id)).size, 1102);
+  assert.deepEqual(cadernos.map(c => c.itens.length), [89,89,87,89,95,95,95,95,89,95,89,95,88]);
+  assert.equal(indice.itens.length, 1190);
+  assert.equal(new Set(indice.itens.map(o => o.id)).size, 1190);
   for (const id of ['2023-164','2024-129','2025-123','2025-132','2025-174','2026-159']) {
     assert.ok(!indice.itens.some(o=>o.id===id));
   }
@@ -159,4 +159,17 @@ test('2021 D1: filtros separam idioma e dia sem alterar a exclusão do D2', () =
   const i=indice.itens.find(x=>x.id==='2021-46');
   assert.equal(i.url,'https://download.inep.gov.br/enem/provas_e_gabaritos/2021_PV_impresso_D1_CD1.pdf#page=22');
   assert.ok(indice.itens.every(x=>x.id!=='2021-138'));
+});
+
+test('edição 2020 aplicada em 2021: o filtro não a mistura com a edição 2021', () => {
+  const f = p => buscar(indice,new URLSearchParams(p));
+  assert.equal(f({edicao:'2020'}).total,88);
+  assert.equal(f({edicao:'2021'}).total,184);
+  assert.ok(f({edicao:'2020'}).itens.every(x=>x.edicao===2020 && x.anoAplicacao===2021));
+  assert.equal(indice.itens.find(x=>x.id==='2020-178').url,'https://download.inep.gov.br/enem/provas_e_gabaritos/2020_PV_impresso_D2_CD7.pdf#page=31');
+  for(const n of [135,157]) assert.ok(indice.itens.every(x=>x.id!=='2020-'+n));
+  for(const n of [94,114,129,141,143,156]) assert.ok(indice.itens.some(x=>x.id==='2020-'+n));
+  for(const anoAplicacao of [2019,2020,'2021',2023]) {
+    assert.throws(()=>abrirIndice([{...cadernos.at(-1),anoAplicacao}]),/Acervo incompatível/);
+  }
 });

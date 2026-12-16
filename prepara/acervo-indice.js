@@ -4,7 +4,7 @@ const texto = v => typeof v === 'string' && v.trim().length > 0 && v.length < 28
 const cmp = new Intl.Collator('pt-BR', { numeric: true });
 const exigir = b => { if (!b) throw new Error('Acervo incompatível'); };
 
-export const campos = { edicao: 'Ano da prova', dia: 'Dia da prova', idioma: 'Idioma da questão', disciplina: 'Disciplina', assunto: 'Assunto', habilidade: 'Habilidade' };
+export const campos = { edicao: 'Edição do Enem', dia: 'Dia da prova', idioma: 'Idioma da questão', disciplina: 'Disciplina', assunto: 'Assunto', habilidade: 'Habilidade' };
 export const normal = s => String(s).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 
 // Formato público e fechado. Não importar o carregador privado no navegador.
@@ -13,13 +13,16 @@ export function abrirIndice(cadernos) {
   const edicoes = new Set();
   const itens = [], lotes = new Set();
   for (const caderno of cadernos) {
-    const { edicao, prova, itens: lista } = caderno;
+    const { edicao, prova, itens: lista, anoAplicacao = edicao } = caderno;
     const original = new URL(prova);
     const d1 = original.href === host + '/enem/provas_e_gabaritos/' + edicao + '_PV_impresso_D1_CD1.pdf';
     const d2 = original.href === host + '/enem/provas_e_gabaritos/' + edicao + '_PV_impresso_D2_CD7.pdf';
     const dia = d1 ? 1 : 2;
     const lote = edicao + '-' + dia;
-    exigir(Object.keys(caderno).length === 3 && Number.isSafeInteger(edicao) &&
+    const camposValidos = Object.keys(caderno).every(k => ['edicao','prova','itens','anoAplicacao'].includes(k));
+    exigir(camposValidos && Object.keys(caderno).length === (anoAplicacao === edicao ? 3 : 4) &&
+      Number.isSafeInteger(anoAplicacao) && (anoAplicacao === edicao || anoAplicacao === edicao+1) &&
+      Number.isSafeInteger(edicao) &&
       edicao >= 2000 && edicao < 2100 && !lotes.has(lote) && original.origin === host &&
       (d1 || d2) && Array.isArray(lista) && lista.length > 0 && lista.length <= (d1 ? 95 : 90));
     edicoes.add(edicao);
@@ -39,7 +42,7 @@ export function abrirIndice(cadernos) {
       ultima = ordem;
       const valores = { edicao: String(edicao), dia: dia+'º dia', idioma, disciplina, assunto, habilidade };
       itens.push({
-        id: edicao + '-' + numero + (idioma ? '-'+cod : ''), edicao, numero, pagina, dia, idioma,
+        id: edicao + '-' + numero + (idioma ? '-'+cod : ''), edicao, anoAplicacao, numero, pagina, dia, idioma,
         caderno: d1 ? 'Azul 1' : 'Azul 7', disciplina, assunto, habilidade,
         url: original.href + '#page=' + pagina, textoBasePagina,
         fonte: catalogoInep + '/' + edicao,

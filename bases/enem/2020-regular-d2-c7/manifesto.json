@@ -1,0 +1,28 @@
+{
+  "lote": "enem-2020-regular-d2-c7",
+  "edicao": 2020,
+  "anoAplicacao": 2021,
+  "dia": 2,
+  "caderno": "7 Azul",
+  "aplicacao": "regular",
+  "origem": "Inep",
+  "conferidoEm": "2026-12-16",
+  "indice": "https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/provas-e-gabaritos/2020",
+  "prova": {
+    "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2020_PV_impresso_D2_CD7.pdf",
+    "sha256": "f9970a82e0ee67a31ec16e2f14c99e620738b88dfe7c68484128964a5d5d69bc"
+  },
+  "gabarito": {
+    "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2020_GB_impresso_D2_CD7.pdf",
+    "sha256": "9535cba49109a51196de35428d4d4951888b698186117ac2e7c4691b6da6d0f0"
+  },
+  "sha256Sequencia": "d06421faa2c96fe9a07506d754989bcbcf94be8cfca8bf6b479a02f69d3c6787",
+  "posicoes": 90,
+  "validas": 88,
+  "excluidas": 2,
+  "revisao": "Prepara: classificação editorial por IA com leitura por item; não é a matriz oficial do Inep.",
+  "licencaPortal": "https://creativecommons.org/licenses/by-nd/3.0/deed.pt_BR",
+  "escopo": "Apenas metadados próprios e links aos originais. Sem reprodução de enunciados, ilustrações, alternativas ou resoluções.",
+  "dataAplicacao": "2021-01-24",
+  "calendarioOficial": "https://www.gov.br/casacivil/pt-br/assuntos/noticias/2020/dezembro/devido-a-pandemia-enem-2020-tera-novas-regras"
+}

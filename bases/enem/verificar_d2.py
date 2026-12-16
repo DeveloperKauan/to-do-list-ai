@@ -12,13 +12,13 @@ def verificar(condicao, erro):
         raise SystemExit(erro)
 
 
-def ler(original, manifesto):
+def ler(original, manifesto, formato="-layout"):
     verificar(hashlib.sha256(original.read_bytes()).hexdigest() == manifesto["sha256"],
               "SHA-256 diferente: confira se o Inep atualizou o documento antes de importar.")
-    return subprocess.check_output(["pdftotext", "-layout", str(original.resolve()), "-"]).decode("utf-8")
+    return subprocess.check_output(["pdftotext", formato, str(original.resolve()), "-"]).decode("utf-8")
 
 
-def verificar_lote(base, excluidas):
+def verificar_lote(base, excluidas, *, anulacao_em_nota=False):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("prova", type=Path)
     p.add_argument("gabarito", type=Path)
@@ -28,11 +28,16 @@ def verificar_lote(base, excluidas):
     lote = json.loads((base/"manifesto.json").read_text(encoding="utf-8"))
     itens = json.loads((base/"itens.json").read_text(encoding="utf-8"))
     prova = ler(args.prova, lote["prova"])
-    chave = ler(args.gabarito, lote["gabarito"])
+    chave = ler(args.gabarito, lote["gabarito"], "-raw" if anulacao_em_nota else "-layout")
     paginas = [(int(n), i) for i, pagina in enumerate(prova.split("\f"), 1)
                for n in re.findall(r"Q\s*U\s*E\s*S\s*T\s*Ã\s*O\s*(\d{2,3})\b", pagina, re.I)]
     respostas = [(int(n), a if len(a) == 1 else "Anulado")
                  for n, a in re.findall(r"\b(\d{2,3})\s+([A-E]\b|[Aa]nulad[oa])", chave)]
+    if anulacao_em_nota:
+        notas = [(int(n), "Anulado") for n in re.findall(r"Questão\s+(\d{2,3})\s+Anulada", chave)]
+        verificar(len(notas) == len(excluidas) and len(re.findall(r"(?m)^\s*\*\s*$", chave)) >= len(notas),
+                  "Anulações sem as notas de rodapé esperadas.")
+        respostas = [(n, a) for n, a in respostas if a != "Anulado"] + notas
     for tabela in [paginas, respostas]:
         verificar(len(tabela) == 90 and set(dict(tabela)) == set(range(91,181)),
                   "Cobertura incompleta ou números repetidos.")

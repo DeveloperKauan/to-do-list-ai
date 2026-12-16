@@ -13,13 +13,14 @@ import {carregarEnem2022D2Azul} from '../bases/enem/2022-regular-d2-c7/index.mjs
 import {carregarEnem2022D1Azul} from '../bases/enem/2022-regular-d1-c1/index.mjs';
 import {carregarEnem2021D2Azul} from '../bases/enem/2021-regular-d2-c7/index.mjs';
 import {carregarEnem2021D1Azul} from '../bases/enem/2021-regular-d1-c1/index.mjs';
+import {carregarEnem2020D2Azul} from '../bases/enem/2020-regular-d2-c7/index.mjs';
 import {abrirIndice} from '../prepara/acervo-indice.js';
 
-const cadernos = [carregarEnem2023D2Azul(), carregarEnem2024D2Azul(), carregarEnem2025D2Azul(), carregarEnem2026D2Azul(), carregarEnem2026D1Azul(), carregarEnem2025D1Azul(), carregarEnem2024D1Azul(), carregarEnem2023D1Azul(), carregarEnem2022D2Azul(), carregarEnem2022D1Azul(), carregarEnem2021D2Azul(), carregarEnem2021D1Azul()].map(registros => {
-  const { edicao, dia } = registros[0];
+const cadernos = [carregarEnem2023D2Azul(), carregarEnem2024D2Azul(), carregarEnem2025D2Azul(), carregarEnem2026D2Azul(), carregarEnem2026D1Azul(), carregarEnem2025D1Azul(), carregarEnem2024D1Azul(), carregarEnem2023D1Azul(), carregarEnem2022D2Azul(), carregarEnem2022D1Azul(), carregarEnem2021D2Azul(), carregarEnem2021D1Azul(), carregarEnem2020D2Azul()].map(registros => {
+  const { edicao, dia, anoAplicacao } = registros[0];
   const prova = registros[0].url.split('#')[0];
   const itens = registros.map(r => {
-    if (r.edicao !== edicao || r.dia !== dia || r.prova !== 'ENEM' || r.tipo !== 'objetiva' ||
+    if (r.edicao !== edicao || r.dia !== dia || r.anoAplicacao !== anoAplicacao || r.prova !== 'ENEM' || r.tipo !== 'objetiva' ||
         r.correcao !== 'pendente' || r.resolucao !== 'pendente' ||
         r.classificacao !== 'sugerida' || r.permissao !== 'metadados' || !r.publicado ||
         r.trilhas.length !== 1 || r.url.split('#')[0] !== prova || !/#page=\d+$/.test(r.url)) {
@@ -30,7 +31,7 @@ const cadernos = [carregarEnem2023D2Azul(), carregarEnem2024D2Azul(), carregarEn
     if (dia === 1) linha.push(({ 'Inglês':'en', 'Espanhol':'es' })[r.idioma] ?? null, r.textoBasePagina ?? null);
     return linha;
   });
-  return { edicao, prova, itens };
+  return { edicao, prova, itens, ...(anoAplicacao === edicao ? {} : { anoAplicacao }) };
 });
 abrirIndice(cadernos);
 const bytes = JSON.stringify(cadernos) + '\n';

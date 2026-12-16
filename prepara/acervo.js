@@ -106,6 +106,9 @@ function referencia(o) {
   fonte.append(el('b', '', o.dia + 'º dia · ' + o.caderno + ' · Aplicação regular'), el('h2', '', 'Página ' + o.pagina + ' do PDF'),
     el('p', '', 'Procure a questão ' + o.numero + (o.idioma ? ' na opção de ' + o.idioma.toLowerCase() : '') + ' nesta página.'), abrir,
     el('small', '', 'O PDF abre em outra aba.'), alternativa);
+  if (o.anoAplicacao !== o.edicao) {
+    fonte.append(el('small', '', 'Edição ' + o.edicao + ', aplicada em ' + o.anoAplicacao + '.'));
+  }
   if (o.textoBasePagina) {
     const base = el('a', 'btn plain small', 'Ler texto-base · página ' + o.textoBasePagina);
     Object.assign(base, { href: o.url.split('#')[0] + '#page=' + o.textoBasePagina, target: '_blank', rel: 'noopener noreferrer' });
@@ -124,7 +127,7 @@ export function criarAcervo() {
     const cab = el('div', 'entreTitulo');
     cab.innerHTML = '<h1>Questões de <em>vestibular</em></h1>' + mascot;
     const contexto = el('p', '', 'Enem ' + [...indice.edicoes].reverse().join(', ').replace(/, ([^,]*)$/, ' e $1') +
-      '. Cadernos azuis: 1º e 2º dia de 2021 a 2026. Os rótulos de assunto e habilidade são sugestões do Prepara, não da banca.');
+      '. Cadernos azuis: 1º dia de 2021 a 2026 e 2º dia de 2020 a 2026. Os rótulos de assunto e habilidade são sugestões do Prepara, não da banca.');
     contexto.className = 'acervoContexto';
     const painel = el('div', 'consultaLayout'), respostas = el('section', 'respostas');
     function pesquisar(params) {
