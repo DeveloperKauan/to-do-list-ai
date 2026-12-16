@@ -1,8 +1,8 @@
 # Acervo no site estático
 
-Em **Questões**, o Prepara permite consultar 354 referências reais: caderno azul 7 do Enem (aplicação regular, segundo dia), 2023–2026. Não inclui os demais cadernos nem edições. Cada ficha abre o PDF do Inep na página do item. Os rótulos são sugestões editoriais do Prepara, não a classificação da banca. A prévia de diagnóstico e os exemplos com correção continuam separados.
+Em **Questões**, o Prepara permite consultar 449 referências reais: dia 2, caderno azul 7, de 2023 a 2026, e dia 1, caderno azul 1, de 2026. Todos são da aplicação regular impressa do Enem. Não inclui as outras cores e aplicações. Cada ficha abre o PDF do Inep na página do item. Os rótulos são sugestões editoriais do Prepara, não a classificação da banca. A prévia de diagnóstico e os exemplos com correção continuam separados.
 
-Em 2026 são 89 posições válidas e uma anulada excluída. O [relatório do lote de 2026](../bases/enem/2026-regular-d2-c7/README.md) registra a verificação entre cores e a limitação de transporte dos PDFs. O índice não usa o gabarito para corrigir exercícios nem depende do PDF responder para listar as referências.
+Em 2026, são 89 referências válidas no [dia 2](../bases/enem/2026-regular-d2-c7/README.md), com uma anulada excluída, e 95 no [dia 1](../bases/enem/2026-regular-d1-c1/README.md), com nenhuma anulada entre as chaves consultadas. As 95 do dia 1 incluem 85 comuns e duas opções mutuamente alternativas de cinco questões de idioma. Cada participante responde a 90. Redação não integra este índice. Os relatórios registram as limitações de transporte dos PDFs. O índice não usa o gabarito para corrigir exercícios nem depende do PDF responder para listar as referências.
 
 ## Reproduzir
 
@@ -13,9 +13,9 @@ Node 24, na raiz. Não precisa de rede, chaves ou instalação:
     sha256sum -c pesquisa/acervo-enem.sha256
     node --test tests/*.test.mjs
 
-O gerador só lê os quatro lotes autorizados em bases/enem. Invoca os carregadores **sem chave**, valida que não há correção/resolução e seleciona explicitamente edição, URL do PDF oficial, número, página, disciplina, assunto e habilidade. As anuladas não entram. Nenhum enunciado, alternativa, imagem, PDF, chave ou manifesto de resposta é copiado. Em retificação, atualizar primeiro o lote-fonte e rodar novamente a geração, os testes e o deploy; rollback não deve republicar item anulado. Cada edição/caderno novo exige revisão de escopo e extensão explícita do gerador.
+O gerador só lê os cinco lotes autorizados em bases/enem. Invoca os carregadores **sem chave**, valida que não há correção/resolução e seleciona explicitamente edição, URL do PDF oficial, número, página, disciplina, assunto e habilidade, e no dia 1 o idioma ou a página do texto-base, quando aplicável. As anuladas não entram. Nenhum enunciado, alternativa, imagem, PDF, chave ou manifesto de resposta é copiado. Em retificação, atualizar primeiro o lote-fonte e rodar novamente a geração, os testes e o deploy; rollback não deve republicar item anulado. Cada edição/caderno novo exige revisão de escopo e extensão explícita do gerador.
 
-Netlify serve apenas prepara/. O índice JSON é carregado ao abrir Questões. O filtro roda no navegador: não transmite busca, e acervo não recolhe respostas, usa login, chama /v1 ou modifica armazenamento da prévia. A sessão de navegação mantém filtros e foco ao voltar de uma questão. Os permalinks são do tipo #questoes/2023-91.
+Netlify serve apenas prepara/. O índice JSON é carregado ao abrir Questões. O filtro roda no navegador: não transmite busca, e acervo não recolhe respostas, usa login, chama /v1 ou modifica armazenamento da prévia. A sessão de navegação mantém filtros e foco ao voltar de uma questão. Os permalinks existentes, como #questoes/2023-91, permanecem. As cinco variantes de idioma de cada língua têm sufixos distintos, como #questoes/2026-1-en e #questoes/2026-1-es.
 
 ## Teste de interface
 

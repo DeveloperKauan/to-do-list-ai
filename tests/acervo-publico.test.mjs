@@ -10,9 +10,9 @@ const indice = abrirIndice(cadernos);
 
 test('o índice estático é reproduzível e não exporta chave, respostas ou manifesto', () => {
   execFileSync(process.execPath, [new URL('../pesquisa/gerar-acervo.mjs', import.meta.url).pathname,'--check']);
-  assert.deepEqual(cadernos.map(c => c.itens.length), [89,89,87,89]);
-  assert.equal(indice.itens.length, 354);
-  assert.equal(new Set(indice.itens.map(o => o.id)).size, 354);
+  assert.deepEqual(cadernos.map(c => c.itens.length), [89,89,87,89,95]);
+  assert.equal(indice.itens.length, 449);
+  assert.equal(new Set(indice.itens.map(o => o.id)).size, 449);
   for (const id of ['2023-164','2024-129','2025-123','2025-132','2025-174','2026-159']) {
     assert.ok(!indice.itens.some(o=>o.id===id));
   }
@@ -51,4 +51,32 @@ test('a edição 2026 é filtrável e abre a página correta do caderno oficial'
   assert.equal(pag.itens[0].id,'2026-136');
   assert.equal(pag.itens[0].url,'https://download.inep.gov.br/enem/provas_e_gabaritos/2026_PV_impresso_D2_CD7.pdf#page=16');
   assert.equal(buscar(indice,new URLSearchParams({edicao:'2026',disciplina:'Matemática'})).total,44);
+});
+
+
+test('primeiro dia separa idiomas e links de texto-base sem alterar IDs anteriores', () => {
+  const filtrar = query => buscar(indice, new URLSearchParams(query));
+  assert.equal(filtrar({edicao:'2026'}).total,184);
+  assert.equal(filtrar({edicao:'2026',dia:'1º dia'}).total,95);
+  assert.equal(filtrar({edicao:'2026',dia:'2º dia'}).total,89);
+  assert.deepEqual(filtrar({edicao:'2026',idioma:'ingles'}).itens.map(r=>r.id),[1,2,3,4,5].map(n=>'2026-'+n+'-en'));
+  assert.deepEqual(filtrar({edicao:'2026',idioma:'espanhol'}).itens.map(r=>r.id),[1,2,3,4,5].map(n=>'2026-'+n+'-es'));
+  assert.deepEqual(indice.itens.filter(r=>r.edicao===2026 && r.numero===1).map(r=>[r.id,r.pagina]),[
+    ['2026-1-en',2],['2026-1-es',3],
+  ]);
+  const comum = indice.itens.find(r=>r.id==='2026-46');
+  assert.equal(comum.textoBasePagina,20);
+  assert.equal(comum.pagina,21);
+  assert.equal(indice.itens.find(r=>r.id==='2026-136').dia,2);
+});
+
+test('o parser público rejeita idioma fora da posição, duplicatas e texto-base impossível', () => {
+  for (const adulteracao of [
+    [1,2,'Inglês','Vocabulário','Inferir sentido','es',null],
+    [1,2,'Inglês','Vocabulário','Inferir sentido','en',2],
+    [6,5,'Arte','Dança','Interpretar movimentos','en',null],
+  ]) {
+    assert.throws(()=>abrirIndice([{...cadernos[4],itens:[adulteracao]}]));
+  }
+  assert.throws(()=>abrirIndice([cadernos[4],cadernos[4]]));
 });

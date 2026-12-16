@@ -4,34 +4,46 @@ const texto = v => typeof v === 'string' && v.trim().length > 0 && v.length < 28
 const cmp = new Intl.Collator('pt-BR', { numeric: true });
 const exigir = b => { if (!b) throw new Error('Acervo incompatível'); };
 
-export const campos = { edicao: 'Ano da prova', disciplina: 'Disciplina', assunto: 'Assunto', habilidade: 'Habilidade' };
+export const campos = { edicao: 'Ano da prova', dia: 'Dia da prova', idioma: 'Idioma da questão', disciplina: 'Disciplina', assunto: 'Assunto', habilidade: 'Habilidade' };
 export const normal = s => String(s).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 
 // Formato público e fechado. Não importar o carregador privado no navegador.
 export function abrirIndice(cadernos) {
   exigir(Array.isArray(cadernos) && cadernos.length);
   const edicoes = new Set();
-  const itens = [];
+  const itens = [], lotes = new Set();
   for (const caderno of cadernos) {
     const { edicao, prova, itens: lista } = caderno;
     const original = new URL(prova);
+    const d1 = original.href === host + '/enem/provas_e_gabaritos/' + edicao + '_PV_impresso_D1_CD1.pdf';
+    const d2 = original.href === host + '/enem/provas_e_gabaritos/' + edicao + '_PV_impresso_D2_CD7.pdf';
+    const dia = d1 ? 1 : 2;
+    const lote = edicao + '-' + dia;
     exigir(Object.keys(caderno).length === 3 && Number.isSafeInteger(edicao) &&
-      edicao >= 2000 && edicao < 2100 && !edicoes.has(edicao) && original.origin === host &&
-      original.href === host + '/enem/provas_e_gabaritos/' + edicao + '_PV_impresso_D2_CD7.pdf' &&
-      Array.isArray(lista) && lista.length > 0 && lista.length <= 90);
+      edicao >= 2000 && edicao < 2100 && !lotes.has(lote) && original.origin === host &&
+      (d1 || d2) && Array.isArray(lista) && lista.length > 0 && lista.length <= (d1 ? 95 : 90));
     edicoes.add(edicao);
-    let ultima = 90;
+    lotes.add(lote);
+    let ultima = d1 ? 0 : 90;
     for (const t of lista) {
-      exigir(Array.isArray(t) && t.length === 5);
-      const [numero, pagina, disciplina, assunto, habilidade] = t;
-      exigir(Number.isInteger(numero) && numero > ultima && numero <= 180 &&
-        Number.isInteger(pagina) && pagina >= 2 && pagina <= 31 && [disciplina, assunto, habilidade].every(texto));
-      ultima = numero;
-      const valores = { edicao: String(edicao), disciplina, assunto, habilidade };
+      exigir(Array.isArray(t) && t.length === (d1 ? 7 : 5));
+      const [numero, pagina, disciplina, assunto, habilidade, cod = null, textoBasePagina = null] = t;
+      const idioma = ({en:'Inglês',es:'Espanhol'})[cod] ?? '';
+      const ordem = d1 && cod !== 'en' ? numero + 5 : numero;
+      exigir(Number.isInteger(numero) && numero >= (d1 ? 1 : 91) && numero <= (d1 ? 90 : 180) &&
+        ordem > ultima && Number.isInteger(pagina) && pagina >= 2 && pagina <= 31 &&
+        [disciplina, assunto, habilidade].every(texto) &&
+        (d1 && numero <= 5 ? (cod === 'en' || cod === 'es') && idioma === disciplina : cod === null) &&
+        (textoBasePagina === null || (d1 && Number.isInteger(textoBasePagina) &&
+          textoBasePagina >= 2 && textoBasePagina < pagina)));
+      ultima = ordem;
+      const valores = { edicao: String(edicao), dia: dia+'º dia', idioma, disciplina, assunto, habilidade };
       itens.push({
-        id: edicao + '-' + numero, edicao, numero, pagina, disciplina, assunto, habilidade,
-        url: original.href + '#page=' + pagina, fonte: catalogoInep + '/' + edicao,
-        termos: normal([edicao, numero, disciplina, assunto, habilidade, 'ENEM'].join(' ')),
+        id: edicao + '-' + numero + (idioma ? '-'+cod : ''), edicao, numero, pagina, dia, idioma,
+        caderno: d1 ? 'Azul 1' : 'Azul 7', disciplina, assunto, habilidade,
+        url: original.href + '#page=' + pagina, textoBasePagina,
+        fonte: catalogoInep + '/' + edicao,
+        termos: normal([edicao, numero, valores.dia, idioma, disciplina, assunto, habilidade, 'ENEM'].join(' ')),
         campos: Object.fromEntries(Object.entries(valores).map(([k,v]) => [k, [normal(v), v]])),
       });
     }
@@ -54,6 +66,7 @@ export function buscar(indice, consulta, cursor = 0) {
     for (const [k,map] of Object.entries(facetas)) {
       if (falhas.length && falhas[0][0] !== k) continue;
       const [norm, valor] = item.campos[k];
+      if (!valor) continue;
       if (!map.has(norm)) map.set(norm, { valor, total: 0 });
       map.get(norm).total++;
     }

@@ -18,7 +18,7 @@ function focar(no) {
   no.focus({ preventScroll: true });
   no.scrollIntoView({ block: 'nearest' });
 }
-const titulo = o => 'Enem ' + o.edicao + ' · Questão ' + o.numero;
+const titulo = o => 'Enem ' + o.edicao + ' · Questão ' + o.numero + (o.idioma ? ' · ' + o.idioma : '');
 function refinamento(chave, opcoes, valores) {
   const grupo = el('fieldset');
   grupo.dataset.motion = 'filter';
@@ -64,7 +64,7 @@ function formulario(facetas, consulta, pesquisar) {
   const acoes = el('div', 'between');
   acoes.append(el('button', 'btn soft small', 'Aplicar filtros'),
     botao('Limpar filtros', () => pesquisar(new URLSearchParams()), 'plain small'));
-  resumo.append(el('summary', '', 'Ano, disciplina, assunto e habilidade' + (n ? ' (' + n + ')' : '')), extras, acoes);
+  resumo.append(el('summary', '', 'Filtrar questões' + (n ? ' (' + n + ')' : '')), extras, acoes);
   form.append(resumo);
   form.addEventListener('submit', e => {
     e.preventDefault();
@@ -79,7 +79,7 @@ function resultado(o, abrir) {
   const card = el('article', 'panel ficha');
   const n = el('span', 'numero', 'Q' + o.numero);
   const rotulo = el('div');
-  rotulo.append(el('small', '', 'Enem ' + o.edicao), el('h3', '', o.assunto));
+  rotulo.append(el('small', '', 'Enem ' + o.edicao + ' · ' + o.dia + 'º dia'), el('h3', '', o.assunto));
   const topo = el('div', 'row');
   topo.append(n, rotulo);
   const acao = el('a', 'btn plain small', 'Ver questão');
@@ -103,9 +103,14 @@ function referencia(o) {
   abrir.insertAdjacentHTML('beforeend', icon('arrow-up-right'));
   const alternativa = el('a', 'btn plain small', 'Ir ao acervo do Inep');
   Object.assign(alternativa, { href: o.fonte, target: '_blank', rel: 'noopener noreferrer' });
-  fonte.append(el('b', '', '2º dia · Azul 7 · Aplicação regular'), el('h2', '', 'Página ' + o.pagina + ' do PDF'),
-    el('p', '', 'Procure a questão ' + o.numero + ' nesta página.'), abrir,
+  fonte.append(el('b', '', o.dia + 'º dia · ' + o.caderno + ' · Aplicação regular'), el('h2', '', 'Página ' + o.pagina + ' do PDF'),
+    el('p', '', 'Procure a questão ' + o.numero + (o.idioma ? ' na opção de ' + o.idioma.toLowerCase() : '') + ' nesta página.'), abrir,
     el('small', '', 'O PDF abre em outra aba.'), alternativa);
+  if (o.textoBasePagina) {
+    const base = el('a', 'btn plain small', 'Ler texto-base · página ' + o.textoBasePagina);
+    Object.assign(base, { href: o.url.split('#')[0] + '#page=' + o.textoBasePagina, target: '_blank', rel: 'noopener noreferrer' });
+    fonte.append(base);
+  }
   return fonte;
 }
 
@@ -119,7 +124,7 @@ export function criarAcervo() {
     const cab = el('div', 'entreTitulo');
     cab.innerHTML = '<h1>Questões de <em>vestibular</em></h1>' + mascot;
     const contexto = el('p', '', 'Enem ' + [...indice.edicoes].reverse().join(', ').replace(/, ([^,]*)$/, ' e $1') +
-      ' · 2º dia · Caderno azul 7. Os rótulos de assunto e habilidade são sugestões do Prepara, não da banca.');
+      '. Consulte o 2º dia (azul 7) ou o 1º dia de 2026 (azul 1). Os rótulos de assunto e habilidade são sugestões do Prepara, não da banca.');
     contexto.className = 'acervoContexto';
     const painel = el('div', 'consultaLayout'), respostas = el('section', 'respostas');
     function pesquisar(params) {
