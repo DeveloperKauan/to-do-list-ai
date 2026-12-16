@@ -1,0 +1,26 @@
+{
+  "lote": "enem-2021-regular-d2-c7",
+  "edicao": 2021,
+  "anoAplicacao": 2021,
+  "dia": 2,
+  "caderno": "7 Azul",
+  "aplicacao": "regular",
+  "origem": "Inep",
+  "conferidoEm": "2026-12-16",
+  "indice": "https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/provas-e-gabaritos/2021",
+  "prova": {
+    "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2021_PV_impresso_D2_CD7.pdf",
+    "sha256": "887b2a10ebb163f0c40db2ab4f67a5a4b5959ceb74ce7273466a755b8e55f540"
+  },
+  "gabarito": {
+    "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2021_GB_impresso_D2_CD7.pdf",
+    "sha256": "c78b77767c239fb93350f502f2f9f83bcadc7ae467d77b0a6cd887de8b5f4cc7"
+  },
+  "sha256Sequencia": "3bf2ca7c88ec33386d5a0f98221d92082c8be491a796323cd834dd8b665618b8",
+  "posicoes": 90,
+  "validas": 89,
+  "excluidas": 1,
+  "revisao": "Prepara: classificação editorial por IA com leitura por item; não é a matriz oficial do Inep.",
+  "licencaPortal": "https://creativecommons.org/licenses/by-nd/3.0/deed.pt_BR",
+  "escopo": "Apenas metadados próprios e links aos originais. Sem reprodução de enunciados, ilustrações, alternativas ou resoluções."
+}

@@ -10,9 +10,9 @@ const indice = abrirIndice(cadernos);
 
 test('o índice estático é reproduzível e não exporta chave, respostas ou manifesto', () => {
   execFileSync(process.execPath, [new URL('../pesquisa/gerar-acervo.mjs', import.meta.url).pathname,'--check']);
-  assert.deepEqual(cadernos.map(c => c.itens.length), [89,89,87,89,95,95,95,95,89,95]);
-  assert.equal(indice.itens.length, 918);
-  assert.equal(new Set(indice.itens.map(o => o.id)).size, 918);
+  assert.deepEqual(cadernos.map(c => c.itens.length), [89,89,87,89,95,95,95,95,89,95,89]);
+  assert.equal(indice.itens.length, 1007);
+  assert.equal(new Set(indice.itens.map(o => o.id)).size, 1007);
   for (const id of ['2023-164','2024-129','2025-123','2025-132','2025-174','2026-159']) {
     assert.ok(!indice.itens.some(o=>o.id===id));
   }
@@ -138,4 +138,15 @@ test('2022 D1: filtros separam idioma e dia sem alterar a exclusão do D2', () =
   const i=indice.itens.find(x=>x.id==='2022-46');
   assert.equal(i.url,'https://download.inep.gov.br/enem/provas_e_gabaritos/2022_PV_impresso_D1_CD1.pdf#page=21');
   assert.ok(indice.itens.every(x=>x.id!=='2022-157'));
+});
+
+test('2021 D2 preserva as posições válidas e exclui só a posição anulada do azul', () => {
+  const f = p => buscar(indice,new URLSearchParams({edicao:'2021',...p}));
+  assert.equal(f({}).total,89);
+  assert.equal(f({dia:'1º dia'}).total,0);
+  assert.equal(f({dia:'2º dia'}).total,89);
+  assert.ok(indice.itens.every(x=>x.id!=='2021-138'));
+  for(const n of [155,157,178]) assert.ok(indice.itens.some(x=>x.id==='2021-'+n));
+  assert.equal(f({q:'coeficiente de variacao'}).itens[0].url,
+    'https://download.inep.gov.br/enem/provas_e_gabaritos/2021_PV_impresso_D2_CD7.pdf#page=20');
 });

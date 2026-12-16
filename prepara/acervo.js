@@ -124,7 +124,7 @@ export function criarAcervo() {
     const cab = el('div', 'entreTitulo');
     cab.innerHTML = '<h1>Questões de <em>vestibular</em></h1>' + mascot;
     const contexto = el('p', '', 'Enem ' + [...indice.edicoes].reverse().join(', ').replace(/, ([^,]*)$/, ' e $1') +
-      '. Cadernos azuis: 1º e 2º dia de 2022 a 2026. Os rótulos de assunto e habilidade são sugestões do Prepara, não da banca.');
+      '. Cadernos azuis: 1º dia de 2022 a 2026 e 2º dia de 2021 a 2026. Os rótulos de assunto e habilidade são sugestões do Prepara, não da banca.');
     contexto.className = 'acervoContexto';
     const painel = el('div', 'consultaLayout'), respostas = el('section', 'respostas');
     function pesquisar(params) {
@@ -134,7 +134,7 @@ export function criarAcervo() {
       listar();
     }
     painel.append(formulario(facetas, consulta, pesquisar), respostas);
-    const contagem = el('h2', '', total === 1 ? '1 questão' : total + ' questões');
+    const contagem = el('h2', '', total === 1 ? '1 questão' : total.toLocaleString('pt-BR') + ' questões');
     contagem.setAttribute('role', 'status');
     const grade = el('div', 'fichas');
     let foco = contagem;

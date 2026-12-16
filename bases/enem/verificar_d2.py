@@ -31,7 +31,8 @@ def verificar_lote(base, excluidas):
     chave = ler(args.gabarito, lote["gabarito"])
     paginas = [(int(n), i) for i, pagina in enumerate(prova.split("\f"), 1)
                for n in re.findall(r"Q\s*U\s*E\s*S\s*T\s*Ã\s*O\s*(\d{2,3})\b", pagina, re.I)]
-    respostas = [(int(n), a) for n, a in re.findall(r"\b(\d{2,3})\s+([A-E]\b|Anulado)", chave)]
+    respostas = [(int(n), a if len(a) == 1 else "Anulado")
+                 for n, a in re.findall(r"\b(\d{2,3})\s+([A-E]\b|[Aa]nulad[oa])", chave)]
     for tabela in [paginas, respostas]:
         verificar(len(tabela) == 90 and set(dict(tabela)) == set(range(91,181)),
                   "Cobertura incompleta ou números repetidos.")

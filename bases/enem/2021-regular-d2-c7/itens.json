@@ -1,0 +1,625 @@
+[
+  {
+    "numero": 91,
+    "pagina": 2,
+    "disciplina": "Química",
+    "assunto": "Ácidos, bases e pH",
+    "habilidade": "Selecionar uma classe de composto para ajustar o pH sem contrariar as condições de uma solução nutritiva"
+  },
+  {
+    "numero": 92,
+    "pagina": 2,
+    "disciplina": "Física",
+    "assunto": "Ondas sonoras",
+    "habilidade": "Comparar frequências e velocidades de sons emitidos por barras de comprimentos diferentes"
+  },
+  {
+    "numero": 93,
+    "pagina": 2,
+    "disciplina": "Biologia",
+    "assunto": "Seleção natural",
+    "habilidade": "Explicar a persistência de um comportamento mimético numa população ao longo de gerações"
+  },
+  {
+    "numero": 94,
+    "pagina": 3,
+    "disciplina": "Física",
+    "assunto": "Cinemática em duas dimensões",
+    "habilidade": "Relacionar velocidade inicial, alcance e diferença de altura numa trajetória parabólica em um jogo"
+  },
+  {
+    "numero": 95,
+    "pagina": 3,
+    "disciplina": "Química",
+    "assunto": "Meia-vida",
+    "habilidade": "Calcular a massa residual de uma substância após vários períodos de meia-vida"
+  },
+  {
+    "numero": 96,
+    "pagina": 3,
+    "disciplina": "Biologia",
+    "assunto": "Expressão gênica",
+    "habilidade": "Identificar o efeito de alterações em códons na extensão de uma proteína"
+  },
+  {
+    "numero": 97,
+    "pagina": 3,
+    "disciplina": "Química",
+    "assunto": "Reações orgânicas",
+    "habilidade": "Identificar a transformação química que permite reutilizar um óleo de cozinha"
+  },
+  {
+    "numero": 98,
+    "pagina": 3,
+    "disciplina": "Biologia",
+    "assunto": "Circulação comparada",
+    "habilidade": "Relacionar a anatomia cardíaca de vertebrados à circulação e à separação do sangue"
+  },
+  {
+    "numero": 99,
+    "pagina": 4,
+    "disciplina": "Física",
+    "assunto": "Transferência de calor",
+    "habilidade": "Distinguir mecanismos de transferência de energia térmica a partir de uma situação atmosférica"
+  },
+  {
+    "numero": 100,
+    "pagina": 4,
+    "disciplina": "Física",
+    "assunto": "Queda dos corpos",
+    "habilidade": "Explicar diferenças de tempo de queda a partir da interação entre o corpo e o ar"
+  },
+  {
+    "numero": 101,
+    "pagina": 4,
+    "disciplina": "Química",
+    "assunto": "Estequiometria e rendimento",
+    "habilidade": "Combinar razão de massas, rendimento e densidade para estimar o volume de um produto"
+  },
+  {
+    "numero": 102,
+    "pagina": 5,
+    "disciplina": "Química",
+    "assunto": "Eletroquímica",
+    "habilidade": "Relacionar reações de uma pilha e a associação de suas células à diferença de potencial"
+  },
+  {
+    "numero": 103,
+    "pagina": 6,
+    "disciplina": "Química",
+    "assunto": "Análise quantitativa",
+    "habilidade": "Escolher um método que permita quantificar o princípio ativo de uma mistura"
+  },
+  {
+    "numero": 104,
+    "pagina": 6,
+    "disciplina": "Biologia",
+    "assunto": "Biomagnificação",
+    "habilidade": "Comparar a concentração esperada de contaminantes em níveis tróficos de um ecossistema"
+  },
+  {
+    "numero": 105,
+    "pagina": 6,
+    "disciplina": "Física",
+    "assunto": "Força magnética",
+    "habilidade": "Determinar a direção das forças sobre cargas de sinais opostos em movimento num campo magnético"
+  },
+  {
+    "numero": 106,
+    "pagina": 7,
+    "disciplina": "Química",
+    "assunto": "Isomeria",
+    "habilidade": "Classificar o tipo de isomeria pela comparação das estruturas de duas moléculas"
+  },
+  {
+    "numero": 107,
+    "pagina": 7,
+    "disciplina": "Física",
+    "assunto": "Energia cinética e potência",
+    "habilidade": "Relacionar a variação de energia cinética e o tempo necessário para comparar potências"
+  },
+  {
+    "numero": 108,
+    "pagina": 8,
+    "disciplina": "Física",
+    "assunto": "Astronomia",
+    "habilidade": "Cruzar dados de distância e densidade com a descrição de um planeta"
+  },
+  {
+    "numero": 109,
+    "pagina": 8,
+    "disciplina": "Física",
+    "assunto": "Resistência elétrica",
+    "habilidade": "Ordenar resistências a partir das dimensões de fios feitos do mesmo material"
+  },
+  {
+    "numero": 110,
+    "pagina": 8,
+    "disciplina": "Biologia",
+    "assunto": "Metabolismo energético",
+    "habilidade": "Relacionar a produção de combustíveis numa condição ambiental ao processo metabólico correspondente"
+  },
+  {
+    "numero": 111,
+    "pagina": 9,
+    "disciplina": "Biologia",
+    "assunto": "Resíduos e reciclagem",
+    "habilidade": "Identificar a etapa de destinação que falta num plano de coleta seletiva"
+  },
+  {
+    "numero": 112,
+    "pagina": 9,
+    "disciplina": "Biologia",
+    "assunto": "Genética e consanguinidade",
+    "habilidade": "Identificar um procedimento de análise genética adequado para orientar a prevenção de problemas hereditários"
+  },
+  {
+    "numero": 113,
+    "pagina": 9,
+    "disciplina": "Química",
+    "assunto": "Oxirredução",
+    "habilidade": "Localizar em um ciclo de reações a etapa em que diminui o número de oxidação do cobre"
+  },
+  {
+    "numero": 114,
+    "pagina": 9,
+    "disciplina": "Biologia",
+    "assunto": "Arco reflexo",
+    "habilidade": "Identificar a estrutura do sistema nervoso que coordena o reflexo patelar"
+  },
+  {
+    "numero": 115,
+    "pagina": 9,
+    "disciplina": "Física",
+    "assunto": "Condução térmica",
+    "habilidade": "Ordenar utensílios por transferência de calor a partir das propriedades dos materiais e de suas dimensões"
+  },
+  {
+    "numero": 116,
+    "pagina": 10,
+    "disciplina": "Química",
+    "assunto": "Ácidos e bases",
+    "habilidade": "Identificar em estruturas orgânicas um grupo apto a participar de uma reação ácido-base"
+  },
+  {
+    "numero": 117,
+    "pagina": 10,
+    "disciplina": "Química",
+    "assunto": "Biocombustíveis",
+    "habilidade": "Identificar o combustível produzido no aproveitamento energético de resíduos orgânicos"
+  },
+  {
+    "numero": 118,
+    "pagina": 10,
+    "disciplina": "Biologia",
+    "assunto": "Ciclo de vida de insetos",
+    "habilidade": "Distinguir a etapa do ciclo de um mosquito afetada por uma medida de controle"
+  },
+  {
+    "numero": 119,
+    "pagina": 11,
+    "disciplina": "Biologia",
+    "assunto": "Anatomia vegetal",
+    "habilidade": "Comparar a composição dos tecidos vegetais e selecionar a espécie compatível com as propriedades requeridas"
+  },
+  {
+    "numero": 120,
+    "pagina": 11,
+    "disciplina": "Física",
+    "assunto": "Espectro visível e cor",
+    "habilidade": "Relacionar a cor observada de um pigmento à faixa de luz que ele mais absorve"
+  },
+  {
+    "numero": 121,
+    "pagina": 12,
+    "disciplina": "Biologia",
+    "assunto": "Epidemiologia",
+    "habilidade": "Interpretar uma comparação de doenças a partir de conceitos de infecção e letalidade"
+  },
+  {
+    "numero": 122,
+    "pagina": 12,
+    "disciplina": "Química",
+    "assunto": "Separação de misturas",
+    "habilidade": "Identificar no esquema de uma estação de tratamento a etapa de sedimentação"
+  },
+  {
+    "numero": 123,
+    "pagina": 12,
+    "disciplina": "Biologia",
+    "assunto": "Hormônios vegetais",
+    "habilidade": "Relacionar a ação das auxinas à propagação vegetativa por estacas"
+  },
+  {
+    "numero": 124,
+    "pagina": 13,
+    "disciplina": "Química",
+    "assunto": "Células a combustível",
+    "habilidade": "Selecionar uma tecnologia a partir de condições de operação e características da célula"
+  },
+  {
+    "numero": 125,
+    "pagina": 13,
+    "disciplina": "Física",
+    "assunto": "Evaporação e equilíbrio térmico",
+    "habilidade": "Relacionar a umidade do ar à capacidade do corpo de dissipar calor pela evaporação"
+  },
+  {
+    "numero": 126,
+    "pagina": 14,
+    "disciplina": "Física",
+    "assunto": "Circuitos elétricos",
+    "habilidade": "Interpretar posições dos interruptores para determinar quais lâmpadas ficam ligadas em cada configuração"
+  },
+  {
+    "numero": 127,
+    "pagina": 15,
+    "disciplina": "Biologia",
+    "assunto": "Dispersão de sementes",
+    "habilidade": "Relacionar a perda de animais dispersores a mudanças na distribuição das plantas"
+  },
+  {
+    "numero": 128,
+    "pagina": 15,
+    "disciplina": "Física",
+    "assunto": "Energia e potência elétrica",
+    "habilidade": "Calcular o tempo de recarga a partir do consumo no percurso e da potência do carregador"
+  },
+  {
+    "numero": 129,
+    "pagina": 15,
+    "disciplina": "Biologia",
+    "assunto": "Reprodução das angiospermas",
+    "habilidade": "Identificar a função do tecido que se forma na segunda fecundação"
+  },
+  {
+    "numero": 130,
+    "pagina": 15,
+    "disciplina": "Química",
+    "assunto": "Ésteres e cadeias carbônicas",
+    "habilidade": "Distinguir estruturas de ésteres pela origem do grupo ácido e pelo tipo de cadeia"
+  },
+  {
+    "numero": 131,
+    "pagina": 15,
+    "disciplina": "Física",
+    "assunto": "Frequência e período",
+    "habilidade": "Determinar uma frequência por minuto a partir dos intervalos de repetição numa série temporal"
+  },
+  {
+    "numero": 132,
+    "pagina": 16,
+    "disciplina": "Biologia",
+    "assunto": "Herança autossômica",
+    "habilidade": "Inferir o padrão de herança a partir da manifestação da condição nos descendentes"
+  },
+  {
+    "numero": 133,
+    "pagina": 16,
+    "disciplina": "Química",
+    "assunto": "Potenciais eletroquímicos",
+    "habilidade": "Calcular a tensão produzida por pilhas em série a partir de potenciais de redução"
+  },
+  {
+    "numero": 134,
+    "pagina": 16,
+    "disciplina": "Física",
+    "assunto": "Dilatação térmica e flutuação",
+    "habilidade": "Explicar por que a temperatura interfere na leitura de um instrumento de composição de misturas"
+  },
+  {
+    "numero": 135,
+    "pagina": 16,
+    "disciplina": "Química",
+    "assunto": "Polímeros e ligações químicas",
+    "habilidade": "Reconhecer em uma estrutura polimérica o arranjo de ligações associado à condução elétrica"
+  },
+  {
+    "numero": 136,
+    "pagina": 17,
+    "disciplina": "Matemática",
+    "assunto": "Potências e recorrência",
+    "habilidade": "Usar uma relação algébrica e um padrão de coeficientes para reescrever a potência de uma constante"
+  },
+  {
+    "numero": 137,
+    "pagina": 17,
+    "disciplina": "Matemática",
+    "assunto": "Projeção ortogonal",
+    "habilidade": "Projetar no plano as arestas e diagonais percorridas num cubo"
+  },
+  {
+    "numero": 139,
+    "pagina": 19,
+    "disciplina": "Matemática",
+    "assunto": "Média aritmética",
+    "habilidade": "Comparar o desempenho de produtos usando as vendas registradas em várias unidades"
+  },
+  {
+    "numero": 140,
+    "pagina": 19,
+    "disciplina": "Matemática",
+    "assunto": "Média ponderada por frequência",
+    "habilidade": "Calcular a média mensal por uma tabela de frequências e enquadrá-la numa faixa de comissão"
+  },
+  {
+    "numero": 141,
+    "pagina": 19,
+    "disciplina": "Matemática",
+    "assunto": "Expressões algébricas e porcentagem",
+    "habilidade": "Expressar um preço total com parcela fixa, valor por unidade e taxa percentual sobre parte do valor"
+  },
+  {
+    "numero": 142,
+    "pagina": 19,
+    "disciplina": "Matemática",
+    "assunto": "Probabilidade de eventos independentes",
+    "habilidade": "Determinar a quantidade mínima de tentativas para superar uma probabilidade-alvo de pelo menos um acerto"
+  },
+  {
+    "numero": 143,
+    "pagina": 20,
+    "disciplina": "Matemática",
+    "assunto": "Porcentagem e leitura de gráficos",
+    "habilidade": "Combinar capacidade e porcentagem de ocupação para ordenar volumes"
+  },
+  {
+    "numero": 144,
+    "pagina": 20,
+    "disciplina": "Matemática",
+    "assunto": "Média ponderada por frequência",
+    "habilidade": "Calcular a média de idades a partir de um gráfico de frequências"
+  },
+  {
+    "numero": 145,
+    "pagina": 20,
+    "disciplina": "Matemática",
+    "assunto": "Média ponderada",
+    "habilidade": "Relacionar médias de grupos, média geral e proporções para determinar a composição da amostra"
+  },
+  {
+    "numero": 146,
+    "pagina": 20,
+    "disciplina": "Matemática",
+    "assunto": "Coeficiente de variação",
+    "habilidade": "Comparar dispersões relativas e determinar o limiar da média a partir dos desvios-padrão"
+  },
+  {
+    "numero": 147,
+    "pagina": 21,
+    "disciplina": "Matemática",
+    "assunto": "Frequências e correspondências",
+    "habilidade": "Aplicar uma substituição cíclica e transportar a ordem de frequências para os novos símbolos"
+  },
+  {
+    "numero": 148,
+    "pagina": 21,
+    "disciplina": "Matemática",
+    "assunto": "Mediana",
+    "habilidade": "Ordenar contagens e obter a mediana de uma série com número par de observações"
+  },
+  {
+    "numero": 149,
+    "pagina": 22,
+    "disciplina": "Matemática",
+    "assunto": "Leitura de gráficos",
+    "habilidade": "Inferir e comparar diferenças entre receitas e despesas apresentadas num gráfico"
+  },
+  {
+    "numero": 150,
+    "pagina": 22,
+    "disciplina": "Matemática",
+    "assunto": "Variação percentual",
+    "habilidade": "Calcular a variação relativa entre dois pontos de uma série temporal"
+  },
+  {
+    "numero": 151,
+    "pagina": 22,
+    "disciplina": "Matemática",
+    "assunto": "Distribuição de frequências",
+    "habilidade": "Usar frequências acumuladas para identificar um limite compatível com metade das observações"
+  },
+  {
+    "numero": 152,
+    "pagina": 23,
+    "disciplina": "Matemática",
+    "assunto": "Operações definidas e equações",
+    "habilidade": "Substituir valores em operações definidas no enunciado e resolver a equação resultante"
+  },
+  {
+    "numero": 153,
+    "pagina": 23,
+    "disciplina": "Matemática",
+    "assunto": "Escala",
+    "habilidade": "Converter medidas da representação e do objeto real para calcular uma razão de escala"
+  },
+  {
+    "numero": 154,
+    "pagina": 23,
+    "disciplina": "Matemática",
+    "assunto": "Razões e leitura de gráficos",
+    "habilidade": "Estimar um indicador por mil habitantes usando as projeções apresentadas"
+  },
+  {
+    "numero": 155,
+    "pagina": 24,
+    "disciplina": "Matemática",
+    "assunto": "Porcentagem e orçamento",
+    "habilidade": "Calcular a redução de uma quantidade necessária para manter o custo total fixo"
+  },
+  {
+    "numero": 156,
+    "pagina": 24,
+    "disciplina": "Matemática",
+    "assunto": "Funções trigonométricas",
+    "habilidade": "Identificar a função que reproduz amplitude, período e posição inicial de um movimento periódico"
+  },
+  {
+    "numero": 157,
+    "pagina": 25,
+    "disciplina": "Matemática",
+    "assunto": "Matrizes",
+    "habilidade": "Interpretar linhas e colunas de uma matriz de fluxos e comparar os totais por destino"
+  },
+  {
+    "numero": 158,
+    "pagina": 25,
+    "disciplina": "Matemática",
+    "assunto": "Composição de percentuais",
+    "habilidade": "Comparar consumos totais quando capacidade e consumo por passageiro variam simultaneamente"
+  },
+  {
+    "numero": 159,
+    "pagina": 25,
+    "disciplina": "Matemática",
+    "assunto": "Proporcionalidade em taxas de trabalho",
+    "habilidade": "Calcular a duração de tarefas paralelas quando a capacidade de um dos grupos muda"
+  },
+  {
+    "numero": 160,
+    "pagina": 25,
+    "disciplina": "Matemática",
+    "assunto": "Otimização com restrições",
+    "habilidade": "Comparar alternativas e quantidades inteiras para cumprir várias exigências com o menor custo"
+  },
+  {
+    "numero": 161,
+    "pagina": 26,
+    "disciplina": "Matemática",
+    "assunto": "Função quadrática em domínio discreto",
+    "habilidade": "Representar receita como produto de duas grandezas variáveis quando os descontos são discretos"
+  },
+  {
+    "numero": 162,
+    "pagina": 27,
+    "disciplina": "Matemática",
+    "assunto": "Função definida por partes",
+    "habilidade": "Associar faixas de uma tarifa aos trechos correspondentes de um gráfico"
+  },
+  {
+    "numero": 163,
+    "pagina": 28,
+    "disciplina": "Matemática",
+    "assunto": "Análise dimensional",
+    "habilidade": "Combinar as unidades das grandezas de uma relação para determinar a unidade do resultado"
+  },
+  {
+    "numero": 164,
+    "pagina": 28,
+    "disciplina": "Matemática",
+    "assunto": "Equações lineares e proporcionalidade",
+    "habilidade": "Usar combinações de massas de mesmo total para deduzir uma nova combinação"
+  },
+  {
+    "numero": 165,
+    "pagina": 28,
+    "disciplina": "Matemática",
+    "assunto": "Razões e conversão de taxas",
+    "habilidade": "Converter uma medida de rendimento em consumo e recalcular o rendimento após uma economia"
+  },
+  {
+    "numero": 166,
+    "pagina": 28,
+    "disciplina": "Matemática",
+    "assunto": "Áreas de superfícies",
+    "habilidade": "Calcular áreas de revestimento distintas de um paralelepípedo e comparar as especificações"
+  },
+  {
+    "numero": 167,
+    "pagina": 28,
+    "disciplina": "Matemática",
+    "assunto": "Volume do cilindro",
+    "habilidade": "Converter demanda de água em volume e calcular uma altura mínima para o reservatório"
+  },
+  {
+    "numero": 168,
+    "pagina": 29,
+    "disciplina": "Matemática",
+    "assunto": "Planificação de poliedros",
+    "habilidade": "Identificar faces opostas ao reconstruir um octaedro a partir de sua planificação"
+  },
+  {
+    "numero": 169,
+    "pagina": 29,
+    "disciplina": "Matemática",
+    "assunto": "Triângulo equilátero",
+    "habilidade": "Relacionar a altura ao lado e ao perímetro de um triângulo equilátero"
+  },
+  {
+    "numero": 170,
+    "pagina": 29,
+    "disciplina": "Matemática",
+    "assunto": "Volume do tronco de cone",
+    "habilidade": "Calcular a capacidade de um recipiente a partir de seus diâmetros e altura"
+  },
+  {
+    "numero": 171,
+    "pagina": 29,
+    "disciplina": "Matemática",
+    "assunto": "Áreas de figuras planas",
+    "habilidade": "Comparar áreas de diferentes formas geométricas sob uma restrição de custo"
+  },
+  {
+    "numero": 172,
+    "pagina": 30,
+    "disciplina": "Matemática",
+    "assunto": "Porcentagem e intervalos",
+    "habilidade": "Calcular os limites de uma faixa percentual e verificar quais observações se enquadram nela"
+  },
+  {
+    "numero": 173,
+    "pagina": 30,
+    "disciplina": "Matemática",
+    "assunto": "Inequações e otimização discreta",
+    "habilidade": "Determinar a menor quantidade inteira de serviços que satisfaz uma meta de receita"
+  },
+  {
+    "numero": 174,
+    "pagina": 30,
+    "disciplina": "Matemática",
+    "assunto": "Otimização de custos",
+    "habilidade": "Escolher uma combinação de preços e descontos que minimize o custo total"
+  },
+  {
+    "numero": 175,
+    "pagina": 30,
+    "disciplina": "Matemática",
+    "assunto": "Poliedros e geometria espacial",
+    "habilidade": "Identificar formas e quantidades de faces da estrutura obtida pela união de hastes"
+  },
+  {
+    "numero": 176,
+    "pagina": 31,
+    "disciplina": "Matemática",
+    "assunto": "Sistema de numeração romano",
+    "habilidade": "Interpretar regras aditivas e subtrativas da numeração romana para calcular um intervalo em anos"
+  },
+  {
+    "numero": 177,
+    "pagina": 31,
+    "disciplina": "Matemática",
+    "assunto": "Sistema binário",
+    "habilidade": "Efetuar uma adição e representar o resultado na base dois"
+  },
+  {
+    "numero": 178,
+    "pagina": 31,
+    "disciplina": "Matemática",
+    "assunto": "Áreas e unidades de medida",
+    "habilidade": "Converter hectares, dividir a área útil em lotes e calcular a receita total por faixas de preço"
+  },
+  {
+    "numero": 179,
+    "pagina": 31,
+    "disciplina": "Matemática",
+    "assunto": "Combinatória",
+    "habilidade": "Combinar escolhas independentes sem ordem e sem repetição em dois conjuntos"
+  },
+  {
+    "numero": 180,
+    "pagina": 31,
+    "disciplina": "Matemática",
+    "assunto": "Custos fixos e recorrentes",
+    "habilidade": "Comparar o custo acumulado por usuário de duas opções com capacidades diferentes"
+  }
+]

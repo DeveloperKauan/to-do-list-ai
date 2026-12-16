@@ -8,14 +8,14 @@ Retrato em 16/12/2026. Recorte principal: aplicação regular nacional impressa,
 | 2018 | Par localizado; falta conferir e classificar | Par localizado; falta conferir e classificar |
 | 2019 | Par localizado; falta conferir e classificar | Par localizado; falta conferir e classificar |
 | 2020 | Par localizado; falta conferir e classificar | Par localizado; falta conferir e classificar |
-| 2021 | Par localizado; falta conferir e classificar | Par localizado; falta conferir e classificar |
+| 2021 | Par localizado; falta conferir e classificar | 89 no índice; 1 anulada fora |
 | 2022 | 95 no índice | 89 no índice; 1 anulada fora |
 | 2023 | 95 no índice | 89 no índice; 1 anulada fora |
 | 2024 | 95 no índice | 89 no índice; 1 anulada fora |
 | 2025 | 95 no índice | 87 no índice; 3 anuladas fora |
 | 2026 | 95 no índice | 89 no índice; 1 anulada fora |
 
-O índice reúne 918 referências, com etiquetas sugeridas, sem correção automática. Os 20 pares de prova e gabarito da aplicação principal estão localizados; 10 cadernos ainda não foram classificados ou validados para inclusão. A disponibilidade das fontes não confirma respostas, equivalência ou licença de reutilização. Em 2017–2019 os nomes dos gabaritos variam: conferi-los no catálogo da banca.
+O índice reúne 1.007 referências, com etiquetas sugeridas, sem correção automática. Os 20 pares de prova e gabarito da aplicação principal estão localizados; 9 cadernos ainda não foram classificados ou validados para inclusão. A disponibilidade das fontes não confirma respostas, equivalência ou licença de reutilização. Em 2017–2019 os nomes dos gabaritos variam: conferi-los no catálogo da banca.
 
 ## Fora desse denominador
 
