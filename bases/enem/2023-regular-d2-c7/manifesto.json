@@ -1,0 +1,26 @@
+{
+  "lote": "enem-2023-regular-d2-c7",
+  "edicao": 2023,
+  "anoAplicacao": 2023,
+  "dia": 2,
+  "caderno": "7 Azul",
+  "aplicacao": "regular",
+  "origem": "Inep",
+  "conferidoEm": "2026-12-16",
+  "indice": "https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/provas-e-gabaritos/2023",
+  "prova": {
+    "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2023_PV_impresso_D2_CD7.pdf",
+    "sha256": "49e7ad9d0ab25710f6e5c4c3296fc40b63d86a3a87d5f25d83e8ecc81b98415b"
+  },
+  "gabarito": {
+    "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2023_GB_impresso_D2_CD7.pdf",
+    "sha256": "cf40c0c8b19145440132673b11ec682ceef2e047eb1cfa1a2f19a0f908c12410"
+  },
+  "sha256Sequencia": "65d93dca20a06183353f366e203b58540d967dec1c95cb0ca34235c7d5d0cbca",
+  "posicoes": 90,
+  "validas": 89,
+  "excluidas": 1,
+  "revisao": "Prepara: classificação editorial por IA, segunda leitura por item; não é a matriz oficial do Inep.",
+  "licencaPortal": "https://creativecommons.org/licenses/by-nd/3.0/deed.pt_BR",
+  "escopo": "Apenas metadados próprios e links aos originais. Sem reprodução de enunciados, ilustrações, alternativas ou resoluções."
+}
