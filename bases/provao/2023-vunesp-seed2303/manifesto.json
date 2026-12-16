@@ -1,0 +1,659 @@
+{
+  "edicao": 2023,
+  "origem": "Vunesp",
+  "concurso": "SEED2303",
+  "indice": "https://www.vunesp.com.br/SEED2303",
+  "verificadoEm": "2026-12-16",
+  "documentosListados": 96,
+  "paresConferidos": 2,
+  "sincronizaApp": false,
+  "recorte": "Cadernos e gabaritos em Editais e Documentos; sem editais nominais ou listas de pessoas.",
+  "lotes": [
+    {
+      "aplicacao": "principal",
+      "serie": 1,
+      "dia": 1,
+      "area": "Linguagens / Ciências da Natureza",
+      "codigoEsperado": "009",
+      "status": "referencias-listadas",
+      "cadernos": [
+        {
+          "versao": 1,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTYxMjkwNw%3d%3d",
+          "publicadoEm": "2023-12-05"
+        },
+        {
+          "versao": 2,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTUzOTk5Nw%3d%3d",
+          "publicadoEm": "2023-12-04"
+        },
+        {
+          "versao": 3,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTU0MDA1Ng%3d%3d",
+          "publicadoEm": "2023-12-04"
+        },
+        {
+          "versao": 4,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTU0MDA5OA%3d%3d",
+          "publicadoEm": "2023-12-04"
+        }
+      ],
+      "gabaritos": [
+        {
+          "versao": 1,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTYyMDg5NQ%3d%3d",
+          "publicadoEm": "2023-12-08"
+        },
+        {
+          "versao": 2,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTYyMDg5Nw%3d%3d",
+          "publicadoEm": "2023-12-08"
+        },
+        {
+          "versao": 3,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTYyMDg5OA%3d%3d",
+          "publicadoEm": "2023-12-08"
+        },
+        {
+          "versao": 4,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTYyMDg5OQ%3d%3d",
+          "publicadoEm": "2023-12-08"
+        }
+      ],
+      "definitivoConfirmado": false
+    },
+    {
+      "aplicacao": "principal",
+      "serie": 1,
+      "dia": 2,
+      "area": "Matemática / Ciências Humanas",
+      "codigoEsperado": "010",
+      "status": "referencias-listadas",
+      "cadernos": [
+        {
+          "versao": 1,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTU0MTM4Mw%3d%3d",
+          "publicadoEm": "2023-12-04"
+        },
+        {
+          "versao": 2,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTU0MTQyNw%3d%3d",
+          "publicadoEm": "2023-12-04"
+        },
+        {
+          "versao": 3,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTU0MTQ2OA%3d%3d",
+          "publicadoEm": "2023-12-04"
+        },
+        {
+          "versao": 4,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTU0MTUwOA%3d%3d",
+          "publicadoEm": "2023-12-04"
+        }
+      ],
+      "gabaritos": [
+        {
+          "versao": 1,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTYyMDkwMA%3d%3d",
+          "publicadoEm": "2023-12-08"
+        },
+        {
+          "versao": 2,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTYyMDkwMQ%3d%3d",
+          "publicadoEm": "2023-12-08"
+        },
+        {
+          "versao": 3,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTYyMDkwMg%3d%3d",
+          "publicadoEm": "2023-12-08"
+        },
+        {
+          "versao": 4,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTYyMDkwMw%3d%3d",
+          "publicadoEm": "2023-12-08"
+        }
+      ],
+      "definitivoConfirmado": false
+    },
+    {
+      "aplicacao": "principal",
+      "serie": 2,
+      "dia": 1,
+      "area": "Linguagens / Ciências da Natureza",
+      "codigoEsperado": "013",
+      "status": "referencias-listadas",
+      "cadernos": [
+        {
+          "versao": 1,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTU0MjY2OA%3d%3d",
+          "publicadoEm": "2023-12-04"
+        },
+        {
+          "versao": 2,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTU0Mjc2OQ%3d%3d",
+          "publicadoEm": "2023-12-04"
+        },
+        {
+          "versao": 3,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTU0MjgxMA%3d%3d",
+          "publicadoEm": "2023-12-04"
+        },
+        {
+          "versao": 4,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTU0Mjg3Nw%3d%3d",
+          "publicadoEm": "2023-12-04"
+        }
+      ],
+      "gabaritos": [
+        {
+          "versao": 1,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTYyMDg4OA%3d%3d",
+          "publicadoEm": "2023-12-08"
+        },
+        {
+          "versao": 2,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTYyMDg4OQ%3d%3d",
+          "publicadoEm": "2023-12-08"
+        },
+        {
+          "versao": 3,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTYyMDg5MA%3d%3d",
+          "publicadoEm": "2023-12-08"
+        },
+        {
+          "versao": 4,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTYyMDg5MQ%3d%3d",
+          "publicadoEm": "2023-12-08"
+        }
+      ],
+      "definitivoConfirmado": false
+    },
+    {
+      "aplicacao": "principal",
+      "serie": 2,
+      "dia": 2,
+      "area": "Matemática / Ciências Humanas",
+      "codigoEsperado": "014",
+      "status": "referencias-listadas",
+      "cadernos": [
+        {
+          "versao": 1,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTU0Mjk3Mg%3d%3d",
+          "publicadoEm": "2023-12-04"
+        },
+        {
+          "versao": 2,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTU0MzAxOA%3d%3d",
+          "publicadoEm": "2023-12-04"
+        },
+        {
+          "versao": 3,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTU0MzA2NQ%3d%3d",
+          "publicadoEm": "2023-12-04"
+        },
+        {
+          "versao": 4,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTU0MzExNQ%3d%3d",
+          "publicadoEm": "2023-12-04"
+        }
+      ],
+      "gabaritos": [
+        {
+          "versao": 1,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTYyMDg2Mw%3d%3d",
+          "publicadoEm": "2023-12-11"
+        },
+        {
+          "versao": 2,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTYyMDg2NA%3d%3d",
+          "publicadoEm": "2023-12-08"
+        },
+        {
+          "versao": 3,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTYyMDg2NQ%3d%3d",
+          "publicadoEm": "2023-12-08"
+        },
+        {
+          "versao": 4,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTYyMDg2Nw%3d%3d",
+          "publicadoEm": "2023-12-08"
+        }
+      ],
+      "definitivoConfirmado": false
+    },
+    {
+      "aplicacao": "principal",
+      "serie": 3,
+      "dia": 1,
+      "area": "Linguagens / Ciências da Natureza",
+      "codigoEsperado": "017",
+      "status": "par-v1-conferido",
+      "cadernos": [
+        {
+          "versao": 1,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTQxNjgwNQ%3d%3d",
+          "publicadoEm": "2023-11-30",
+          "sha256": "f57adc4afdf14be4ac7f135f760f2a1dcfce0e654d06bde2520aea5cfaa6d0d3"
+        },
+        {
+          "versao": 2,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTQxNjgxMg%3d%3d",
+          "publicadoEm": "2023-11-30"
+        },
+        {
+          "versao": 3,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTQxNjgxOA%3d%3d",
+          "publicadoEm": "2023-11-30"
+        },
+        {
+          "versao": 4,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTQxNjgyMw%3d%3d",
+          "publicadoEm": "2023-11-30"
+        }
+      ],
+      "gabaritos": [
+        {
+          "versao": 1,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTYyMDg0OA%3d%3d",
+          "publicadoEm": "2023-12-08",
+          "sha256": "1db80e2e039fa69766909526549b255a863efd9cc7f7d2c3cece4d073acf6ca7"
+        },
+        {
+          "versao": 2,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTYyMDg1MA%3d%3d",
+          "publicadoEm": "2023-12-08"
+        },
+        {
+          "versao": 3,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTYyMDg1Mg%3d%3d",
+          "publicadoEm": "2023-12-08"
+        },
+        {
+          "versao": 4,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTYyMDg1NA%3d%3d",
+          "publicadoEm": "2023-12-11"
+        }
+      ],
+      "definitivoConfirmado": false,
+      "codigoConfirmadoV1": "017",
+      "posicoesConfirmadasV1": 48,
+      "dataImpressaGabaritoV1": "2023-11-28"
+    },
+    {
+      "aplicacao": "principal",
+      "serie": 3,
+      "dia": 2,
+      "area": "Matemática / Ciências Humanas",
+      "codigoEsperado": "018",
+      "status": "par-v1-conferido",
+      "cadernos": [
+        {
+          "versao": 1,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTQxNjg0Nw%3d%3d",
+          "publicadoEm": "2023-11-30",
+          "sha256": "d4e222e31ef5ebe06e0ada9f0bb5b11f23593b84b8c237b7c2ac3adc0bad3f1a"
+        },
+        {
+          "versao": 2,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTQxNjg1NA%3d%3d",
+          "publicadoEm": "2023-11-30"
+        },
+        {
+          "versao": 3,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTQxNjg4OA%3d%3d",
+          "publicadoEm": "2023-11-30"
+        },
+        {
+          "versao": 4,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTQxNjg5MQ%3d%3d",
+          "publicadoEm": "2023-11-30"
+        }
+      ],
+      "gabaritos": [
+        {
+          "versao": 1,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTYyMDc5Mg%3d%3d",
+          "publicadoEm": "2023-12-08",
+          "sha256": "f1ea66a47741dc4020b913e8920d423418b25a190d30d81dffb71d509846dd26"
+        },
+        {
+          "versao": 2,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTYyMDc5Mw%3d%3d",
+          "publicadoEm": "2023-12-08"
+        },
+        {
+          "versao": 3,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTYyMDc5NA%3d%3d",
+          "publicadoEm": "2023-12-08"
+        },
+        {
+          "versao": 4,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTYyMDc5NQ%3d%3d",
+          "publicadoEm": "2023-12-08"
+        }
+      ],
+      "definitivoConfirmado": false,
+      "codigoConfirmadoV1": "018",
+      "posicoesConfirmadasV1": 42,
+      "dataImpressaGabaritoV1": "2023-11-30"
+    },
+    {
+      "aplicacao": "segunda",
+      "serie": 1,
+      "dia": 1,
+      "area": "Linguagens / Ciências da Natureza",
+      "codigoEsperado": "011",
+      "status": "referencias-listadas",
+      "cadernos": [
+        {
+          "versao": 1,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTY0NzAzOA%3d%3d",
+          "publicadoEm": "2023-12-19"
+        },
+        {
+          "versao": 2,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTY0NzA0NQ%3d%3d",
+          "publicadoEm": "2023-12-19"
+        },
+        {
+          "versao": 3,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTY0NzA0Nw%3d%3d",
+          "publicadoEm": "2023-12-19"
+        },
+        {
+          "versao": 4,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTY0NzA1MA%3d%3d",
+          "publicadoEm": "2023-12-19"
+        }
+      ],
+      "gabaritos": [
+        {
+          "versao": 1,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTY0NzA1Mw%3d%3d",
+          "publicadoEm": "2023-12-19"
+        },
+        {
+          "versao": 2,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTY0NzA1NA%3d%3d",
+          "publicadoEm": "2023-12-19"
+        },
+        {
+          "versao": 3,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTY0NzA1Nw%3d%3d",
+          "publicadoEm": "2023-12-19"
+        },
+        {
+          "versao": 4,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTY0NzA1OA%3d%3d",
+          "publicadoEm": "2023-12-19"
+        }
+      ],
+      "definitivoConfirmado": false
+    },
+    {
+      "aplicacao": "segunda",
+      "serie": 1,
+      "dia": 2,
+      "area": "Matemática / Ciências Humanas",
+      "codigoEsperado": "012",
+      "status": "referencias-listadas",
+      "cadernos": [
+        {
+          "versao": 1,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTY0NzA5OA%3d%3d",
+          "publicadoEm": "2023-12-19"
+        },
+        {
+          "versao": 2,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTY0NzA5Nw%3d%3d",
+          "publicadoEm": "2023-12-19"
+        },
+        {
+          "versao": 3,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTY0NzA5NQ%3d%3d",
+          "publicadoEm": "2023-12-19"
+        },
+        {
+          "versao": 4,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTY0NzA5Mw%3d%3d",
+          "publicadoEm": "2023-12-19"
+        }
+      ],
+      "gabaritos": [
+        {
+          "versao": 1,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTY0NzA5MQ%3d%3d",
+          "publicadoEm": "2023-12-19"
+        },
+        {
+          "versao": 2,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTY0NzA4OQ%3d%3d",
+          "publicadoEm": "2023-12-19"
+        },
+        {
+          "versao": 3,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTY0NzA2Mw%3d%3d",
+          "publicadoEm": "2023-12-19"
+        },
+        {
+          "versao": 4,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTY0NzA1OQ%3d%3d",
+          "publicadoEm": "2023-12-19"
+        }
+      ],
+      "definitivoConfirmado": false
+    },
+    {
+      "aplicacao": "segunda",
+      "serie": 2,
+      "dia": 1,
+      "area": "Linguagens / Ciências da Natureza",
+      "codigoEsperado": "015",
+      "status": "referencias-listadas",
+      "cadernos": [
+        {
+          "versao": 1,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTY0Njk5OA%3d%3d",
+          "publicadoEm": "2023-12-19"
+        },
+        {
+          "versao": 2,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTY0Njk5OQ%3d%3d",
+          "publicadoEm": "2023-12-19"
+        },
+        {
+          "versao": 3,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTY0NzAzNQ%3d%3d",
+          "publicadoEm": "2023-12-19"
+        },
+        {
+          "versao": 4,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTY0NzAwMQ%3d%3d",
+          "publicadoEm": "2023-12-19"
+        }
+      ],
+      "gabaritos": [
+        {
+          "versao": 1,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTY0NzAxMg%3d%3d",
+          "publicadoEm": "2023-12-19"
+        },
+        {
+          "versao": 2,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTY0NzAwNQ%3d%3d",
+          "publicadoEm": "2023-12-19"
+        },
+        {
+          "versao": 3,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTY0NzAxNQ%3d%3d",
+          "publicadoEm": "2023-12-19"
+        },
+        {
+          "versao": 4,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTY0NzAxNw%3d%3d",
+          "publicadoEm": "2023-12-19"
+        }
+      ],
+      "definitivoConfirmado": false
+    },
+    {
+      "aplicacao": "segunda",
+      "serie": 2,
+      "dia": 2,
+      "area": "Matemática / Ciências Humanas",
+      "codigoEsperado": "016",
+      "status": "referencias-listadas",
+      "cadernos": [
+        {
+          "versao": 1,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTY0NzAyOQ%3d%3d",
+          "publicadoEm": "2023-12-19"
+        },
+        {
+          "versao": 2,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTY0NzAzMA%3d%3d",
+          "publicadoEm": "2023-12-19"
+        },
+        {
+          "versao": 3,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTY0NzAzMg%3d%3d",
+          "publicadoEm": "2023-12-19"
+        },
+        {
+          "versao": 4,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTY0NzAzMw%3d%3d",
+          "publicadoEm": "2023-12-19"
+        }
+      ],
+      "gabaritos": [
+        {
+          "versao": 1,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTY0NzAwNg%3d%3d",
+          "publicadoEm": "2023-12-19"
+        },
+        {
+          "versao": 2,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTY0NzAwOA%3d%3d",
+          "publicadoEm": "2023-12-19"
+        },
+        {
+          "versao": 3,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTY0NzAwMw%3d%3d",
+          "publicadoEm": "2023-12-19"
+        },
+        {
+          "versao": 4,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTY0NzAwMg%3d%3d",
+          "publicadoEm": "2023-12-19"
+        }
+      ],
+      "definitivoConfirmado": false
+    },
+    {
+      "aplicacao": "segunda",
+      "serie": 3,
+      "dia": 1,
+      "area": "Linguagens / Ciências da Natureza",
+      "codigoEsperado": "020",
+      "status": "referencias-listadas",
+      "cadernos": [
+        {
+          "versao": 1,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTY0NjE4Mw%3d%3d",
+          "publicadoEm": "2023-12-19"
+        },
+        {
+          "versao": 2,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTY0NjE4NA%3d%3d",
+          "publicadoEm": "2023-12-19"
+        },
+        {
+          "versao": 3,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTY0NjE4NQ%3d%3d",
+          "publicadoEm": "2023-12-19"
+        },
+        {
+          "versao": 4,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTY0NjE4Ng%3d%3d",
+          "publicadoEm": "2023-12-19"
+        }
+      ],
+      "gabaritos": [
+        {
+          "versao": 1,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTY0NjE4Nw%3d%3d",
+          "publicadoEm": "2023-12-19"
+        },
+        {
+          "versao": 2,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTY0NjE4OQ%3d%3d",
+          "publicadoEm": "2023-12-19"
+        },
+        {
+          "versao": 3,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTY0NjE5MA%3d%3d",
+          "publicadoEm": "2023-12-19"
+        },
+        {
+          "versao": 4,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTY0NjE5Mg%3d%3d",
+          "publicadoEm": "2023-12-19"
+        }
+      ],
+      "definitivoConfirmado": false
+    },
+    {
+      "aplicacao": "segunda",
+      "serie": 3,
+      "dia": 2,
+      "area": "Matemática / Ciências Humanas",
+      "codigoEsperado": "021",
+      "status": "referencias-listadas",
+      "cadernos": [
+        {
+          "versao": 1,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTY0Njk5MQ%3d%3d",
+          "publicadoEm": "2023-12-19"
+        },
+        {
+          "versao": 2,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTY0Njk5Mg%3d%3d",
+          "publicadoEm": "2023-12-19"
+        },
+        {
+          "versao": 3,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTY0Njk5NQ%3d%3d",
+          "publicadoEm": "2023-12-19"
+        },
+        {
+          "versao": 4,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTY0Njk5Nw%3d%3d",
+          "publicadoEm": "2023-12-19"
+        }
+      ],
+      "gabaritos": [
+        {
+          "versao": 1,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTY0NjE5Mw%3d%3d",
+          "publicadoEm": "2023-12-19"
+        },
+        {
+          "versao": 2,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTY0NjE5NA%3d%3d",
+          "publicadoEm": "2023-12-19"
+        },
+        {
+          "versao": 3,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTY0NjE5NQ%3d%3d",
+          "publicadoEm": "2023-12-19"
+        },
+        {
+          "versao": 4,
+          "url": "https://documento.vunesp.com.br/documento/stream/NTY0NjE5Ng%3d%3d",
+          "publicadoEm": "2023-12-19"
+        }
+      ],
+      "definitivoConfirmado": false
+    }
+  ]
+}

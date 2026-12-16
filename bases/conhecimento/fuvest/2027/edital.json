@@ -1,0 +1,430 @@
+{
+  "schema": 1,
+  "programa": "FUVEST",
+  "natureza": "vestibular",
+  "edicao": 2027,
+  "anoIngresso": 2027,
+  "anoAplicacao": 2026,
+  "conferidoEm": "2026-12-16",
+  "fuso": "America/Sao_Paulo",
+  "fonteOperacional": "https://www.fuvest.br/vestibular-da-usp/",
+  "recorte": "Vestibular para ingresso em 2027. ENEM-USP, Provão Paulista e edição 2028 ficam separados.",
+  "fontes": {
+    "edital": {
+      "tipo": "edital",
+      "orgao": "USP",
+      "publicadoEm": "2026-07-31",
+      "url": "https://fuvest.br/arquivos/vestibular/fuvest2027-resolucao-DOE.pdf",
+      "localizador": "Resolução CoG nº 9008; arts. 1–15; anexos",
+      "estado": "consultado"
+    },
+    "ret-agosto": {
+      "tipo": "retificacao",
+      "orgao": "USP",
+      "publicadoEm": "2026-08-27",
+      "url": "https://fuvest.br/arquivos/vestibular/fuvest2027-retificacao-DOE-2026-08-27.pdf",
+      "localizador": "Anexo II da Resolução 9008; competências de Artes Cênicas",
+      "estado": "consultado"
+    },
+    "ret-novembro": {
+      "tipo": "retificacao",
+      "orgao": "USP",
+      "publicadoEm": "2026-11-11",
+      "url": "https://www.fuvest.br/wp-content/uploads/fuvest2027-retificacao-DOE-2026-11-11.pdf",
+      "localizador": "Anexo I da Resolução 9008; vagas para Música na ECA",
+      "estado": "consultado"
+    },
+    "isencao": {
+      "tipo": "regulamento",
+      "orgao": "Fuvest",
+      "publicadoEm": "2026-05-04",
+      "url": "https://www.fuvest.br/wp-content/uploads/fuvest2027-regulamento-isencao-reducao.pdf",
+      "localizador": "Itens 1, 2 e 5",
+      "estado": "consultado"
+    },
+    "isencao-comunicado": {
+      "tipo": "comunicado",
+      "orgao": "Fuvest",
+      "publicadoEm": "2026-05-08",
+      "url": "https://www.fuvest.br/fuvest-2027-pedidos-de-isencao-e-reducao-da-taxa-de-inscricao-comecam-em-11-de-maio/",
+      "localizador": "Prazo e regra específica dos cursinhos populares",
+      "estado": "consultado"
+    },
+    "calendario": {
+      "tipo": "cronograma",
+      "orgao": "Fuvest",
+      "publicadoEm": "2026-05-27",
+      "url": "https://www.fuvest.br/fuvest-2027-fuvest-divulga-cronograma-completo-do-vestibular-2027/",
+      "localizador": "Cronograma publicado em maio; duas datas de divulgação foram antecipadas",
+      "estado": "consultado"
+    },
+    "indice": {
+      "tipo": "indice",
+      "orgao": "Fuvest",
+      "url": "https://www.fuvest.br/vestibular-da-usp/",
+      "localizador": "Registros de publicações, inscrição e editais",
+      "estado": "consultado"
+    },
+    "inscritos": {
+      "tipo": "comunicado",
+      "orgao": "Fuvest",
+      "publicadoEm": "2026-10-20",
+      "url": "https://www.fuvest.br/fuvest-2027-fuvest-divulga-a-relacao-de-candidatos-por-vaga/",
+      "localizador": "Contagem de inscritos, treineiros e concorrentes; distribuição de vagas naquele retrato",
+      "estado": "consultado"
+    },
+    "locais-f1": {
+      "tipo": "comunicado",
+      "orgao": "Fuvest",
+      "publicadoEm": "2026-10-20",
+      "url": "https://www.fuvest.br/fuvest-2027-fuvest-antecipa-em-um-dia-a-divulgacao-dos-locais-das-provas/",
+      "localizador": "Notícia da antecipação de 21 para 20/10 e total de inscritos",
+      "estado": "consultado"
+    },
+    "locais-f2": {
+      "tipo": "comunicado",
+      "orgao": "Fuvest",
+      "publicadoEm": "2026-11-20",
+      "url": "https://www.fuvest.br/fuvest-2027-fuvest-antecipa-lista-convocados-2a-fase-e-dos-locais-de-prova/",
+      "localizador": "Antecipação 23→20/11; observações divergentes sobre inscritos e vagas",
+      "estado": "consultado"
+    },
+    "f2": {
+      "tipo": "comunicado",
+      "orgao": "Fuvest",
+      "publicadoEm": "2026-12-03",
+      "url": "https://www.fuvest.br/fuvest-2027-provas-da-2a-fase-do-vestibular-2027-serao-aplicadas-neste-domingo-e-na-segunda-dias-6-e-7-12/",
+      "localizador": "Formato por dia, redação, convocados, vagas e primeira chamada",
+      "estado": "consultado"
+    },
+    "chave-f1": {
+      "tipo": "gabarito",
+      "orgao": "Fuvest",
+      "publicadoEm": "2026-11-04",
+      "url": "https://www.fuvest.br/wp-content/uploads/fuvest2027-fase1-gabarito-retificado.pdf",
+      "localizador": "Duas tabelas do gabarito retificado",
+      "estado": "consultado"
+    },
+    "corte-f1": {
+      "tipo": "comunicado",
+      "orgao": "Fuvest",
+      "publicadoEm": "2026-11-12",
+      "url": "https://www.fuvest.br/fuvest-fuvest-divulga-as-notas-de-corte-da-1a-fase-do-vestibular-2027/",
+      "localizador": "Notas de corte para convocação à segunda fase",
+      "estado": "consultado"
+    },
+    "f2-2028": {
+      "tipo": "comunicado",
+      "orgao": "Fuvest",
+      "publicadoEm": "2026-12-09",
+      "url": "https://www.fuvest.br/fuvest-2028-fuvest-anuncia-mudancas-na-2a-fase-do-vestibular-a-partir-do-proximo-ano/",
+      "localizador": "Formato anunciado para o ciclo 2028; não se aplica a 2027",
+      "estado": "consultado"
+    },
+    "enem-usp": {
+      "tipo": "edital",
+      "orgao": "USP",
+      "url": "https://www.fuvest.br/wp-content/uploads/enem2027-resolucao.pdf",
+      "localizador": "Resolução CoG nº 9083; programa distinto",
+      "estado": "consultado"
+    }
+  },
+  "fatos": [
+    {
+      "id": "inscricao",
+      "tipo": "prazo",
+      "temporalidade": "encerrado-na-data-da-checagem",
+      "resumo": "A inscrição de 2027 foi feita no portal Fuvest; o edital não é a inscrição de outro ciclo.",
+      "fontes": [
+        "edital",
+        "indice"
+      ],
+      "inicio": "2026-08-17",
+      "fim": "2026-10-09",
+      "inicioHorario": "12:00-03:00",
+      "fimHorario": "12:00-03:00"
+    },
+    {
+      "id": "taxa",
+      "tipo": "valor",
+      "temporalidade": "recorte-da-edicao",
+      "resumo": "Valor integral da inscrição; a redução concedida pela Fuvest equivale a metade da taxa.",
+      "fontes": [
+        "edital",
+        "isencao"
+      ],
+      "valorCentavos": 22800,
+      "valor50Centavos": 11400
+    },
+    {
+      "id": "isencao-reducao",
+      "tipo": "prazo",
+      "temporalidade": "encerrado-na-data-da-checagem",
+      "resumo": "O pedido de redução ou isenção era uma etapa própria e não substituía a inscrição. O regulamento distingue rotas do Conselho Curador e da lei estadual.",
+      "fontes": [
+        "isencao"
+      ],
+      "inicio": "2026-05-11",
+      "fim": "2026-07-10",
+      "inicioHorario": "12:00-03:00",
+      "fimHorario": "12:00-03:00"
+    },
+    {
+      "id": "isencao-cursinho-popular",
+      "tipo": "regra",
+      "temporalidade": "recorte-da-edicao",
+      "resumo": "O vínculo comprovado com cursinho popular mantido por entidade estudantil de unidade da USP tem regra específica independente da renda. Não abrange automaticamente outros cursinhos.",
+      "fontes": [
+        "isencao-comunicado",
+        "isencao"
+      ]
+    },
+    {
+      "id": "elegibilidade",
+      "tipo": "regra",
+      "temporalidade": "recorte-da-edicao",
+      "resumo": "Para concorrer, a conclusão do ensino médio ou equivalente precisa ser comprovada na pré-matrícula. Treineiro sem o requisito não concorre por vaga.",
+      "fontes": [
+        "edital"
+      ]
+    },
+    {
+      "id": "carreira",
+      "tipo": "regra",
+      "temporalidade": "recorte-da-edicao",
+      "resumo": "Uma carreira por inscrição: até quatro cursos na mesma carreira quando cabível; em Música ECA e Música FFCLRP, somente um curso.",
+      "fontes": [
+        "edital"
+      ],
+      "cursosMaximo": 4
+    },
+    {
+      "id": "modalidades",
+      "tipo": "regra",
+      "temporalidade": "recorte-da-edicao",
+      "resumo": "Todos concorrem à ampla concorrência. EP e PPI exigem opção na inscrição, escolaridade pública brasileira integral nas condições do edital e, em PPI, autodeclaração e comprovações aplicáveis. A regra não é a mesma que isenção.",
+      "fontes": [
+        "edital"
+      ]
+    },
+    {
+      "id": "f1",
+      "tipo": "formato",
+      "temporalidade": "recorte-da-edicao",
+      "resumo": "Uma prova objetiva de conhecimentos gerais; a primeira fase impacta tanto a convocação para a fase seguinte quanto a classificação final.",
+      "fontes": [
+        "edital",
+        "calendario"
+      ],
+      "data": "2026-11-01",
+      "objetivas": 80,
+      "alternativas": 5,
+      "duracaoMinutos": 300
+    },
+    {
+      "id": "f1-minimo",
+      "tipo": "regra",
+      "temporalidade": "recorte-da-edicao",
+      "resumo": "A exigência mínima da primeira fase não é a nota de corte de uma carreira. A convocação depende da classificação no recorte, das vagas e dos empates.",
+      "fontes": [
+        "edital",
+        "corte-f1"
+      ],
+      "minimoPercentual": 30
+    },
+    {
+      "id": "f2-dia1",
+      "tipo": "formato",
+      "temporalidade": "recorte-da-edicao",
+      "resumo": "Dez questões de Português e uma redação, com escolha entre as propostas oferecidas pela banca. O dia 1 do ciclo 2028 tem outro formato.",
+      "fontes": [
+        "edital",
+        "f2",
+        "f2-2028"
+      ],
+      "data": "2026-12-06",
+      "discursivas": 10,
+      "redacao": true,
+      "duracaoMinutos": 240
+    },
+    {
+      "id": "f2-dia2",
+      "tipo": "formato",
+      "temporalidade": "recorte-da-edicao",
+      "resumo": "Doze questões discursivas em duas a quatro disciplinas específicas da carreira. Consulte o anexo em vez de presumir as mesmas matérias para todo curso.",
+      "fontes": [
+        "edital",
+        "f2"
+      ],
+      "data": "2026-12-07",
+      "discursivas": 12,
+      "redacao": false,
+      "duracaoMinutos": 240
+    },
+    {
+      "id": "competencias-especificas",
+      "tipo": "prazo",
+      "temporalidade": "encerrado-na-data-da-checagem",
+      "resumo": "Música, Artes Visuais e Artes Cênicas tiveram competências específicas; o programa de Artes Cênicas da ECA foi retificado em agosto.",
+      "fontes": [
+        "edital",
+        "f2",
+        "ret-agosto"
+      ],
+      "inicio": "2026-12-08",
+      "fim": "2026-12-11"
+    },
+    {
+      "id": "vagas-normativas",
+      "tipo": "valor",
+      "temporalidade": "recorte-da-edicao",
+      "resumo": "Total de vagas no vestibular Fuvest 2027, sem somar outros programas de ingresso. A retificação de Música ECA mantém seu total.",
+      "fontes": [
+        "edital",
+        "ret-novembro",
+        "f2"
+      ],
+      "vagas": 8147
+    },
+    {
+      "id": "vagas-musica-eca",
+      "tipo": "retificacao",
+      "temporalidade": "recorte-da-edicao",
+      "resumo": "Música da ECA, integral: 25 de ampla concorrência, 15 EP e 10 PPI após a retificação de novembro. A linha antiga do anexo não é a vigente.",
+      "fontes": [
+        "ret-novembro"
+      ],
+      "vagas": 50,
+      "modalidades": {
+        "AC": 25,
+        "EP": 15,
+        "PPI": 10
+      }
+    },
+    {
+      "id": "inscritos-retrato-outubro",
+      "tipo": "retrato",
+      "temporalidade": "retrato-publicado",
+      "resumo": "Retrato de 20/10, incluindo treineiros; não há ajuste nem confirmação de um total definitivo. Outro comunicado contou quatro inscrições a mais em novembro.",
+      "fontes": [
+        "inscritos",
+        "locais-f1",
+        "locais-f2"
+      ],
+      "data": "2026-10-20",
+      "incluiTreineiros": true,
+      "inscritos": 106165,
+      "treineiros": 12337,
+      "concorrentesVaga": 93828
+    },
+    {
+      "id": "gabarito-f1",
+      "tipo": "retificacao",
+      "temporalidade": "recorte-da-edicao",
+      "resumo": "A primeira fase tem chave retificada. As quatro versões identificam uma mesma anulação por posições distintas; esse item não integra o banco.",
+      "fontes": [
+        "chave-f1"
+      ],
+      "data": "2026-11-04",
+      "excluidas": {
+        "V1": 23,
+        "V2": 3,
+        "V3": 66,
+        "V4": 45
+      }
+    },
+    {
+      "id": "primeira-chamada",
+      "tipo": "prazo",
+      "temporalidade": "previsto-na-data-da-checagem",
+      "resumo": "A primeira chamada do vestibular Fuvest está prevista para 26/01/2027. É divulgação, não um prazo de matrícula, e não autoriza tratar o resultado como já publicado.",
+      "fontes": [
+        "f2",
+        "indice"
+      ],
+      "data": "2027-01-26"
+    },
+    {
+      "id": "enem-usp",
+      "tipo": "limite",
+      "temporalidade": "recorte-da-edicao",
+      "resumo": "ENEM-USP tem edital próprio; não use no ENEM-USP prazos de inscrição nem regras de notas do vestibular Fuvest. A resolução específica deve ser consultada inclusive se a pessoa participa dos dois.",
+      "fontes": [
+        "edital",
+        "enem-usp"
+      ]
+    }
+  ],
+  "evolucao": [
+    {
+      "campo": "locais-f1",
+      "antes": "2026-10-21",
+      "depois": "2026-10-20",
+      "fontes": [
+        "calendario",
+        "locais-f1"
+      ]
+    },
+    {
+      "campo": "convocacao-f2",
+      "antes": "2026-11-23",
+      "depois": "2026-11-20",
+      "fontes": [
+        "calendario",
+        "locais-f2",
+        "indice"
+      ]
+    },
+    {
+      "campo": "vagas-musica-eca",
+      "antes": {
+        "AC": 25,
+        "EP": 14,
+        "PPI": 11
+      },
+      "depois": {
+        "AC": 25,
+        "EP": 15,
+        "PPI": 10
+      },
+      "fontes": [
+        "edital",
+        "ret-novembro"
+      ]
+    }
+  ],
+  "divergencias": [
+    {
+      "campo": "inscritos",
+      "observacoes": [
+        {
+          "fonte": "inscritos",
+          "valor": 106165
+        },
+        {
+          "fonte": "locais-f2",
+          "valor": 106169
+        }
+      ],
+      "criterio": "Manter os dois retratos. Não ranquear nem estimar procura de uma carreira a partir de total global."
+    },
+    {
+      "campo": "total-vagas",
+      "observacoes": [
+        {
+          "fonte": "edital",
+          "valor": 8147
+        },
+        {
+          "fonte": "locais-f2",
+          "valor": 8747
+        },
+        {
+          "fonte": "f2",
+          "valor": 8147
+        }
+      ],
+      "criterio": "Usar 8.147 para vestibular 2027 por resolução, retificação sem aumento em Música e comunicado posterior. Não apresentar 8.747 como total normativo."
+    }
+  ]
+}

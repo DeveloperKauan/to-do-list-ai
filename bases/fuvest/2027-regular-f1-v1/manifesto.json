@@ -1,0 +1,46 @@
+{
+  "lote": "fuvest-2027-regular-f1-v1",
+  "edicao": 2027,
+  "anoAplicacao": 2026,
+  "aplicadaEm": "2026-11-01",
+  "fase": 1,
+  "caderno": "V1",
+  "aplicacao": "regular",
+  "origem": "FUVEST",
+  "conferidoEm": "2026-12-16",
+  "posicoes": 80,
+  "validas": 79,
+  "excluidas": 1,
+  "prova": {
+    "url": "https://www.fuvest.br/wp-content/uploads/fuvest2027-fase1-prova-V1.pdf",
+    "acesso": "OCR indexado em HTTPS; posições lidas, cópia primária integral não recuperada",
+    "sha256": null
+  },
+  "chaveOficial": {
+    "url": "https://www.fuvest.br/wp-content/uploads/fuvest2027-fase1-gabarito-retificado.pdf",
+    "retificadaEm": "2026-11-04",
+    "acesso": "Tabelas indexadas em HTTPS, sem cópia primária integral",
+    "sha256": null
+  },
+  "indice": "https://www.fuvest.br/vestibular-da-usp/",
+  "notaOficial": "https://www.fuvest.br/vestibular-2027-nota-oficial-da-fuvest/",
+  "espelhosConferidos": {
+    "prova": {
+      "url": "https://www.curso-objetivo.br/vestibular/resolucao-comentada/fuvest/2027_1fase/fuvest2027_1fase_prova_V1.pdf",
+      "sha256": "67f6696ab22bd0e4a94276cddc41f1d9b97af467bf73885bcad8ee4db2db830d"
+    },
+    "chave": {
+      "url": "https://www.curso-objetivo.br/vestibular/resolucao-comentada/fuvest/2027_1fase/fuvest2027_1fase_gabarito.pdf",
+      "sha256": "86218929991d0a47e9500dbba0fe776d0ab3215a7f58768b2e99fd58fa2458ff"
+    }
+  },
+  "exclusao": {
+    "V1": 23,
+    "V2": 3,
+    "V3": 66,
+    "V4": 45
+  },
+  "escopo": "Metadados da primeira fase regular. Só V1 no lote; V2–V4 são referências de cotejo da anulação, não novos itens. Sem redação, discursivas ou reaplicação.",
+  "estado": "nao-indexado",
+  "direitos": "Não se presume licença de republicação. Somente rótulos autorais e links, sem reprodução de PDFs, imagens ou questões."
+}

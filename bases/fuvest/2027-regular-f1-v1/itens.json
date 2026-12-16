@@ -1,0 +1,476 @@
+[
+  {
+    "numero": 1,
+    "disciplina": "Língua Portuguesa",
+    "assunto": "Modo imperativo",
+    "habilidade": "Reconhecer a forma verbal de tratamento prescrita pela norma-padrão"
+  },
+  {
+    "numero": 2,
+    "disciplina": "Língua Portuguesa",
+    "assunto": "Variação pronominal",
+    "habilidade": "Explicar a alternância de pessoas gramaticais no português brasileiro coloquial"
+  },
+  {
+    "numero": 3,
+    "disciplina": "Literatura",
+    "assunto": "Poesia modernista e memória",
+    "habilidade": "Articular um poema e uma reflexão filosófica sobre a experiência do tempo"
+  },
+  {
+    "numero": 4,
+    "disciplina": "Artes",
+    "assunto": "Fotografia e imagem sintética",
+    "habilidade": "Distinguir a função documental de uma fotografia da simulação visual"
+  },
+  {
+    "numero": 5,
+    "disciplina": "Literatura",
+    "assunto": "Voz poética e exílio",
+    "habilidade": "Relacionar a experiência da voz poética ao título e à situação de afastamento"
+  },
+  {
+    "numero": 6,
+    "disciplina": "Língua Portuguesa",
+    "assunto": "Posição do adjetivo",
+    "habilidade": "Analisar o efeito de sentido da mudança de posição de um adjetivo"
+  },
+  {
+    "numero": 7,
+    "disciplina": "História",
+    "assunto": "Modernismo e cultura brasileira",
+    "habilidade": "Interpretar a proposta de identidade nacional em uma leitura crítica do Modernismo"
+  },
+  {
+    "numero": 8,
+    "disciplina": "Literatura",
+    "assunto": "Escravidão e letramento",
+    "habilidade": "Relacionar uma obra de Nísia Floresta ao contexto de educação e resistência no Brasil escravista"
+  },
+  {
+    "numero": 9,
+    "disciplina": "História",
+    "assunto": "Abolicionismo",
+    "habilidade": "Reconstruir o argumento de um texto político sobre a superação da escravidão"
+  },
+  {
+    "numero": 10,
+    "disciplina": "Literatura",
+    "assunto": "Literatura e formação social",
+    "habilidade": "Identificar uma crítica aos efeitos da educação numa sociedade escravista"
+  },
+  {
+    "numero": 11,
+    "disciplina": "Sociologia",
+    "assunto": "Relações de trabalho",
+    "habilidade": "Analisar uma proposta de redução da jornada por conceitos de organização do trabalho"
+  },
+  {
+    "numero": 12,
+    "disciplina": "Geografia",
+    "assunto": "Trabalho escravo contemporâneo",
+    "habilidade": "Relacionar a localização de casos a dinâmicas econômicas e sociais urbanas"
+  },
+  {
+    "numero": 13,
+    "disciplina": "Geografia",
+    "assunto": "Desigualdade de gênero e renda",
+    "habilidade": "Interpretar comparações de rendimento por gênero, raça e região em uma tabela"
+  },
+  {
+    "numero": 14,
+    "disciplina": "Literatura",
+    "assunto": "Intertextualidade",
+    "habilidade": "Comparar a construção de duas personagens e seu diálogo entre obras"
+  },
+  {
+    "numero": 15,
+    "disciplina": "História",
+    "assunto": "Chegada da corte portuguesa ao Brasil",
+    "habilidade": "Relacionar a transferência da corte a transformações econômicas da colônia"
+  },
+  {
+    "numero": 16,
+    "disciplina": "Literatura",
+    "assunto": "Adaptação cinematográfica",
+    "habilidade": "Comparar a representação do espaço em um romance e na adaptação visual"
+  },
+  {
+    "numero": 17,
+    "disciplina": "História",
+    "assunto": "Sociedade de corte",
+    "habilidade": "Analisar práticas e valores de grupos da sociedade de corte europeia"
+  },
+  {
+    "numero": 18,
+    "disciplina": "Língua Portuguesa",
+    "assunto": "Lexicografia e história da língua",
+    "habilidade": "Usar verbetes e contexto social para interpretar a trajetória de uma palavra"
+  },
+  {
+    "numero": 19,
+    "disciplina": "Língua Portuguesa",
+    "assunto": "Mudança semântica",
+    "habilidade": "Identificar o mecanismo de extensão de sentido de uma palavra"
+  },
+  {
+    "numero": 20,
+    "disciplina": "Geografia",
+    "assunto": "Geopolítica de Porto Rico",
+    "habilidade": "Relacionar o uso de um símbolo nacional à situação política e histórica do território"
+  },
+  {
+    "numero": 21,
+    "disciplina": "História",
+    "assunto": "Mineração na América colonial",
+    "habilidade": "Relacionar curvas de produção mineral às formas de organização do trabalho colonial"
+  },
+  {
+    "numero": 22,
+    "disciplina": "Língua Portuguesa",
+    "assunto": "Precisão em linguagem jornalística",
+    "habilidade": "Distinguir descrição literal de formulação figurada em uma manchete"
+  },
+  {
+    "numero": 24,
+    "disciplina": "História",
+    "assunto": "Império do Mali",
+    "habilidade": "Relacionar comércio, riqueza e organização política de um império africano"
+  },
+  {
+    "numero": 25,
+    "disciplina": "História",
+    "assunto": "Helenismo",
+    "habilidade": "Analisar a relação entre intercâmbio cultural e práticas religiosas no Egito ptolomaico"
+  },
+  {
+    "numero": 26,
+    "disciplina": "Geografia",
+    "assunto": "Cartografia e memória cultural",
+    "habilidade": "Reconhecer funções territoriais e culturais de uma forma não convencional de representação"
+  },
+  {
+    "numero": 27,
+    "disciplina": "Literatura",
+    "assunto": "Paisagem na poesia",
+    "habilidade": "Interpretar como uma paisagem contribui para o sentido da experiência poética"
+  },
+  {
+    "numero": 28,
+    "disciplina": "Geografia",
+    "assunto": "Oceanos e clima",
+    "habilidade": "Relacionar o papel dos oceanos à regulação climática e a mudanças ambientais"
+  },
+  {
+    "numero": 29,
+    "disciplina": "Biologia",
+    "assunto": "Mudanças climáticas e interações ecológicas",
+    "habilidade": "Inferir efeitos de alterações sazonais sobre a interação entre espécies"
+  },
+  {
+    "numero": 30,
+    "disciplina": "Geografia",
+    "assunto": "Precipitação extrema e relevo",
+    "habilidade": "Relacionar uma condição de relevo e fatores climáticos a padrões de precipitação"
+  },
+  {
+    "numero": 31,
+    "disciplina": "Matemática",
+    "assunto": "Trigonometria no triângulo retângulo",
+    "habilidade": "Comparar alturas em um telhado usando inclinações representadas em escalas distintas"
+  },
+  {
+    "numero": 32,
+    "disciplina": "Matemática",
+    "assunto": "Progressão geométrica",
+    "habilidade": "Determinar a quantidade de ocorrências compatível com uma sequência de pontuação"
+  },
+  {
+    "numero": 33,
+    "disciplina": "Química",
+    "assunto": "Volatilidade",
+    "habilidade": "Relacionar propriedades físicas ao comportamento de substâncias em uma formulação"
+  },
+  {
+    "numero": 34,
+    "disciplina": "Matemática",
+    "assunto": "Função exponencial",
+    "habilidade": "Analisar simetria e comportamento de uma função exponencial com parâmetro"
+  },
+  {
+    "numero": 35,
+    "disciplina": "Física",
+    "assunto": "Circuitos e leis de Kirchhoff",
+    "habilidade": "Relacionar diferenças de potencial em um circuito representado"
+  },
+  {
+    "numero": 36,
+    "disciplina": "Física",
+    "assunto": "Transformações de energia",
+    "habilidade": "Analisar perdas e impactos ambientais em sistemas de conversão de energia"
+  },
+  {
+    "numero": 37,
+    "disciplina": "Matemática",
+    "assunto": "Comparação de custos",
+    "habilidade": "Comparar custos acumulados de aquisição e consumo em cenários distintos"
+  },
+  {
+    "numero": 38,
+    "disciplina": "Química",
+    "assunto": "Volatilidade e temperatura",
+    "habilidade": "Relacionar a vaporização de um combustível às condições térmicas"
+  },
+  {
+    "numero": 39,
+    "disciplina": "Química",
+    "assunto": "Quantidade de matéria",
+    "habilidade": "Converter densidade e massa em quantidade de matéria para interpretar uma taxa de consumo"
+  },
+  {
+    "numero": 40,
+    "disciplina": "Química",
+    "assunto": "Combustão e conservação",
+    "habilidade": "Relacionar transformação química, massa e energia em uma combustão"
+  },
+  {
+    "numero": 41,
+    "disciplina": "Física",
+    "assunto": "Transferência de calor",
+    "habilidade": "Explicar efeitos de transferência térmica em uma demonstração"
+  },
+  {
+    "numero": 42,
+    "disciplina": "Geografia",
+    "assunto": "Leitura de mapas temáticos",
+    "habilidade": "Interpretar relações entre pontos em uma representação espacial"
+  },
+  {
+    "numero": 43,
+    "disciplina": "História",
+    "assunto": "Segunda Guerra Mundial",
+    "habilidade": "Analisar uma interpretação historiográfica sobre o colapso de um regime"
+  },
+  {
+    "numero": 44,
+    "disciplina": "Geografia",
+    "assunto": "Insegurança alimentar",
+    "habilidade": "Relacionar dados comerciais e indicadores de insegurança alimentar entre países"
+  },
+  {
+    "numero": 45,
+    "disciplina": "Geografia",
+    "assunto": "Agricultura intensiva e ambiente",
+    "habilidade": "Identificar impactos ambientais associados à expansão da agricultura intensiva"
+  },
+  {
+    "numero": 46,
+    "disciplina": "Química",
+    "assunto": "Tensão superficial e molhabilidade",
+    "habilidade": "Relacionar interações intermoleculares à distribuição de um líquido em uma superfície"
+  },
+  {
+    "numero": 47,
+    "disciplina": "Biologia",
+    "assunto": "Fotossíntese e respiração",
+    "habilidade": "Interpretar o resultado de um experimento vegetal com indicador"
+  },
+  {
+    "numero": 48,
+    "disciplina": "Biologia",
+    "assunto": "Ecologia e saúde",
+    "habilidade": "Avaliar interpretações de evidências sobre ambiente e saúde pública"
+  },
+  {
+    "numero": 49,
+    "disciplina": "Geografia",
+    "assunto": "Soluções baseadas na natureza",
+    "habilidade": "Distinguir intervenções ecológicas de outras respostas a um desafio ambiental"
+  },
+  {
+    "numero": 50,
+    "disciplina": "Geografia",
+    "assunto": "Intemperismo",
+    "habilidade": "Identificar um processo físico de transformação da rocha na gênese do solo"
+  },
+  {
+    "numero": 51,
+    "disciplina": "Inglês",
+    "assunto": "Leitura de divulgação científica",
+    "habilidade": "Interpretar como uma definição é reformulada em um texto de astronomia"
+  },
+  {
+    "numero": 52,
+    "disciplina": "Inglês",
+    "assunto": "Metáfora em divulgação científica",
+    "habilidade": "Identificar o papel de uma metáfora na explicação de um fenômeno"
+  },
+  {
+    "numero": 53,
+    "disciplina": "Inglês",
+    "assunto": "Sentido contextual de advérbios",
+    "habilidade": "Inferir a atitude do autor pela escolha de um advérbio"
+  },
+  {
+    "numero": 54,
+    "disciplina": "Física",
+    "assunto": "Cosmologia observacional",
+    "habilidade": "Comparar interpretações de estimativas divergentes sobre a expansão do universo"
+  },
+  {
+    "numero": 55,
+    "disciplina": "Química",
+    "assunto": "Classificação periódica",
+    "habilidade": "Comparar representações da tabela periódica quanto à organização dos elementos"
+  },
+  {
+    "numero": 56,
+    "disciplina": "Física",
+    "assunto": "Luz e matéria na astronomia",
+    "habilidade": "Relacionar a visibilidade de uma nebulosa ao comportamento da luz"
+  },
+  {
+    "numero": 57,
+    "disciplina": "Artes",
+    "assunto": "Pintura e poesia",
+    "habilidade": "Comparar como pintura e poesia constroem a relação entre sujeito e paisagem"
+  },
+  {
+    "numero": 58,
+    "disciplina": "Biologia",
+    "assunto": "Coloração e adaptação",
+    "habilidade": "Interpretar dados experimentais sobre a relação entre ambiente e coloração animal"
+  },
+  {
+    "numero": 59,
+    "disciplina": "Matemática",
+    "assunto": "Análise combinatória",
+    "habilidade": "Contar configurações distinguíveis com base nas restrições de um modelo"
+  },
+  {
+    "numero": 60,
+    "disciplina": "Biologia",
+    "assunto": "Conceitos de biotecnologia",
+    "habilidade": "Distinguir, no plano conceitual, clonagem e modificação genética"
+  },
+  {
+    "numero": 61,
+    "disciplina": "Biologia",
+    "assunto": "Padrões de herança",
+    "habilidade": "Interpretar a transmissão de uma característica em um modelo mendeliano"
+  },
+  {
+    "numero": 62,
+    "disciplina": "Biologia",
+    "assunto": "Fisiologia respiratória",
+    "habilidade": "Interpretar curvas de volume e fluxo respiratório em um contexto de prova"
+  },
+  {
+    "numero": 63,
+    "disciplina": "Biologia",
+    "assunto": "Seleção natural",
+    "habilidade": "Relacionar pressão seletiva e mudança na composição de uma população"
+  },
+  {
+    "numero": 64,
+    "disciplina": "Biologia",
+    "assunto": "Regulação do ciclo celular",
+    "habilidade": "Relacionar falhas de regulação à proliferação celular"
+  },
+  {
+    "numero": 65,
+    "disciplina": "Química",
+    "assunto": "Interações iônicas",
+    "habilidade": "Distinguir mecanismos de retenção de íons em uma estrutura carregada"
+  },
+  {
+    "numero": 66,
+    "disciplina": "Química",
+    "assunto": "Equilíbrio de troca iônica",
+    "habilidade": "Interpretar como variáveis do meio alteram um equilíbrio de troca iônica"
+  },
+  {
+    "numero": 67,
+    "disciplina": "Matemática",
+    "assunto": "Combinatória e simetria",
+    "habilidade": "Contar configurações considerando equivalência por rotação"
+  },
+  {
+    "numero": 68,
+    "disciplina": "Inglês",
+    "assunto": "Exemplos em divulgação científica",
+    "habilidade": "Inferir para que uma sequência de padrões é apresentada em um texto"
+  },
+  {
+    "numero": 69,
+    "disciplina": "Inglês",
+    "assunto": "Leitura de raciocínio científico",
+    "habilidade": "Distinguir observação arqueológica e hipótese interpretativa"
+  },
+  {
+    "numero": 70,
+    "disciplina": "Inglês",
+    "assunto": "Inferência em textos informativos",
+    "habilidade": "Identificar a conclusão sobre a relação histórica entre raciocínio e escrita"
+  },
+  {
+    "numero": 71,
+    "disciplina": "Artes",
+    "assunto": "Iconografia e Renascimento",
+    "habilidade": "Identificar a retomada de um gesto visual em obras de épocas distintas"
+  },
+  {
+    "numero": 72,
+    "disciplina": "Sociologia",
+    "assunto": "Padrões corporais e redes sociais",
+    "habilidade": "Analisar a relação entre produção de imagens e normas estéticas"
+  },
+  {
+    "numero": 73,
+    "disciplina": "Física",
+    "assunto": "Energia mecânica e dissipação",
+    "habilidade": "Determinar uma velocidade usando balanço de energia e perdas"
+  },
+  {
+    "numero": 74,
+    "disciplina": "Física",
+    "assunto": "Dinâmica em trajetória curva",
+    "habilidade": "Distinguir as relações entre forças, velocidade e curvatura em um movimento"
+  },
+  {
+    "numero": 75,
+    "disciplina": "Física",
+    "assunto": "Calorimetria e mudança de fase",
+    "habilidade": "Comparar calor trocado e energia de mudança de fase no equilíbrio térmico"
+  },
+  {
+    "numero": 76,
+    "disciplina": "Literatura",
+    "assunto": "Casamento e vozes narrativas",
+    "habilidade": "Comparar perspectivas de personagens diante de ritos e expectativas sociais"
+  },
+  {
+    "numero": 77,
+    "disciplina": "Biologia",
+    "assunto": "Sistema nervoso autônomo",
+    "habilidade": "Identificar o sistema associado a uma resposta corporal involuntária"
+  },
+  {
+    "numero": 78,
+    "disciplina": "Sociologia",
+    "assunto": "Hierarquias de gênero",
+    "habilidade": "Relacionar aspectos de uma representação literária à produção social de desigualdades"
+  },
+  {
+    "numero": 79,
+    "disciplina": "Literatura",
+    "assunto": "Identidade e representação social",
+    "habilidade": "Articular um conceito de identidade racializada à construção de uma personagem"
+  },
+  {
+    "numero": 80,
+    "disciplina": "Língua Portuguesa",
+    "assunto": "Enumeração",
+    "habilidade": "Interpretar o efeito expressivo de uma sequência de objetos em uma narrativa"
+  }
+]
