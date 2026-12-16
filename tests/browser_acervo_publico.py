@@ -28,7 +28,7 @@ def ir_questoes(pg):
 
 def ler(pg):
     ir_questoes(pg)
-    expect(pg.locator('.respostas h2')).to_have_text('265 questões')
+    expect(pg.locator('.respostas h2')).to_have_text('354 questões')
     sem_estouro(pg)
     pg.get_by_role('button', name='Próximas').click()
     expect(pg.get_by_role('button', name='Anteriores')).to_be_visible()
@@ -58,12 +58,34 @@ def ler(pg):
     busca.press('Enter')
     expect(pg.locator('.respostas h2')).to_have_text('0 questões')
     pg.get_by_role('button', name='Ver todas as questões').click()
-    expect(pg.locator('.respostas h2')).to_have_text('265 questões')
+    expect(pg.locator('.respostas h2')).to_have_text('354 questões')
     pg.locator('.ficha a').first.click()
     url = pg.url
     pg.reload()
     expect(pg.get_by_role('link',name='Abrir caderno oficial')).to_be_visible()
     assert pg.url == url
+
+
+def ler_2026(pg):
+    ir_questoes(pg)
+    expect(pg.locator('.respostas h2')).to_have_text('354 questões')
+    pg.locator('summary').press('Enter')
+    pg.get_by_role('checkbox', name='2026 (89)').press('Space')
+    pg.get_by_label('Disciplina', exact=True).select_option('Matemática')
+    pg.get_by_role('button', name='Aplicar filtros').click()
+    expect(pg.locator('.respostas h2')).to_have_text('44 questões')
+    busca = pg.get_by_role('searchbox')
+    busca.fill('probabilidade geometrica')
+    busca.press('Enter')
+    expect(pg.locator('.respostas h2')).to_have_text('1 questão')
+    pg.locator('.ficha a').click()
+    expect(pg.locator('main h1')).to_contain_text('Enem 2026')
+    href = pg.get_by_role('link', name='Abrir caderno oficial').get_attribute('href')
+    assert href == 'https://download.inep.gov.br/enem/provas_e_gabaritos/2026_PV_impresso_D2_CD7.pdf#page=16'
+    sem_estouro(pg)
+    pg.get_by_role('link', name='Voltar à busca').click()
+    expect(busca).to_have_value('probabilidade geometrica')
+    expect(pg.locator('.ficha a')).to_be_focused()
 
 
 def indisponivel(pg):
@@ -73,7 +95,7 @@ def indisponivel(pg):
     assert pg.locator('.ficha, .exercise').count() == 0
     pg.unroute('**/acervo-enem.json')
     pg.get_by_role('button', name='Tentar de novo').click()
-    expect(pg.locator('.respostas h2')).to_have_text('265 questões')
+    expect(pg.locator('.respostas h2')).to_have_text('354 questões')
 
 
 def demonstracao(pg):
@@ -101,7 +123,7 @@ if __name__ == '__main__':
         browser = p.chromium.launch(executable_path=os.getenv('PREPARA_BROWSER'), args=['--disable-dev-shm-usage'])
         origem = 'http://127.0.0.1:' + str(srv.server_port) + '/'
         for largura in (320, 390, 768, 1280):
-            for ensaio in (ler, indisponivel, demonstracao):
+            for ensaio in (ler, ler_2026, indisponivel, demonstracao):
                 erros, requests = [], []
                 pg = browser.new_page(viewport=dict(width=largura, height=800),
                                       is_mobile=largura <= 390, has_touch=largura <= 390,

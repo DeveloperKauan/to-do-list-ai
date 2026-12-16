@@ -1,0 +1,26 @@
+{
+  "lote": "enem-2026-regular-d2-c7",
+  "edicao": 2026,
+  "anoAplicacao": 2026,
+  "dia": 2,
+  "caderno": "7 Azul",
+  "aplicacao": "regular",
+  "origem": "Inep",
+  "conferidoEm": "2026-12-16",
+  "indice": "https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/provas-e-gabaritos/2026",
+  "prova": {
+    "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2026_PV_impresso_D2_CD7.pdf",
+    "sha256": "21fd4ba0030f0a808af1a36ac955ad67119cfa0dd4e66487065d4398dfc6e270"
+  },
+  "gabarito": {
+    "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2026_GB_impresso_D2_CD7.pdf",
+    "sha256": "4570381dd4fb95cae5c1b53a929206e45b1fa2c9452fcd34173fdf1613158c72"
+  },
+  "sha256Sequencia": "73a0aff76038eb4fd778cbb578c161813a6c303e411fa617c0c5c9ee6e1f3d49",
+  "posicoes": 90,
+  "validas": 89,
+  "excluidas": 1,
+  "revisao": "Prepara: classificação editorial sugerida por IA; quatro casos ambíguos revisados e amostra de sugestões conferida. Não é a matriz oficial do Inep.",
+  "licencaPortal": "https://creativecommons.org/licenses/by-nd/3.0/deed.pt_BR",
+  "escopo": "Apenas metadados próprios e links aos originais. Sem reprodução de enunciados, ilustrações, alternativas ou resoluções."
+}

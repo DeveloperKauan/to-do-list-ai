@@ -4,9 +4,10 @@ import {readFileSync, writeFileSync} from 'node:fs';
 import {carregarEnem2023D2Azul} from '../bases/enem/2023-regular-d2-c7/index.mjs';
 import {carregarEnem2024D2Azul} from '../bases/enem/2024-regular-d2-c7/index.mjs';
 import {carregarEnem2025D2Azul} from '../bases/enem/2025-regular-d2-c7/index.mjs';
+import {carregarEnem2026D2Azul} from '../bases/enem/2026-regular-d2-c7/index.mjs';
 import {abrirIndice} from '../prepara/acervo-indice.js';
 
-const cadernos = [carregarEnem2023D2Azul(), carregarEnem2024D2Azul(), carregarEnem2025D2Azul()].map(registros => {
+const cadernos = [carregarEnem2023D2Azul(), carregarEnem2024D2Azul(), carregarEnem2025D2Azul(), carregarEnem2026D2Azul()].map(registros => {
   const { edicao } = registros[0];
   const prova = registros[0].url.split('#')[0];
   const itens = registros.map(r => {
