@@ -1,0 +1,26 @@
+{
+  "lote": "enem-2018-regular-d1-c1",
+  "edicao": 2018,
+  "anoAplicacao": 2018,
+  "dia": 1,
+  "caderno": "1 Azul",
+  "aplicacao": "regular",
+  "origem": "Inep",
+  "conferidoEm": "2026-12-16",
+  "indice": "https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/provas-e-gabaritos/2018",
+  "prova": {
+    "url": "https://download.inep.gov.br/educacao_basica/enem/provas/2018/2018_PV_impresso_D1_CD1.pdf",
+    "sha256": "ec8c73472ad5d64e69224abd20cd837c4ca4b58b607a3804dcac47ff4ffbe3a8"
+  },
+  "gabarito": {
+    "url": "https://download.inep.gov.br/educacao_basica/enem/gabaritos/2018/GAB_ENEM_2018_DIA_1_AZUL.pdf",
+    "sha256": "8962d77f20412f17adfebdda624b1487a91de808b9b8ef00561316bd9b9a7041"
+  },
+  "sha256Sequencia": "35965264f792f76a17876db84d4acce0a510833a4766a94e6aaef5809caeeff6",
+  "posicoesPorParticipante": 90,
+  "referencias": 95,
+  "excluidas": 0,
+  "revisao": "Prepara: classificação editorial sugerida por IA a partir de cada questão, não matriz oficial do Inep.",
+  "licencaPortal": "https://creativecommons.org/licenses/by-nd/3.0/deed.pt_BR",
+  "escopo": "Somente metadados e links dos originais. Questões de inglês e espanhol são alternativas. Redação fora."
+}
