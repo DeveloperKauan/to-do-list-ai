@@ -53,6 +53,9 @@ function canonical(x) {
   return x;
 }
 
+export const selarArtefatoEditorial = x =>
+  createHash('sha256').update(JSON.stringify(canonical(x))).digest('hex');
+
 // O selo vincula direitos e revisão exatamente aos bytes sem diferenças de ordem JSON.
 export function selarPacote(p) {
   campos(p,['semana','escopo','versao','titulo','segundos','fontes','leitura','itens']);
@@ -73,7 +76,7 @@ export function selarPacote(p) {
     exigir(Object.values(r).every(codigo) && !ids.has(r.id));
     ids.add(r.id);
   }
-  return createHash('sha256').update(JSON.stringify(canonical(p))).digest('hex');
+  return selarArtefatoEditorial(p);
 }
 
 function tela(p,trilhaPratica) {
@@ -85,7 +88,7 @@ function tela(p,trilhaPratica) {
   };
 }
 
-function validarLiberacao(l) {
+export function validarLiberacao(l) {
   campos(l,['sha256','publicarEm','revisao','direitos']);
   exigir(hash(l.sha256) && data(l.publicarEm));
   for (const trilha of [l.revisao,l.direitos]) {

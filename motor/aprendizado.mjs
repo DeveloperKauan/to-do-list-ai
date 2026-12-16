@@ -54,7 +54,8 @@ function observar(r, t, repetida) {
     r.repetidas++;
     return;
   }
-  if (t.correcao !== 'oficial' || ![t.acertou, t.dica, t.chute].every(x => typeof x === 'boolean')) {
+  if (t.correcao !== 'oficial' || /^autoral-/i.test(t.id) ||
+      ![t.acertou, t.dica, t.chute].every(x => typeof x === 'boolean')) {
     r.inaptas++;
     return;
   }

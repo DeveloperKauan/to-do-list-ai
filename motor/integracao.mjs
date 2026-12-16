@@ -6,6 +6,9 @@ import {criarCaderno, registrarTentativa} from './caderno.mjs';
 import {criarOficina} from './rubrica.mjs';
 
 const chave = ({id, versao, ocorrencia}) => JSON.stringify([id, versao, ocorrencia]);
+const editorial = r => r.correcao==='editorial' || r.fonte?.tipo==='autoral' ||
+  (typeof r.origem==='string' && r.origem.toLowerCase()==='autoral') ||
+  [r.id,r.ocorrencia].some(x=>typeof x==='string' && /^autoral-/i.test(x));
 
 export function prepararLote(registros, fonte) {
   if (typeof fonte?.criarCatalogo !== 'function' || typeof fonte.avaliar !== 'function')
@@ -14,6 +17,7 @@ export function prepararLote(registros, fonte) {
   const {revisarTexto, acompanharReescrita} = criarOficina(fonte);
   const {montarSimulado, permissoesDoItem} = criarSimulador(fonte);
   const copia = structuredClone(registros);
+  if (copia.some(editorial)) throw new TypeError('Acervo autoral precisa de curadoria separada');
   const anuladas = new Set(copia.filter(r => r.correcao === 'anulada').map(r => r.id));
   const ativos = copia.filter(r => !anuladas.has(r.id));
   const {buscar} = criarCatalogo(ativos);
@@ -67,7 +71,20 @@ export function prepararLote(registros, fonte) {
     if (r.tipo !== 'objetiva') throw new TypeError('Use a oficina de escrita');
     const {id, versao, ocorrencia, classificacao, trilhas} = r;
     const {tentativaId, em, ambiente, dica, chute, dificuldade} = tentativa;
-    const correcao = avaliar(r,{id, versao, ocorrencia, resposta});
+    // A própria ocorrência autoriza a fonte e limita o tipo de resultado.
+    // Um adaptador não pode promover um rascunho nem dar feedback sem revisão.
+    let correcao;
+    if (['pendente','revisão necessária'].includes(r.correcao)) {
+      correcao={estado:r.correcao,acertou:null,explicacao:null};
+    } else {
+      if (r.correcao!=='oficial') throw new TypeError('Correção indisponível nesta ocorrência');
+      const retorno = avaliar(r,{id, versao, ocorrencia, resposta});
+      if (retorno?.estado!=='oficial' || typeof retorno.acertou!=='boolean')
+        throw new TypeError('Resultado incompatível com o gabarito oficial da ocorrência');
+      correcao={estado:'oficial',acertou:retorno.acertou,
+        explicacao:r.resolucao==='revisada' && typeof retorno.explicacao==='string'
+          ? retorno.explicacao : null};
+    }
     const [e] = registrarTentativa(criarCaderno(), {
       tentativaId, id, versao, ocorrencia, em, ambiente, dica, chute, dificuldade,
       correcao:correcao.estado, acertou:correcao.acertou

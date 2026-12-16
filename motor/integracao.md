@@ -7,7 +7,7 @@
 A aplicação, nunca o navegador, fornece `{criarCatalogo, avaliar}`. Sem esses dois métodos, o motor recusa a inicialização. Nenhuma implementação de produção faz parte deste pacote. `tests/fonte-ficticia.mjs` simula somente o contrato exercitado; não usar em produção.
 
 - `criarCatalogo(registros).buscar({termo, filtros, cursor, limite})` valida o lote e as fontes, exclui itens não autorizados, preserva ID, versão e ocorrência e entrega `{total, itens:[{id, ocorrencias}], proximo}`, com metadados públicos sem respostas. Cursor inicial 0, próximo cursor crescente ou null. A fonte deve validar inclusive a origem dos links e a revisão das soluções. Use uma fonte imutável por lote.
-- `avaliar(registro, {id, versao, ocorrencia, resposta})` confere o vínculo da alternativa e retorna `{estado, acertou, explicacao}`; acerto booleano apenas em objetiva oficial. O servidor é responsável pela autenticação e gravação idempotente.
+- `avaliar(registro, {id, versao, ocorrencia, resposta})` confere o vínculo da alternativa e retorna `{estado, acertou, explicacao}`; acerto booleano apenas em objetiva autorizada como oficial na própria ocorrência. Rascunhos nem chamam o avaliador; explicação só se a resolução foi revisada. O servidor é responsável pela autenticação e gravação idempotente.
 - A oficina e o simulador também aceitam a fonte diretamente via `criarOficina(fonte)` e `criarSimulador(fonte)`. Para tentativas, usar a integração com o lote completo em vez de injetar um item pelo navegador.
 
 ## Fronteiras do servidor
@@ -21,3 +21,5 @@ A aplicação, nunca o navegador, fornece `{criarCatalogo, avaliar}`. Sem esses 
 ## Antes do uso real
 
 A aplicação ainda precisa autenticar titularidade, isolar históricos, congelar a primeira resposta por tentativa de forma idempotente, confirmar leitura de apoio e fim de rodada, deduplicar exposições, recalcular indicadores armazenados após anulações e jamais confiar em resultados importados do caderno para pontuar. O caderno mantém o registro histórico, mas a sugestão com catálogo atualizado omite item revogado. O diagnóstico do lote descarta eventos de IDs anulados inclusive no histórico; conservar o registro técnico de veto em todos os novos lotes. Não gravar textos, alternativas ou identificadores em logs. Faltam dados liberados, aferição com alunos e integração à interface.
+
+Atividades autorais usam [contrato separado](exercicio-autoral.md). Seus IDs reservados e resultados editoriais não entram no lote, no caderno oficial ou no diagnóstico como evidência de banca.

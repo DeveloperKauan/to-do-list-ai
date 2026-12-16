@@ -49,7 +49,7 @@ function normalizar(tipo, dados) {
   const {ocorrencia, correcao, acertou, dica, chute, ambiente = null} = dados;
   exigir(ambiente === null || ['treino', 'diagnostico', 'simulado', 'avaliacao'].includes(ambiente));
   exigir(typeof dica === 'boolean' && typeof chute === 'boolean');
-  exigir(correcao === 'oficial' ? typeof acertou === 'boolean' :
+  exigir(correcao === 'oficial' ? typeof acertou === 'boolean' && !/^autoral-/i.test(id) :
     semNota.includes(correcao) && acertou === null, 'Correção incompatível');
   exigir(acertou === false || dificuldade === null, 'Motivo só se aplica a erro confirmado');
   return {...evento, tentativaId, ocorrencia:codigo(ocorrencia), correcao, acertou, dica, chute, dificuldade, ambiente};
