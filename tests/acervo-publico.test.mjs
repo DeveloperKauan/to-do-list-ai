@@ -10,9 +10,9 @@ const indice = abrirIndice(cadernos);
 
 test('o índice estático é reproduzível e não exporta chave, respostas ou manifesto', () => {
   execFileSync(process.execPath, [new URL('../pesquisa/gerar-acervo.mjs', import.meta.url).pathname,'--check']);
-  assert.deepEqual(cadernos.map(c => c.itens.length), [89,89,87,89,95,95]);
-  assert.equal(indice.itens.length, 544);
-  assert.equal(new Set(indice.itens.map(o => o.id)).size, 544);
+  assert.deepEqual(cadernos.map(c => c.itens.length), [89,89,87,89,95,95,95]);
+  assert.equal(indice.itens.length, 639);
+  assert.equal(new Set(indice.itens.map(o => o.id)).size, 639);
   for (const id of ['2023-164','2024-129','2025-123','2025-132','2025-174','2026-159']) {
     assert.ok(!indice.itens.some(o=>o.id===id));
   }
@@ -26,7 +26,7 @@ test('busca real sem acento, filtro por edição, matéria e facetas de habilida
   assert.ok(p.itens.every(o=>o.edicao===2023 && o.disciplina==='Matemática'));
   q.set('habilidade', p.itens[0].habilidade.normalize('NFD').replace(/\p{M}/gu,'').toUpperCase());
   assert.equal(buscar(indice, q).total, 1);
-  assert.equal(buscar(indice, new URLSearchParams('edicao=2024&edicao=2023')).total, 178);
+  assert.equal(buscar(indice, new URLSearchParams('edicao=2024&edicao=2023&dia=2º+dia')).total, 178);
   assert.equal(buscar(indice, new URLSearchParams('q=busca_sem_resultado')).total, 0);
 });
 
@@ -86,11 +86,24 @@ test('2025 dia 1 não confunde números ou recortes com 2026 e com o dia 2', () 
   const filtrar = params => buscar(indice, new URLSearchParams(params));
   assert.equal(filtrar({edicao:'2025',dia:'1º dia'}).total,95);
   assert.equal(filtrar({edicao:'2025',dia:'2º dia'}).total,87);
-  assert.equal(filtrar({idioma:'Inglês'}).total,10);
+  assert.equal(filtrar({idioma:'Inglês'}).total,15);
   assert.deepEqual(filtrar({edicao:'2025',idioma:'Espanhol'}).itens.map(x=>x.pagina),[4,4,4,5,5]);
   assert.deepEqual(filtrar({edicao:'2025',idioma:'Inglês'}).itens.map(x=>x.pagina),[2,2,2,3,3]);
   const r = indice.itens.find(x=>x.id==='2025-6');
   assert.equal(r.textoBasePagina,6);
   assert.equal(r.pagina,7);
   assert.equal(indice.itens.some(x=>x.id==='2025-174'),false);
+});
+
+
+test('2024 dia 1 preserva os dois idiomas e a anulação do segundo dia continua excluída', () => {
+  const filtrar = x=>buscar(indice,new URLSearchParams(x));
+  assert.equal(filtrar({edicao:'2024'}).total,184);
+  assert.equal(filtrar({edicao:'2024',dia:'1º dia'}).total,95);
+  assert.equal(filtrar({edicao:'2024',dia:'2º dia'}).total,89);
+  assert.deepEqual(filtrar({edicao:'2024',idioma:'Espanhol'}).itens.map(x=>x.pagina),[3,4,4,4,4]);
+  assert.deepEqual(filtrar({edicao:'2024',idioma:'Inglês'}).itens.map(x=>x.pagina),[2,2,2,3,3]);
+  assert.equal(indice.itens.some(x=>x.id==='2024-129'),false);
+  assert.equal(indice.itens.find(x=>x.id==='2024-1-es').url,
+    'https://download.inep.gov.br/enem/provas_e_gabaritos/2024_PV_impresso_D1_CD1.pdf#page=3');
 });
