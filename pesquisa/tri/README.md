@@ -2,6 +2,8 @@
 
 **Estado:** verificação de um caderno real e testes de implementação. **0/20 cortes avaliados com notas oficiais.** Não há estimativa liberada para alunos. A interface, o Netlify e a base de questões não mudam. Não há microdados, parâmetros inventados, chaves nem resultados individuais nesta pasta.
 
+Veja o [estado do primeiro backtest](EVIDENCIAS.md) e a [conferência de fontes](proveniencia-d2-c7.json), incluindo como gerar a curva a partir de agregados autorizados.
+
 ## Reproduzir o que já foi verificado
 
 Node 24, sem dependências adicionais. Na raiz do repositório:

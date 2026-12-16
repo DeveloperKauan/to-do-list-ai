@@ -1,0 +1,183 @@
+{
+  "escopo": "Inep: 2º dia, aplicação regular impressa nacional, caderno 7 azul. Conferência estrutural em versões hoje disponíveis; não certifica as versões históricas nem avalia notas.",
+  "conferidoEm": "2026-12-16",
+  "inventario": [
+    {
+      "ano": 2021,
+      "caderno": 7,
+      "dia": 2,
+      "anuncioOficial": "https://download.inep.gov.br/assuntos/noticias/institucional/fortalecimento_institucional_inep_atividades_realizadas_dezembro_2021.pdf#page=14",
+      "noiteDaProva": {
+        "corte": "2021-11-28",
+        "gabaritoAindaNaoPublicado": true
+      },
+      "fimDoDiaDoGabarito": {
+        "corte": "2021-12-01"
+      },
+      "prova": {
+        "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2021_PV_impresso_D2_CD7.pdf",
+        "sha256": "887b2a10ebb163f0c40db2ab4f67a5a4b5959ceb74ce7273466a755b8e55f540",
+        "criadoEm": "2021-11-15",
+        "modificadoEm": "2021-11-15",
+        "metadado": "sem_indicio_de_modificacao_posterior",
+        "equivalenciaContemporaneaComprovada": false
+      },
+      "gabarito": {
+        "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2021_GB_impresso_D2_CD7.pdf",
+        "sha256": "c78b77767c239fb93350f502f2f9f83bcadc7ae467d77b0a6cd887de8b5f4cc7",
+        "criadoEm": "2021-11-30",
+        "modificadoEm": "2021-11-30",
+        "metadado": "sem_indicio_de_modificacao_posterior",
+        "equivalenciaContemporaneaComprovada": false
+      },
+      "posicoes": 90,
+      "anuladas": [
+        138
+      ],
+      "validasCN": 45,
+      "validasMT": 44
+    },
+    {
+      "ano": 2022,
+      "caderno": 7,
+      "dia": 2,
+      "anuncioOficial": "https://www.gov.br/pt-br/noticias/educacao-e-pesquisa/2022/11/gabarito-oficial-do-exame-foi-divulgado-pelo-inep-nesta-quarta-feira",
+      "noiteDaProva": {
+        "corte": "2022-11-20",
+        "gabaritoAindaNaoPublicado": true
+      },
+      "fimDoDiaDoGabarito": {
+        "corte": "2022-11-23"
+      },
+      "prova": {
+        "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2022_PV_impresso_D2_CD7.pdf",
+        "sha256": "ab4cdea89504ab1bfc9435addacea482417cd82e9f220abaa6a317a10bd0b0f9",
+        "criadoEm": "2022-08-30",
+        "modificadoEm": "2022-08-30",
+        "metadado": "sem_indicio_de_modificacao_posterior",
+        "equivalenciaContemporaneaComprovada": false
+      },
+      "gabarito": {
+        "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2022_GB_impresso_D2_CD7.pdf",
+        "sha256": "1b4b0cd0978bfc6c862d9631c4f8a5c25091938d09acfd2bd8c8b510764cb118",
+        "criadoEm": "2022-11-22",
+        "modificadoEm": "2022-11-22",
+        "metadado": "sem_indicio_de_modificacao_posterior",
+        "equivalenciaContemporaneaComprovada": false
+      },
+      "posicoes": 90,
+      "anuladas": [
+        157
+      ],
+      "validasCN": 45,
+      "validasMT": 44
+    },
+    {
+      "ano": 2023,
+      "caderno": 7,
+      "dia": 2,
+      "anuncioOficial": "https://www.gov.br/secom/pt-br/acompanhe-a-secom/noticias/2023/11/divulgados-os-gabaritos-e-cadernos-de-questoes-do-enem/",
+      "noiteDaProva": {
+        "corte": "2023-11-12",
+        "gabaritoAindaNaoPublicado": true
+      },
+      "fimDoDiaDoGabarito": {
+        "corte": "2023-11-14"
+      },
+      "prova": {
+        "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2023_PV_impresso_D2_CD7.pdf",
+        "sha256": "49e7ad9d0ab25710f6e5c4c3296fc40b63d86a3a87d5f25d83e8ecc81b98415b",
+        "criadoEm": "2023-09-06",
+        "modificadoEm": "2026-07-08",
+        "metadado": "metadado_posterior_ao_corte",
+        "equivalenciaContemporaneaComprovada": false
+      },
+      "gabarito": {
+        "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2023_GB_impresso_D2_CD7.pdf",
+        "sha256": "cf40c0c8b19145440132673b11ec682ceef2e047eb1cfa1a2f19a0f908c12410",
+        "criadoEm": "2023-11-13",
+        "modificadoEm": "2023-11-13",
+        "metadado": "sem_indicio_de_modificacao_posterior",
+        "equivalenciaContemporaneaComprovada": false
+      },
+      "posicoes": 90,
+      "anuladas": [
+        164
+      ],
+      "validasCN": 45,
+      "validasMT": 44
+    },
+    {
+      "ano": 2024,
+      "caderno": 7,
+      "dia": 2,
+      "anuncioOficial": "https://www.gov.br/secom/pt-br/acompanhe-a-secom/noticias/2024/11/enem-2024-gabaritos-e-cadernos-de-questoes-estao-disponiveis-no-portal-do-inep",
+      "noiteDaProva": {
+        "corte": "2024-11-10",
+        "gabaritoAindaNaoPublicado": true
+      },
+      "fimDoDiaDoGabarito": {
+        "corte": "2024-11-14"
+      },
+      "prova": {
+        "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2024_PV_impresso_D2_CD7.pdf",
+        "sha256": "0993ae687a93dfbcda8e95ce8708883be9d5a55cabbe1f1a06b81a50c18c6cdc",
+        "criadoEm": "2024-08-23",
+        "modificadoEm": "2026-07-09",
+        "metadado": "metadado_posterior_ao_corte",
+        "equivalenciaContemporaneaComprovada": false
+      },
+      "gabarito": {
+        "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2024_GB_impresso_D2_CD7.pdf",
+        "sha256": "8d27b5a447061e9a1c181d00a916d10f45e1c6c1da68d628b3ae8bdfedbf5c92",
+        "criadoEm": "2024-11-12",
+        "modificadoEm": "2024-11-12",
+        "metadado": "sem_indicio_de_modificacao_posterior",
+        "equivalenciaContemporaneaComprovada": false
+      },
+      "posicoes": 90,
+      "anuladas": [
+        129
+      ],
+      "validasCN": 44,
+      "validasMT": 45
+    },
+    {
+      "ano": 2025,
+      "caderno": 7,
+      "dia": 2,
+      "anuncioOficial": "https://www.gov.br/secom/pt-br/acompanhe-a-secom/noticias/2025/11/enem-2025-divulgados-gabaritos-e-cadernos-de-questoes-do-2o-dia/",
+      "noiteDaProva": {
+        "corte": "2025-11-16",
+        "gabaritoAindaNaoPublicado": true
+      },
+      "fimDoDiaDoGabarito": {
+        "corte": "2025-11-19"
+      },
+      "prova": {
+        "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2025_PV_impresso_D2_CD7.pdf",
+        "sha256": "39af0f0eaf3e30a3cd211bc19db9029204703965a2c76ff232fb3109181fa7c8",
+        "criadoEm": "2025-10-08",
+        "modificadoEm": "2026-07-09",
+        "metadado": "metadado_posterior_ao_corte",
+        "equivalenciaContemporaneaComprovada": false
+      },
+      "gabarito": {
+        "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2025_GB_impresso_D2_CD7.pdf",
+        "sha256": "9e2d470af35378df532173414ec7077c3ce4df38c084a5f1258579fdf9270aef",
+        "criadoEm": "2025-11-19",
+        "modificadoEm": "2025-11-19",
+        "metadado": "sem_indicio_de_modificacao_posterior",
+        "equivalenciaContemporaneaComprovada": false
+      },
+      "posicoes": 90,
+      "anuladas": [
+        123,
+        132,
+        174
+      ],
+      "validasCN": 43,
+      "validasMT": 44
+    }
+  ]
+}
