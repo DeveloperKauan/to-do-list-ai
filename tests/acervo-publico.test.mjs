@@ -10,9 +10,9 @@ const indice = abrirIndice(cadernos);
 
 test('o índice estático é reproduzível e não exporta chave, respostas ou manifesto', () => {
   execFileSync(process.execPath, [new URL('../pesquisa/gerar-acervo.mjs', import.meta.url).pathname,'--check']);
-  assert.deepEqual(cadernos.map(c => c.itens.length), [89,89,87,89,95,95,95,95,89,95,89,95,88,95,90,95]);
-  assert.equal(indice.itens.length, 1470);
-  assert.equal(new Set(indice.itens.map(o => o.id)).size, 1470);
+  assert.deepEqual(cadernos.map(c => c.itens.length), [89,89,87,89,95,95,95,95,89,95,89,95,88,95,90,95,89]);
+  assert.equal(indice.itens.length, 1559);
+  assert.equal(new Set(indice.itens.map(o => o.id)).size, 1559);
   for (const id of ['2023-164','2024-129','2025-123','2025-132','2025-174','2026-159']) {
     assert.ok(!indice.itens.some(o=>o.id===id));
   }
@@ -196,4 +196,14 @@ test('2019: caderno azul regular usa o caminho histórico do Inep, sem aceitar o
   assert.equal(i.url,'https://download.inep.gov.br/educacao_basica/enem/provas/2019/2019_PV_impresso_D2_CD7.pdf#page=28');
   const c=cadernos.find(o=>o.edicao===2019);
   assert.throws(()=>abrirIndice([{...c,prova:c.prova.replace('_impresso_', '_reaplicacao_PPL_')}]),/Acervo incompatível/);
+});
+
+test('2018 D2 mantém só referências válidas do azul com os links históricos', () => {
+  const f=p=>buscar(indice,new URLSearchParams({edicao:'2018',...p}));
+  assert.equal(f({dia:'2º dia'}).total,89);
+  assert.equal(f({dia:'1º dia'}).total,0);
+  assert.ok(indice.itens.every(x=>x.id!=='2018-163'));
+  for(const n of [150,170,180]) assert.ok(indice.itens.some(x=>x.id==='2018-'+n));
+  assert.equal(indice.itens.find(x=>x.id==='2018-166').url,
+    'https://download.inep.gov.br/educacao_basica/enem/provas/2018/2018_PV_impresso_D2_CD7.pdf#page=26');
 });

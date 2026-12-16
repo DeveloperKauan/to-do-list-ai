@@ -1,0 +1,26 @@
+{
+  "lote": "enem-2018-regular-d2-c7",
+  "edicao": 2018,
+  "anoAplicacao": 2018,
+  "dia": 2,
+  "caderno": "7 Azul",
+  "aplicacao": "regular",
+  "origem": "Inep",
+  "conferidoEm": "2026-12-16",
+  "indice": "https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/provas-e-gabaritos/2018",
+  "prova": {
+    "url": "https://download.inep.gov.br/educacao_basica/enem/provas/2018/2018_PV_impresso_D2_CD7.pdf",
+    "sha256": "aa4d234beed82606c95911c744bf137b10c9906397daf08e489dde1b13774ab5"
+  },
+  "gabarito": {
+    "url": "https://download.inep.gov.br/educacao_basica/enem/gabaritos/2018/GAB_ENEM_2018_DIA_2_AZUL.pdf",
+    "sha256": "36ead3cbb0dc3032d2ebe89bdbb66de54777e311f8e8ffa57eec42756fa38e78"
+  },
+  "sha256Sequencia": "0ebb0d599c7ba097a848dd99eac08bbb385be0abf2396dbc29115bb3b9dad01b",
+  "posicoes": 90,
+  "validas": 89,
+  "excluidas": 1,
+  "revisao": "Prepara: classificação editorial por IA com leitura por item; não é a matriz oficial do Inep.",
+  "licencaPortal": "https://creativecommons.org/licenses/by-nd/3.0/deed.pt_BR",
+  "escopo": "Apenas metadados próprios e links aos originais. Sem reprodução de enunciados, ilustrações, alternativas ou resoluções."
+}
