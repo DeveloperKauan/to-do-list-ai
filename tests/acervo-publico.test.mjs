@@ -10,9 +10,9 @@ const indice = abrirIndice(cadernos);
 
 test('o índice estático é reproduzível e não exporta chave, respostas ou manifesto', () => {
   execFileSync(process.execPath, [new URL('../pesquisa/gerar-acervo.mjs', import.meta.url).pathname,'--check']);
-  assert.deepEqual(cadernos.map(c => c.itens.length), [89,89,87,89,95]);
-  assert.equal(indice.itens.length, 449);
-  assert.equal(new Set(indice.itens.map(o => o.id)).size, 449);
+  assert.deepEqual(cadernos.map(c => c.itens.length), [89,89,87,89,95,95]);
+  assert.equal(indice.itens.length, 544);
+  assert.equal(new Set(indice.itens.map(o => o.id)).size, 544);
   for (const id of ['2023-164','2024-129','2025-123','2025-132','2025-174','2026-159']) {
     assert.ok(!indice.itens.some(o=>o.id===id));
   }
@@ -31,7 +31,7 @@ test('busca real sem acento, filtro por edição, matéria e facetas de habilida
 });
 
 test('paginação preserva critérios e rejeita PDF de outra origem ou caderno incompatível', () => {
-  const q = new URLSearchParams({edicao:'2025'});
+  const q = new URLSearchParams({edicao:'2025',dia:'2º dia'});
   const p = buscar(indice, q);
   const prox = buscar(indice, q, p.proximo);
   assert.equal(p.proximo, 12);
@@ -79,4 +79,18 @@ test('o parser público rejeita idioma fora da posição, duplicatas e texto-bas
     assert.throws(()=>abrirIndice([{...cadernos[4],itens:[adulteracao]}]));
   }
   assert.throws(()=>abrirIndice([cadernos[4],cadernos[4]]));
+});
+
+
+test('2025 dia 1 não confunde números ou recortes com 2026 e com o dia 2', () => {
+  const filtrar = params => buscar(indice, new URLSearchParams(params));
+  assert.equal(filtrar({edicao:'2025',dia:'1º dia'}).total,95);
+  assert.equal(filtrar({edicao:'2025',dia:'2º dia'}).total,87);
+  assert.equal(filtrar({idioma:'Inglês'}).total,10);
+  assert.deepEqual(filtrar({edicao:'2025',idioma:'Espanhol'}).itens.map(x=>x.pagina),[4,4,4,5,5]);
+  assert.deepEqual(filtrar({edicao:'2025',idioma:'Inglês'}).itens.map(x=>x.pagina),[2,2,2,3,3]);
+  const r = indice.itens.find(x=>x.id==='2025-6');
+  assert.equal(r.textoBasePagina,6);
+  assert.equal(r.pagina,7);
+  assert.equal(indice.itens.some(x=>x.id==='2025-174'),false);
 });

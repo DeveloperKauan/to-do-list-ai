@@ -124,7 +124,7 @@ export function criarAcervo() {
     const cab = el('div', 'entreTitulo');
     cab.innerHTML = '<h1>Questões de <em>vestibular</em></h1>' + mascot;
     const contexto = el('p', '', 'Enem ' + [...indice.edicoes].reverse().join(', ').replace(/, ([^,]*)$/, ' e $1') +
-      '. Consulte o 2º dia (azul 7) ou o 1º dia de 2026 (azul 1). Os rótulos de assunto e habilidade são sugestões do Prepara, não da banca.');
+      '. Consulte o 2º dia (azul 7) ou o 1º dia de 2025 e 2026 (azul 1). Os rótulos de assunto e habilidade são sugestões do Prepara, não da banca.');
     contexto.className = 'acervoContexto';
     const painel = el('div', 'consultaLayout'), respostas = el('section', 'respostas');
     function pesquisar(params) {
