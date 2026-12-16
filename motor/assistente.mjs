@@ -1,3 +1,5 @@
+import {ehLeitorDeRetrato} from './retrato-edital.mjs';
+
 // Contrato local: seletores em vez de inferir pedidos de um texto livre.
 // Contexto e provedores vêm do servidor, não do mesmo JSON que escolhe a ação.
 const mapa=Object.freeze({
@@ -69,7 +71,9 @@ function campoFaixa(f) {
     ? {inicio:f.inicio,fim:f.fim} : null;
 }
 
-export function criarAssistente({revisarVersaoLocal=null, proximoPassoLocal=null, diagnosticarLote=null}={}) {
+export function criarAssistente({revisarVersaoLocal=null, proximoPassoLocal=null, diagnosticarLote=null, leitorDeRetrato=null}={}) {
+  if (leitorDeRetrato!==null && !ehLeitorDeRetrato(leitorDeRetrato))
+    throw new TypeError('Forneça um retrato documental validado.');
   function atender(pedido,ctx={}, {sinal=null}={}) {
     somente(pedido,['acao']);
     if (sinal!==null && !(sinal instanceof AbortSignal))
@@ -123,6 +127,11 @@ export function criarAssistente({revisarVersaoLocal=null, proximoPassoLocal=null
     if (acao==='consultar_edital') {
       const {selecaoEdital,regra,editalVigente,agora}=ctx;
       if (!recorteValido(selecaoEdital)) return falha('precisa_contexto','informe_prova_edicao_e_evento');
+      if (!Object.hasOwn(ctx,'regra') && !Object.hasOwn(ctx,'editalVigente') && leitorDeRetrato) {
+        if (!instante(agora)) return falha('sem_evidencia','instante_sem_dados');
+        const registro=leitorDeRetrato.consultar(selecaoEdital,agora);
+        return sinal?.aborted ? cancelado() : {...base,...registro};
+      }
       if (!instante(agora) || !regra || !chavesIguais(selecaoEdital,regra.recorte,recorte) ||
           !chavesIguais(selecaoEdital,editalVigente?.recorte,recorte) ||
           !id(regra.documentoId) || !numero(regra.versao,1,10000) ||

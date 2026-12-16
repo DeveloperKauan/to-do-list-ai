@@ -15,6 +15,8 @@ Contrato para ligar os recursos já existentes. Não é chat público, IA genera
 
 Os modos de apoio e análise só funcionam quando o servidor confirma que **não há avaliação em andamento**; estado desconhecido bloqueia. Só a consulta documental de edital, que não cita solução, não depende desse estado. Os outros modos não recebem chaves, identidade, pagamentos, enunciados, redações, histórico individual ou parâmetros de nota como entrada HTTP. Não se pode delegar de uma área para outra sem pedir a ação correspondente e validar o contexto.
 
+Um [leitor documental opcional](retrato-edital.md) pode responder com data histórica ou previsão datada, mas nunca certifica vigência, não substitui ato negado ou revogado e não fornece prazos à capa.
+
 ## Fronteiras para integrar
 
 - O adaptador determina tela, versão ativa, titularidade, fonte, cortes, escopo e permissões. Nunca aceitar `avaliacaoEmAndamento:false`, `autorizada:true`, `vigente` ou `confirmada:true` do usuário. A prévia pública não muda.
