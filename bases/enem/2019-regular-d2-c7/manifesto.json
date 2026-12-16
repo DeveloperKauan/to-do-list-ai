@@ -1,0 +1,26 @@
+{
+  "lote": "enem-2019-regular-d2-c7",
+  "edicao": 2019,
+  "anoAplicacao": 2019,
+  "dia": 2,
+  "caderno": "7 Azul",
+  "aplicacao": "regular",
+  "origem": "Inep",
+  "conferidoEm": "2026-12-16",
+  "indice": "https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/provas-e-gabaritos/2019",
+  "prova": {
+    "url": "https://download.inep.gov.br/educacao_basica/enem/provas/2019/2019_PV_impresso_D2_CD7.pdf",
+    "sha256": "fe36cf75ac3580709e40f058661c0d6b70abce41217bc55536af45f0c2883e20"
+  },
+  "gabarito": {
+    "url": "https://download.inep.gov.br/educacao_basica/enem/gabaritos/2019/gabarito_2_dia_caderno_7_azul_aplicacao_regular.pdf",
+    "sha256": "f90f7be81fee2bf1648c4757c7f5361c7423bd4ea623868917ad5c9513d25644"
+  },
+  "sha256Sequencia": "8a77fe224b7ad877014afacbebf3f629c40dc12e1d50266297917250e755e3fb",
+  "posicoes": 90,
+  "validas": 90,
+  "excluidas": 0,
+  "revisao": "Prepara: classificação editorial por IA com leitura por item; não é a matriz oficial do Inep.",
+  "licencaPortal": "https://creativecommons.org/licenses/by-nd/3.0/deed.pt_BR",
+  "escopo": "Apenas metadados próprios e links aos originais. Sem reprodução de enunciados, ilustrações, alternativas ou resoluções."
+}

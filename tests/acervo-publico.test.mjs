@@ -10,9 +10,9 @@ const indice = abrirIndice(cadernos);
 
 test('o índice estático é reproduzível e não exporta chave, respostas ou manifesto', () => {
   execFileSync(process.execPath, [new URL('../pesquisa/gerar-acervo.mjs', import.meta.url).pathname,'--check']);
-  assert.deepEqual(cadernos.map(c => c.itens.length), [89,89,87,89,95,95,95,95,89,95,89,95,88,95]);
-  assert.equal(indice.itens.length, 1285);
-  assert.equal(new Set(indice.itens.map(o => o.id)).size, 1285);
+  assert.deepEqual(cadernos.map(c => c.itens.length), [89,89,87,89,95,95,95,95,89,95,89,95,88,95,90]);
+  assert.equal(indice.itens.length, 1375);
+  assert.equal(new Set(indice.itens.map(o => o.id)).size, 1375);
   for (const id of ['2023-164','2024-129','2025-123','2025-132','2025-174','2026-159']) {
     assert.ok(!indice.itens.some(o=>o.id===id));
   }
@@ -176,7 +176,19 @@ test('edição 2020 aplicada em 2021: o filtro não a mistura com a edição 202
   assert.equal(indice.itens.find(x=>x.id==='2020-178').url,'https://download.inep.gov.br/enem/provas_e_gabaritos/2020_PV_impresso_D2_CD7.pdf#page=31');
   for(const n of [135,157]) assert.ok(indice.itens.every(x=>x.id!=='2020-'+n));
   for(const n of [94,114,129,141,143,156]) assert.ok(indice.itens.some(x=>x.id==='2020-'+n));
+  const c2020=cadernos.find(c=>c.edicao===2020 && c.prova.includes('_D1_'));
   for(const anoAplicacao of [2019,2020,'2021',2023]) {
-    assert.throws(()=>abrirIndice([{...cadernos.at(-1),anoAplicacao}]),/Acervo incompatível/);
+    assert.throws(()=>abrirIndice([{...c2020,anoAplicacao}]),/Acervo incompatível/);
   }
+});
+
+test('2019: caderno azul regular usa o caminho histórico do Inep, sem aceitar outras aplicações', () => {
+  const f = p => buscar(indice,new URLSearchParams(p));
+  assert.equal(f({edicao:'2019',dia:'2º dia'}).total,90);
+  assert.equal(f({edicao:'2019',dia:'1º dia'}).total,0);
+  const i = f({edicao:'2019',q:'probabilidade condicional'}).itens[0];
+  assert.equal(i.id,'2019-173');
+  assert.equal(i.url,'https://download.inep.gov.br/educacao_basica/enem/provas/2019/2019_PV_impresso_D2_CD7.pdf#page=28');
+  const c=cadernos.find(o=>o.edicao===2019);
+  assert.throws(()=>abrirIndice([{...c,prova:c.prova.replace('_impresso_', '_reaplicacao_PPL_')}]),/Acervo incompatível/);
 });

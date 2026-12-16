@@ -15,8 +15,10 @@ export function abrirIndice(cadernos) {
   for (const caderno of cadernos) {
     const { edicao, prova, itens: lista, anoAplicacao = edicao } = caderno;
     const original = new URL(prova);
-    const d1 = original.href === host + '/enem/provas_e_gabaritos/' + edicao + '_PV_impresso_D1_CD1.pdf';
-    const d2 = original.href === host + '/enem/provas_e_gabaritos/' + edicao + '_PV_impresso_D2_CD7.pdf';
+    const pasta = edicao >= 2017 && edicao <= 2019 ?
+      '/educacao_basica/enem/provas/' + edicao + '/' : '/enem/provas_e_gabaritos/';
+    const d1 = original.href === host + pasta + edicao + '_PV_impresso_D1_CD1.pdf';
+    const d2 = original.href === host + pasta + edicao + '_PV_impresso_D2_CD7.pdf';
     const dia = d1 ? 1 : 2;
     const lote = edicao + '-' + dia;
     const camposValidos = Object.keys(caderno).every(k => ['edicao','prova','itens','anoAplicacao'].includes(k));
