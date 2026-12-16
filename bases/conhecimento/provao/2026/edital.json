@@ -1,0 +1,413 @@
+{
+  "schema": 1,
+  "programa": "PROVAO-PAULISTA-SERIADO",
+  "natureza": "avaliacao-seriada-estadual",
+  "edicao": 2026,
+  "anoIngresso": 2027,
+  "anoAplicacao": 2026,
+  "conferidoEm": "2026-12-16",
+  "fuso": "America/Sao_Paulo",
+  "recorte": "Edital 10/2026, retificação dos quadros de vagas e acompanhamento público. Não agrega notas, dados pessoais ou documentos de convocação nominal.",
+  "fonteOperacional": "https://provaopaulistaseriado.vunesp.com.br/",
+  "fontes": {
+    "edital": {
+      "tipo": "edital",
+      "orgao": "Seduc-SP",
+      "publicadoEm": "2026-08-05",
+      "url": "https://documento.vunesp.com.br/documento/stream/Nzc3NTMwOQ%3d%3d",
+      "localizador": "Edital nº 10/2026, itens 1–7, 13 e 15, anexos I–V.",
+      "estado": "consultado",
+      "sha256": "0673533d9c966df666b40d19d787926475c17c37ebbe021eab1686e218acd113"
+    },
+    "ret-anexos": {
+      "tipo": "retificacao",
+      "orgao": "Seduc-SP",
+      "publicadoEm": "2026-09-29",
+      "listadoEm": "2026-11-13",
+      "url": "https://documento.vunesp.com.br/documento/stream/ODA0NzI1MA%3d%3d",
+      "localizador": "Retificação dos anexos VIII–XII; a primeira página traz data do DOE e o índice Vunesp marca 13/11.",
+      "estado": "consultado",
+      "sha256": "639a62596c5b91f952f0360688e0b9ab9f5c019cc26c14c4645ed06d6c4f3b66"
+    },
+    "res-58": {
+      "tipo": "resolucao",
+      "orgao": "Seduc-SP",
+      "publicadoEm": "2026-05-28",
+      "url": "https://stcdndev.blob.core.windows.net/lib/SEED2602/Resoluo-Seduc-n-58-de-27-de-Maio-de-2026-d434a9b03d9c44f694635a8979286a2d.pdf",
+      "localizador": "Versão de origem da Resolução nº 58, artigos 1–4. Deve ser lida com alterações aplicáveis.",
+      "estado": "consultado"
+    },
+    "res-94": {
+      "tipo": "resolucao",
+      "orgao": "Seduc-SP",
+      "publicadoEm": "2026-10-09",
+      "url": "https://doe.sp.gov.br/executivo/secretaria-da-educacao/resolucao-seduc-n-94-de-9-de-outubro-de-2026-20261009112412202195308",
+      "localizador": "Referência à cadeia 58, 72, 82 e 94; não é fonte para reconstruir o edital integral ou pontuar a prova.",
+      "estado": "referenciado"
+    },
+    "agencia": {
+      "tipo": "comunicado",
+      "orgao": "Agência SP",
+      "publicadoEm": "2026-12-08",
+      "url": "https://www.agenciasp.sp.gov.br/educacao/educacao-de-sp-divulga-gabarito-do-provao-paulista-confira-proximas-etapas/",
+      "localizador": "Notícia de 08/12: chave inicial em 07/12 e prazos oficiais anunciados após a publicação da chave.",
+      "estado": "consultado"
+    },
+    "portal": {
+      "tipo": "indice",
+      "orgao": "Vunesp",
+      "url": "https://provaopaulistaseriado.vunesp.com.br/",
+      "localizador": "Edição 2026; índice público por série, aplicação, códigos e versões; sem rótulo de gabarito definitivo na 3ª série na checagem.",
+      "estado": "consultado"
+    },
+    "vunesp": {
+      "tipo": "indice",
+      "orgao": "Vunesp",
+      "url": "https://www.vunesp.com.br/SEED2602",
+      "localizador": "Editais e Documentos, índice público. Consulta individual fora deste pacote.",
+      "estado": "consultado"
+    }
+  },
+  "fatos": [
+    {
+      "id": "publico-alvo",
+      "tipo": "regra",
+      "temporalidade": "recorte-da-edicao",
+      "resumo": "Ensino médio da rede pública e gratuita nas condições do edital. EJA exige conclusão no primeiro semestre de 2026 ou matrícula no termo final no segundo semestre de 2026. Para a vaga, contar a trajetória exigida, não somente a escola de matrícula atual.",
+      "fontes": [
+        "edital"
+      ]
+    },
+    {
+      "id": "inscricao",
+      "tipo": "prazo",
+      "temporalidade": "encerrado-na-data-da-checagem",
+      "resumo": "A inscrição individual, quando exigida, seguia o portal da Vunesp. A inscrição no exame não escolhe cursos.",
+      "fontes": [
+        "edital",
+        "vunesp"
+      ],
+      "inicio": "2026-08-05",
+      "fim": "2026-08-19",
+      "inicioHorario": "10:00-03:00",
+      "fimHorario": "23:59-03:00"
+    },
+    {
+      "id": "modalidades-inscricao",
+      "tipo": "regra",
+      "temporalidade": "recorte-da-edicao",
+      "resumo": "Redes estadual e escolas de USP, Unesp e Unicamp têm inscrição automática. Redes municipais paulistas e Etecs dependem de adesão da rede. Outros entes federativos e EJA usam inscrição individual com isenção prevista na resolução. Despesas de deslocamento não são taxa de inscrição.",
+      "fontes": [
+        "edital",
+        "res-58",
+        "vunesp"
+      ]
+    },
+    {
+      "id": "etapa-e-serie",
+      "tipo": "regra",
+      "temporalidade": "recorte-da-edicao",
+      "resumo": "No curso regular de três anos, I/II/III correspondem à 1ª/2ª/3ª série; em quatro anos correspondem à 2ª/3ª/4ª série para o regime regular de 2026. O edital prevê regras transitórias específicas que precisam ser conferidas antes de inferir a coorte.",
+      "fontes": [
+        "edital"
+      ],
+      "seriesPorEtapa": {
+        "3anos": [
+          1,
+          2,
+          3
+        ],
+        "4anos": [
+          2,
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "id": "grupos",
+      "tipo": "regra",
+      "temporalidade": "recorte-da-edicao",
+      "resumo": "Grupo A: rede sob gestão da Seduc-SP; B: municipais paulistas, escolas públicas vinculadas a universidades, redes de outros entes e EJA; C: Etecs do Centro Paula Souza. A reserva PPI é outra dimensão e pode variar por instituição.",
+      "fontes": [
+        "edital",
+        "ret-anexos"
+      ],
+      "grupos": [
+        "A",
+        "B",
+        "C"
+      ]
+    },
+    {
+      "id": "formato",
+      "tipo": "formato",
+      "temporalidade": "recorte-da-edicao",
+      "resumo": "São 48 objetivas no dia 1 (Linguagens e Ciências da Natureza) e 42 no dia 2 (Matemática e Ciências Humanas). A redação do III fica no dia 1; I/II não têm redação. Filosofia integra I, Sociologia integra II e ambas integram III. Isso não afirma composição dos anos anteriores.",
+      "fontes": [
+        "edital"
+      ],
+      "objetivasPorDia": [
+        48,
+        42
+      ],
+      "redacao": {
+        "etapa": "III",
+        "dia": 1
+      },
+      "disciplinaAusente": {
+        "I": "Sociologia",
+        "II": "Filosofia"
+      }
+    },
+    {
+      "id": "aplicacao-principal",
+      "tipo": "prazo",
+      "temporalidade": "encerrado-na-data-da-checagem",
+      "resumo": "Datas da aplicação principal por etapa. A aplicação extra tem os mesmos blocos temáticos, mas outro caderno/recorte.",
+      "fontes": [
+        "edital",
+        "portal"
+      ],
+      "aplicacao": "principal",
+      "diasPorEtapa": {
+        "I": [
+          "2026-11-12",
+          "2026-11-13"
+        ],
+        "II": [
+          "2026-11-10",
+          "2026-11-11"
+        ],
+        "III": [
+          "2026-11-04",
+          "2026-11-05"
+        ]
+      }
+    },
+    {
+      "id": "aplicacao-extra",
+      "tipo": "prazo",
+      "temporalidade": "encerrado-na-data-da-checagem",
+      "resumo": "Datas da aplicação extra previstas para a situação descrita no Anexo III. Não usar chave da aplicação principal para a extra nem inferir acesso individual.",
+      "fontes": [
+        "edital",
+        "portal"
+      ],
+      "aplicacao": "extra",
+      "diasPorEtapa": {
+        "I": [
+          "2026-12-09",
+          "2026-12-10"
+        ],
+        "II": [
+          "2026-12-09",
+          "2026-12-10"
+        ],
+        "III": [
+          "2026-11-16",
+          "2026-11-17"
+        ]
+      }
+    },
+    {
+      "id": "regular-conclusao-2026",
+      "tipo": "regra",
+      "temporalidade": "recorte-da-edicao",
+      "resumo": "Anexo V, quadro II: pesos das pontuações do regular de três anos que concluiu em 2026; a classificação usa pontuações padronizadas e disciplinas do III com pesos por área. Não converter acertos brutos em nota oficial usando apenas estes pesos.",
+      "fontes": [
+        "edital"
+      ],
+      "anoConclusao": 2026,
+      "anosProvas": [
+        2024,
+        2025,
+        2026
+      ],
+      "pesosPercentuais": {
+        "I": 25,
+        "II": 25,
+        "III": 30,
+        "redacao": 20
+      }
+    },
+    {
+      "id": "eja-conclusao-2026",
+      "tipo": "regra",
+      "temporalidade": "recorte-da-edicao",
+      "resumo": "EJA de conclusão 2026: apenas III e redação, com seus pesos previstos. I e II não são zeros, são etapas não aplicáveis.",
+      "fontes": [
+        "edital"
+      ],
+      "anoConclusao": 2026,
+      "pesosPercentuais": {
+        "I": null,
+        "II": null,
+        "III": 80,
+        "redacao": 20
+      }
+    },
+    {
+      "id": "escolhas-1",
+      "tipo": "prazo",
+      "temporalidade": "encerrado-na-data-da-checagem",
+      "resumo": "Primeira janela de escolhas para o primeiro semestre de 2027 no edital lido. Escolhas para o próximo semestre e listas de espera têm regras próprias.",
+      "fontes": [
+        "edital"
+      ],
+      "inicio": "2026-10-05",
+      "fim": "2026-11-27",
+      "semestreIngresso": "2027/1"
+    },
+    {
+      "id": "opcoes",
+      "tipo": "regra",
+      "temporalidade": "recorte-da-edicao",
+      "resumo": "Até quatro opções no total, em ordem de prioridade e com limites por instituição/semestre. A convocação, a escolha, a matrícula e a inscrição no exame não medem a mesma coisa.",
+      "fontes": [
+        "edital"
+      ],
+      "maximo": 4
+    },
+    {
+      "id": "vagas-normativas",
+      "tipo": "retrato",
+      "temporalidade": "recorte-da-edicao",
+      "resumo": "O edital anuncia 15.819 vagas dos dois semestres, para quem realiza o III. UNIVESP é do segundo semestre e seu quadro pode mudar. Não usar o total anual como denominador de uma oferta ou do grupo de um aluno.",
+      "fontes": [
+        "edital",
+        "ret-anexos",
+        "agencia"
+      ],
+      "anoIngresso": 2027,
+      "vagas": 15819,
+      "vagasEditalPorInstituicao": {
+        "USP": 1500,
+        "UNESP": 929,
+        "UNICAMP": 326,
+        "UNIVESP": 3064,
+        "Fatecs": 10000
+      }
+    },
+    {
+      "id": "ret-vagas",
+      "tipo": "retificacao",
+      "temporalidade": "recorte-da-edicao",
+      "resumo": "A retificação substitui os anexos VIII a XII por quadros que discriminam vagas por grupo. Consultar oferta, campus, turno, grupo e reserva; resolver divergências de rótulo antes de usar um cabeçalho como semestre.",
+      "fontes": [
+        "edital",
+        "ret-anexos"
+      ],
+      "anexos": [
+        "VIII",
+        "IX",
+        "X",
+        "XI",
+        "XII"
+      ]
+    },
+    {
+      "id": "chave-inicial-iii",
+      "tipo": "retrato",
+      "temporalidade": "encerrado-na-data-da-checagem",
+      "resumo": "A Seduc divulgou a primeira chave oficial do III em 07/12 às 20h. O portal separa 301/351 principal e 311/361 extra; a presença das chaves não confirma uma resposta definitiva para correção.",
+      "fontes": [
+        "portal",
+        "agencia"
+      ],
+      "data": "2026-12-07",
+      "horario": "20:00-03:00"
+    },
+    {
+      "id": "resultados-recursos-iii",
+      "tipo": "prazo",
+      "temporalidade": "previsto-sem-publicacao-verificada",
+      "resumo": "A data de 14/12 era a previsão oficial de divulgação do resultado dos recursos. Até a checagem pública, não encontramos prova de publicação nem declaração inequívoca de gabarito definitivo do III. Não autorizar pontuação por decurso de prazo.",
+      "fontes": [
+        "edital",
+        "agencia",
+        "portal",
+        "vunesp"
+      ],
+      "data": "2026-12-14",
+      "definitivaConfirmada": false
+    },
+    {
+      "id": "desempenho-iii",
+      "tipo": "prazo",
+      "temporalidade": "previsto-na-data-da-checagem",
+      "resumo": "O edital prevê boletim em 07/01, recurso em 07–08/01 e resultado final em 18/01; não é publicação verificada.",
+      "fontes": [
+        "edital"
+      ],
+      "data": "2027-01-07",
+      "prazoRecursoFim": "2027-01-08",
+      "resultadoFinalPrevisto": "2027-01-18"
+    },
+    {
+      "id": "chamadas-1",
+      "tipo": "prazo",
+      "temporalidade": "previsto-na-data-da-checagem",
+      "resumo": "Chamadas unificadas previstas para o ingresso no primeiro semestre de 2027. Datas não afirmam convocação individual.",
+      "fontes": [
+        "edital",
+        "agencia"
+      ],
+      "semestreIngresso": "2027/1",
+      "datas": [
+        "2027-01-18",
+        "2027-01-26",
+        "2027-02-02"
+      ]
+    },
+    {
+      "id": "escolhas-e-chamadas-2",
+      "tipo": "prazo",
+      "temporalidade": "previsto-na-data-da-checagem",
+      "resumo": "Para o segundo semestre, novas escolhas previstas em março e lista unificada em abril; não inventar o dia exato.",
+      "fontes": [
+        "edital",
+        "agencia"
+      ],
+      "semestreIngresso": "2027/2",
+      "mesEscolhaPrevisto": "2027-03",
+      "mesChamadaPrevisto": "2027-04"
+    },
+    {
+      "id": "direitos-do-acervo",
+      "tipo": "limite",
+      "temporalidade": "recorte-da-edicao",
+      "resumo": "A Resolução 58 inclui o Provão no SARESP e prevê reserva temporária de itens do SARESP. A presença pública de um caderno não autoriza o Prepara a copiar enunciados, imagens ou textos de apoio nem torna o banco inteiro público. Limitar a links oficiais e metadados próprios até haver base de uso.",
+      "fontes": [
+        "res-58",
+        "portal"
+      ]
+    }
+  ],
+  "evolucao": [
+    {
+      "campo": "quadros-vagas",
+      "antes": "Anexos VIII–XII originais",
+      "depois": "Quadros da retificação com grupos A/B/C",
+      "publicadoEm": "2026-09-29",
+      "fontes": [
+        "edital",
+        "ret-anexos"
+      ]
+    }
+  ],
+  "divergencias": [
+    {
+      "campo": "data-retificacao",
+      "valores": {
+        "publicacaoDOE": "2026-09-29",
+        "inclusaoNaListaVunesp": "2026-11-13"
+      },
+      "criterio": "Os dois registros se referem a eventos distintos.",
+      "fontes": [
+        "ret-anexos",
+        "vunesp"
+      ]
+    }
+  ]
+}
