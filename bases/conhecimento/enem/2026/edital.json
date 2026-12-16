@@ -1,0 +1,365 @@
+{
+  "schema": 1,
+  "programa": "ENEM",
+  "edicao": 2026,
+  "natureza": "exame-nacional",
+  "recorte": "Aplicação regular; reaplicação identificada separadamente. PPL tem edital próprio.",
+  "conferidoEm": "2026-12-16",
+  "fuso": "America/Sao_Paulo",
+  "fonteOperacional": "https://enem.inep.gov.br/participante/",
+  "fontes": {
+    "edital-64": {
+      "tipo": "edital",
+      "orgao": "Inep",
+      "publicadoEm": "2026-05-22",
+      "url": "https://www.in.gov.br/web/dou/-/edital-n-64-de-21-de-maio-de-2026-707325396",
+      "localizador": "DOU, Seção 3, pp. 49–54. O portal do Inep referencia o edital; link direto não abriu nesta auditoria.",
+      "estado": "referenciado"
+    },
+    "edital-21": {
+      "tipo": "edital",
+      "orgao": "Inep",
+      "publicadoEm": "2026-04-01",
+      "url": "https://www.gov.br/inep/pt-br/centrais-de-conteudo/legislacao/enem/",
+      "localizador": "Edital nº 21, de 25/03/2026, listado no índice do Inep. Regras de isenção não substituem inscrição.",
+      "estado": "referenciado"
+    },
+    "ret-isencao": {
+      "tipo": "retificacao",
+      "orgao": "Inep",
+      "publicadoEm": "2026-04-24",
+      "url": "https://www.in.gov.br/web/dou/-/edital-701372576",
+      "localizador": "Retificação do Edital nº 21; item 1.2. O link direto não abriu; o portal oficial Antes do Exame confirma 13 a 30/04.",
+      "estado": "corroborado"
+    },
+    "ret-junho": {
+      "tipo": "retificacao",
+      "orgao": "Inep",
+      "publicadoEm": "2026-06-05",
+      "url": "https://mecnormas.mec.gov.br/pesquisa/detalhar/12113",
+      "localizador": "Retificação do Edital nº 64; itens 1.3, 4.11 e 4.12.",
+      "estado": "consultado"
+    },
+    "taxa-prorrogada": {
+      "tipo": "comunicado",
+      "orgao": "Inep",
+      "publicadoEm": "2026-06-17",
+      "url": "https://www.gov.br/inep/pt-br/centrais-de-conteudo/noticias/enem/participantes-tem-mais-tempo-para-pagar-a-taxa-de-inscricao-ate-22-6",
+      "localizador": "Ampliação do prazo exclusivamente para pagamento e valor da taxa.",
+      "estado": "consultado"
+    },
+    "ret-idioma": {
+      "tipo": "retificacao",
+      "orgao": "Inep",
+      "publicadoEm": "2026-10-07",
+      "url": "https://mecnormas.mec.gov.br/pesquisa/detalhar/15620",
+      "localizador": "Retificação do Edital nº 64; itens 5.7.1, 5.7.1.1 e 5.7.1.2.",
+      "estado": "consultado"
+    },
+    "ret-reaplicacao": {
+      "tipo": "retificacao",
+      "orgao": "Inep",
+      "publicadoEm": "2026-11-10",
+      "url": "https://mecnormas.mec.gov.br/pesquisa/detalhar/15959",
+      "localizador": "Retificação do Edital nº 64, item 13. Registro sem texto acessível no leitor; datas corroboradas pelo calendário atualizado e pelo comunicado do Inep.",
+      "estado": "corroborado"
+    },
+    "cronograma": {
+      "tipo": "cronograma",
+      "orgao": "Inep",
+      "atualizadoEm": "2026-11-18",
+      "url": "https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/orientacoes/cronograma",
+      "localizador": "Tabela do cronograma da aplicação regular.",
+      "estado": "consultado"
+    },
+    "antes": {
+      "tipo": "orientacao",
+      "orgao": "Inep",
+      "url": "https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/orientacoes/antes-do-exame",
+      "localizador": "Seções Isenção e Inscrição.",
+      "estado": "consultado"
+    },
+    "perfis-isencao": {
+      "tipo": "comunicado",
+      "orgao": "Inep",
+      "url": "https://www.gov.br/inep/pt-br/centrais-de-conteudo/noticias/enem/enem-2026-saiba-quem-tem-direito-a-isencao-da-taxa-de-inscricao",
+      "localizador": "Parágrafos sobre os perfis previstos e a confirmação da inscrição.",
+      "estado": "consultado"
+    },
+    "reaplicacao": {
+      "tipo": "comunicado",
+      "orgao": "Inep",
+      "publicadoEm": "2026-12-15",
+      "url": "https://www.gov.br/inep/pt-br/centrais-de-conteudo/noticias/enem/enem-2026-reaplicacao-de-provas-ocorre-nesta-terca-e-quarta-feira-dias-15-e-16-de-dezembro/",
+      "localizador": "Público, elegibilidade, formato e nota separada sobre Enem PPL.",
+      "estado": "consultado"
+    },
+    "pedido-reaplicacao": {
+      "tipo": "comunicado",
+      "orgao": "Inep",
+      "url": "https://www.gov.br/inep/pt-br/centrais-de-conteudo/noticias/enem/enem-2026-prazo-para-solicitar-reaplicacao-termina-nesta-sexta-20/",
+      "localizador": "Abertura e fechamento do prazo na Página do Participante.",
+      "estado": "consultado"
+    },
+    "mudancas": {
+      "tipo": "comunicado",
+      "orgao": "Inep",
+      "url": "https://www.gov.br/inep/pt-br/centrais-de-conteudo/noticias/enem/enem-integra-avaliacao-da-educacao-basica-entenda-as-novidades",
+      "localizador": "Estudantes concluintes: inscrição automática e idioma; usos do exame.",
+      "estado": "consultado"
+    },
+    "provas-publicadas": {
+      "tipo": "acervo",
+      "orgao": "Inep",
+      "publicadoEm": "2026-11-18",
+      "url": "https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/provas-e-gabaritos/2026",
+      "localizador": "Aplicação regular, D1 e D2, cadernos impressos e adaptações.",
+      "estado": "consultado"
+    },
+    "publicacao-gabaritos": {
+      "tipo": "comunicado",
+      "orgao": "Inep",
+      "publicadoEm": "2026-11-18",
+      "url": "https://www.gov.br/inep/pt-br/centrais-de-conteudo/noticias/enem/enem-2026-inep-libera-para-consulta-gabaritos-e-cadernos-de-questoes-do-exame",
+      "localizador": "Publicação das provas e dos gabaritos da aplicação regular.",
+      "estado": "consultado"
+    },
+    "perguntas": {
+      "tipo": "orientacao",
+      "orgao": "Inep",
+      "url": "https://www.gov.br/inep/pt-br/acesso-a-informacao/perguntas-frequentes/exame-nacional-do-ensino-medio-enem",
+      "localizador": "Quem pode participar, inscrição, taxa e justificativa de ausência.",
+      "estado": "consultado"
+    }
+  },
+  "fatos": [
+    {
+      "id": "inscricao",
+      "tipo": "periodo",
+      "inicio": "2026-05-25",
+      "fim": "2026-06-12",
+      "resumo": "Inscrição da edição 2026 na Página do Participante. Não confundir com o prazo de pagamento.",
+      "fontes": [
+        "ret-junho",
+        "cronograma"
+      ],
+      "temporalidade": "encerrado-na-data-da-checagem"
+    },
+    {
+      "id": "inscricao-automatica",
+      "tipo": "regra",
+      "resumo": "A edição 2026 previu inscrição automática de concluintes do ensino médio da rede pública conforme dados das redes. Não confundir com confirmação de opção de idioma ou acesso ao cartão.",
+      "fontes": [
+        "edital-64",
+        "mudancas",
+        "ret-idioma"
+      ],
+      "temporalidade": "recorte-da-edicao"
+    },
+    {
+      "id": "taxa",
+      "tipo": "valor",
+      "valorCentavos": 8500,
+      "moeda": "BRL",
+      "fim": "2026-06-22",
+      "resumo": "Quem não obteve isenção precisava pagar a taxa de R$ 85. O prazo final do pagamento foi 22/06; isso não reabriu inscrições.",
+      "fontes": [
+        "taxa-prorrogada",
+        "cronograma"
+      ],
+      "temporalidade": "encerrado-na-data-da-checagem"
+    },
+    {
+      "id": "isencao-ausencia",
+      "tipo": "periodo",
+      "inicio": "2026-04-13",
+      "fim": "2026-04-30",
+      "resumo": "Período da isenção da taxa de 2026 e da justificativa para quem teve isenção no Enem 2025, faltou aos dois dias e pretendia pedir nova gratuidade.",
+      "fontes": [
+        "edital-21",
+        "ret-isencao",
+        "antes",
+        "perguntas"
+      ],
+      "temporalidade": "encerrado-na-data-da-checagem"
+    },
+    {
+      "id": "perfis-isencao",
+      "tipo": "regra",
+      "resumo": "O Inep listou estudantes do 3º ano da escola pública, quem cursou todo o ensino médio na rede pública ou com bolsa integral na privada dentro do limite de renda aplicável e famílias de baixa renda inscritas no CadÚnico conforme o edital. Verifique o enquadramento e a inscrição no portal; a base não decide elegibilidade individual.",
+      "fontes": [
+        "edital-21",
+        "perfis-isencao",
+        "antes"
+      ],
+      "temporalidade": "recorte-da-edicao"
+    },
+    {
+      "id": "atendimento-nome-social",
+      "tipo": "periodo",
+      "inicio": "2026-05-25",
+      "fim": "2026-06-12",
+      "resumo": "Janela regular de solicitação de atendimento especializado e tratamento pelo nome social, conforme cronograma do edital. Não cobre pedidos excepcionais fora do prazo.",
+      "fontes": [
+        "ret-junho",
+        "cronograma"
+      ],
+      "temporalidade": "encerrado-na-data-da-checagem"
+    },
+    {
+      "id": "idioma-inscricao-automatica",
+      "tipo": "regra",
+      "fim": "2026-10-18",
+      "resumo": "Inscritos automaticamente podiam escolher inglês ou espanhol até 18/10. Sem escolha, o Inep atribuiu inglês, sem alteração. O questionário socioeconômico era necessário para visualizar o local.",
+      "fontes": [
+        "ret-idioma",
+        "mudancas"
+      ],
+      "temporalidade": "encerrado-na-data-da-checagem"
+    },
+    {
+      "id": "dia-1",
+      "tipo": "data",
+      "data": "2026-11-08",
+      "aplicacao": "regular",
+      "dia": 1,
+      "duracaoMinutos": 330,
+      "objetivas": 90,
+      "redacao": true,
+      "resumo": "Linguagens e Ciências Humanas (45 questões por área), além da redação. Em Linguagens, os itens 1–5 correspondem a apenas uma opção de idioma.",
+      "fontes": [
+        "cronograma",
+        "reaplicacao",
+        "provas-publicadas"
+      ],
+      "temporalidade": "encerrado-na-data-da-checagem"
+    },
+    {
+      "id": "dia-2",
+      "tipo": "data",
+      "data": "2026-11-15",
+      "aplicacao": "regular",
+      "dia": 2,
+      "duracaoMinutos": 300,
+      "objetivas": 90,
+      "redacao": false,
+      "resumo": "Ciências da Natureza e Matemática (45 questões por área).",
+      "fontes": [
+        "cronograma",
+        "reaplicacao",
+        "provas-publicadas"
+      ],
+      "temporalidade": "encerrado-na-data-da-checagem"
+    },
+    {
+      "id": "gabarito-regular",
+      "tipo": "data",
+      "data": "2026-11-18",
+      "aplicacao": "regular",
+      "resumo": "Publicação dos cadernos e gabaritos oficiais da aplicação regular; consultar dia, cor e tipo do caderno. Não informa gabaritos de reaplicação, notas ou classificação em cursos.",
+      "fontes": [
+        "publicacao-gabaritos",
+        "provas-publicadas"
+      ],
+      "temporalidade": "encerrado-na-data-da-checagem"
+    },
+    {
+      "id": "pedido-reaplicacao",
+      "tipo": "periodo",
+      "inicio": "2026-11-16",
+      "fim": "2026-11-20",
+      "horaFinal": "23:59",
+      "aplicacao": "reaplicacao",
+      "resumo": "Pedidos pela Página do Participante nos casos previstos no edital: problemas logísticos ou doenças, entre outras hipóteses documentadas.",
+      "fontes": [
+        "ret-reaplicacao",
+        "pedido-reaplicacao",
+        "cronograma"
+      ],
+      "temporalidade": "encerrado-na-data-da-checagem"
+    },
+    {
+      "id": "aplicacao-reaplicacao",
+      "tipo": "periodo",
+      "inicio": "2026-12-15",
+      "fim": "2026-12-16",
+      "aplicacao": "reaplicacao",
+      "resumo": "Provas de reaplicação para solicitações aceitas pelo Inep. A coincidência de datas não torna o Enem PPL a mesma modalidade.",
+      "fontes": [
+        "ret-reaplicacao",
+        "reaplicacao",
+        "cronograma"
+      ],
+      "temporalidade": "na-data-da-checagem"
+    },
+    {
+      "id": "resultado-previsto",
+      "tipo": "data",
+      "data": "2027-01-18",
+      "situacao": "previsto",
+      "resumo": "Data anunciada para divulgação do resultado individual desta edição; não equivale à classificação ou ao calendário do Sisu.",
+      "fontes": [
+        "cronograma"
+      ],
+      "temporalidade": "previsto-na-data-da-checagem"
+    },
+    {
+      "id": "cotas-e-acesso",
+      "tipo": "limite",
+      "resumo": "Este registro descreve o exame, não uma oferta de ingresso. Reserva de vagas, pesos e uso da nota são regulados pelo edital do programa e da instituição de destino; não inferir do cadastro do Enem.",
+      "fontes": [
+        "edital-64",
+        "mudancas",
+        "perguntas"
+      ],
+      "temporalidade": "recorte-da-edicao"
+    }
+  ],
+  "evolucao": [
+    {
+      "campo": "fim-inscricao",
+      "anterior": "2026-06-05",
+      "atual": "2026-06-12",
+      "fontes": [
+        "ret-junho",
+        "cronograma"
+      ]
+    },
+    {
+      "campo": "fim-pagamento",
+      "anterior": "2026-06-10",
+      "intermediario": "2026-06-17",
+      "atual": "2026-06-22",
+      "fontes": [
+        "ret-junho",
+        "taxa-prorrogada",
+        "cronograma"
+      ]
+    },
+    {
+      "campo": "fim-escolha-idioma-inscricao-automatica",
+      "atual": "2026-10-18",
+      "fontes": [
+        "ret-idioma"
+      ]
+    },
+    {
+      "campo": "reaplicacao",
+      "atual": [
+        "2026-12-15",
+        "2026-12-16"
+      ],
+      "fontes": [
+        "ret-reaplicacao",
+        "reaplicacao"
+      ]
+    }
+  ],
+  "limites": [
+    "Não extrapolar prazos, valores ou grupos da edição 2026 para outras edições.",
+    "A base não verifica dados de um participante e não dá diagnóstico de elegibilidade.",
+    "Não se pode deduzir notas, pesos, classificação, cotas ou datas de ingresso a partir do exame.",
+    "Não há cópia integral de documento, gabarito ou dados de estudantes.",
+    "Uma data do arquivo não representa disponibilidade ao vivo. Para agendas futuras, conferir o calendário oficial do ano solicitado."
+  ]
+}
