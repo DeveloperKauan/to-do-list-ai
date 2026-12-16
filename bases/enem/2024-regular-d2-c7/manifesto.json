@@ -1,0 +1,26 @@
+{
+  "lote": "enem-2024-regular-d2-c7",
+  "edicao": 2024,
+  "anoAplicacao": 2024,
+  "dia": 2,
+  "caderno": "7 Azul",
+  "aplicacao": "regular",
+  "origem": "Inep",
+  "conferidoEm": "2026-12-16",
+  "indice": "https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/provas-e-gabaritos/2024",
+  "prova": {
+    "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2024_PV_impresso_D2_CD7.pdf",
+    "sha256": "0993ae687a93dfbcda8e95ce8708883be9d5a55cabbe1f1a06b81a50c18c6cdc"
+  },
+  "gabarito": {
+    "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2024_GB_impresso_D2_CD7.pdf",
+    "sha256": "8d27b5a447061e9a1c181d00a916d10f45e1c6c1da68d628b3ae8bdfedbf5c92"
+  },
+  "sha256Sequencia": "665f2acd25dc27a3fc30ebbcb57cebf9a951fa04bdc4e681565bbdf7aa7e54c7",
+  "posicoes": 90,
+  "validas": 89,
+  "excluidas": 1,
+  "revisao": "Prepara: classificação editorial por IA com leitura por item; não é a matriz oficial do Inep.",
+  "licencaPortal": "https://creativecommons.org/licenses/by-nd/3.0/deed.pt_BR",
+  "escopo": "Apenas metadados próprios e links aos originais. Sem reprodução de enunciados, ilustrações, alternativas ou resoluções."
+}
