@@ -10,9 +10,9 @@ const indice = abrirIndice(cadernos);
 
 test('o índice estático é reproduzível e não exporta chave, respostas ou manifesto', () => {
   execFileSync(process.execPath, [new URL('../pesquisa/gerar-acervo.mjs', import.meta.url).pathname,'--check']);
-  assert.deepEqual(cadernos.map(c => c.itens.length), [89,89,87,89,95,95,95,95,89,95,89,95,88,95,90,95,89,95,90]);
-  assert.equal(indice.itens.length, 1744);
-  assert.equal(new Set(indice.itens.map(o => o.id)).size, 1744);
+  assert.deepEqual(cadernos.map(c => c.itens.length), [89,89,87,89,95,95,95,95,89,95,89,95,88,95,90,95,89,95,90,95]);
+  assert.equal(indice.itens.length, 1839);
+  assert.equal(new Set(indice.itens.map(o => o.id)).size, 1839);
   for (const id of ['2023-164','2024-129','2025-123','2025-132','2025-174','2026-159']) {
     assert.ok(!indice.itens.some(o=>o.id===id));
   }
@@ -86,7 +86,7 @@ test('2025 dia 1 não confunde números ou recortes com 2026 e com o dia 2', () 
   const filtrar = params => buscar(indice, new URLSearchParams(params));
   assert.equal(filtrar({edicao:'2025',dia:'1º dia'}).total,95);
   assert.equal(filtrar({edicao:'2025',dia:'2º dia'}).total,87);
-  assert.equal(filtrar({idioma:"Inglês"}).total,45);
+  assert.equal(filtrar({idioma:"Inglês"}).total,50);
   assert.deepEqual(filtrar({edicao:'2025',idioma:'Espanhol'}).itens.map(x=>x.pagina),[4,4,4,5,5]);
   assert.deepEqual(filtrar({edicao:'2025',idioma:'Inglês'}).itens.map(x=>x.pagina),[2,2,2,3,3]);
   const r = indice.itens.find(x=>x.id==='2025-6');
@@ -221,9 +221,23 @@ test('2018 D1 mantém as duas línguas alternativas e páginas originais', () =>
 test('2017 D2 distingue caderno regular, não omite a 167 e mantém links históricos', () => {
   const f=p=>buscar(indice,new URLSearchParams({edicao:'2017',...p}));
   assert.equal(f({dia:'2º dia'}).total,90);
-  assert.equal(f({dia:'1º dia'}).total,0);
+  assert.equal(f({dia:'1º dia'}).total,95);
   const i=f({q:'probabilidade total'}).itens[0];
   assert.equal(i.id,'2017-179');
   assert.equal(i.url,'https://download.inep.gov.br/educacao_basica/enem/provas/2017/2017_PV_impresso_D2_CD7.pdf#page=31');
   assert.ok(indice.itens.some(i=>i.id==='2017-167'));
+});
+
+test('2017 D1 fecha o recorte de vinte cadernos sem misturar os idiomas', () => {
+  const f=p=>buscar(indice,new URLSearchParams({edicao:'2017',...p}));
+  assert.equal(f({}).total,185);
+  for(const [idioma,pgs] of [['Inglês',[2,2,2,3,3]],['Espanhol',[3,4,4,4,5]]]) {
+    assert.deepEqual(f({idioma,dia:'1º dia'}).itens.map(o=>o.pagina),pgs);
+  }
+  assert.equal(cadernos.length,20);
+  for(let edicao=2017;edicao<=2026;edicao++) {
+    const lotes=cadernos.filter(c=>c.edicao===edicao);
+    assert.equal(lotes.length,2);
+    for(const dia of [1,2]) assert.equal(lotes.filter(c=>c.prova.endsWith(dia===1?'D1_CD1.pdf':'D2_CD7.pdf')).length,1);
+  }
 });
