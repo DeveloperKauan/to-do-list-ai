@@ -30,12 +30,12 @@ def verificar_lote(base, excluidas):
     prova = ler(args.prova, lote["prova"])
     chave = ler(args.gabarito, lote["gabarito"])
     paginas = [(int(n), i) for i, pagina in enumerate(prova.split("\f"), 1)
-               for n in re.findall(r"QUESTÃO\s*(\d{2,3})\b", pagina)]
+               for n in re.findall(r"QUESTÃO\s*(\d{2,3})\b", pagina, re.I)]
     respostas = [(int(n), a) for n, a in re.findall(r"\b(\d{2,3})\s+([A-E]\b|Anulado)", chave)]
     for tabela in [paginas, respostas]:
         verificar(len(tabela) == 90 and set(dict(tabela)) == set(range(91,181)),
                   "Cobertura incompleta ou números repetidos.")
-    verificar([n for n,a in respostas if a == "Anulado"] == sorted(excluidas), "Anulação divergente.")
+    verificar(sorted(n for n,a in respostas if a == "Anulado") == sorted(excluidas), "Anulação divergente.")
     verificar([(r["numero"], r["pagina"]) for r in itens] == sorted(p for p in paginas if p[0] not in excluidas),
               "Página ou posição divergente.")
     letras = [a for n,a in sorted(respostas)]

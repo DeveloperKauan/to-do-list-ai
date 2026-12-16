@@ -1,0 +1,26 @@
+{
+  "lote": "enem-2025-regular-d2-c7",
+  "edicao": 2025,
+  "anoAplicacao": 2025,
+  "dia": 2,
+  "caderno": "7 Azul",
+  "aplicacao": "regular",
+  "origem": "Inep",
+  "conferidoEm": "2026-12-16",
+  "indice": "https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/provas-e-gabaritos/2025",
+  "prova": {
+    "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2025_PV_impresso_D2_CD7.pdf",
+    "sha256": "39af0f0eaf3e30a3cd211bc19db9029204703965a2c76ff232fb3109181fa7c8"
+  },
+  "gabarito": {
+    "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2025_GB_impresso_D2_CD7.pdf",
+    "sha256": "9e2d470af35378df532173414ec7077c3ce4df38c084a5f1258579fdf9270aef"
+  },
+  "sha256Sequencia": "97ebfd1baab9917e2184a1c793aa3aedc57eb48909fcce08f3b6921dc4ab7388",
+  "posicoes": 90,
+  "validas": 87,
+  "excluidas": 3,
+  "revisao": "Prepara: classificação editorial por IA com leitura por item; não é a matriz oficial do Inep.",
+  "licencaPortal": "https://creativecommons.org/licenses/by-nd/3.0/deed.pt_BR",
+  "escopo": "Apenas metadados próprios e links aos originais. Sem reprodução de enunciados, ilustrações, alternativas ou resoluções."
+}
