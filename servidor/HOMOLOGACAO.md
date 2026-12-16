@@ -22,6 +22,7 @@ Os POSTs usam JSON (até 2 KiB) e `Authorization: Bearer …`. Os campos são ex
 | `rodadas/devolutiva` | `{rodadaId}` | Só após fim. Não respondida não vira erro. Eventos ficam em memória e são deduplicados. |
 | `estudo/proximo` | `{prova,trilha:{disciplina,assunto,habilidade},segundosRestantes}` | Sondagem, explicação revisada, transferência, revisão posterior, pausa ou abstenção. A escolha vem só do lote e histórico confirmado, não de dados que o navegador afirma ter estudado. |
 | `estudo/explicacao-lida` | `{tentativaId}` | Confirma leitura sob o relógio do servidor. Repetição devolve o instante original. Leitura não é acerto. |
+| `estudo/aula` | `{semana,escopo}` | Apenas leitura revisada e licenciada, sem itens reservados. [Contrato editorial](../motor/conteudo.md). |
 
 O primeiro envio do item é sincronizado na instância, com escrita e recibo antes da resposta HTTP. Outra aba do mesmo titular consegue retomar enquanto o processo continua. O relógio é do servidor: prazo fixo e chegada exatamente no último limite é tardia. O pedido de devolutiva também fecha e registra a rodada vencida antes de mostrar resultado. Uma sessão não lê as respostas da outra. Enquanto a avaliação está aberta, o corretor avulso do mesmo titular não atende os IDs presentes, mesmo em outra versão. O histórico exclui IDs já exibidos como inéditos. Sem continuidade entre reinícios, implantação distribuída ou pretensão de antifraude.
 

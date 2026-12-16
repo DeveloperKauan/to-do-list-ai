@@ -5,16 +5,20 @@ import {criarApi} from './api.mjs';
 import {abrirTentativasEfemeras} from './tentativas.mjs';
 import {prepararLote} from '../motor/integracao.mjs';
 import {proximoPasso} from '../motor/sessao.mjs';
+import {criarConteudo} from '../motor/conteudo.mjs';
 import {abrirRodada, gravarResposta, retomarRodada, encerrarRodada, devolutivaRodada} from '../motor/retomada.mjs';
 
 const caminhos=['rodadas','rodadas/retomar','rodadas/responder','rodadas/encerrar',
-  'rodadas/devolutiva','estudo/proximo','estudo/explicacao-lida'];
+  'rodadas/devolutiva','estudo/proximo','estudo/explicacao-lida','estudo/aula'];
 const rotas=Object.freeze(caminhos.map(c=>'/v1/local/'+c));
 const uuid=x=>typeof x==='string' && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(x);
 const codigo=x=>typeof x==='string' && /^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}$/u.test(x);
 const texto=x=>typeof x==='string' && x.length<=120 && x.length>0 && x.trim()===x;
 const numero=(x,a,b)=>Number.isInteger(x) && a<=x && x<=b;
 const trilhas=['disciplina','assunto','habilidade'];
+const diaEditorial=new Intl.DateTimeFormat('sv-SE',{
+  timeZone:'America/Sao_Paulo', year:'numeric', month:'2-digit', day:'2-digit'
+});
 
 class FalhaLocal extends Error {
   constructor(status,msg) { super(msg); this.status=status; }
@@ -28,7 +32,7 @@ function apenas(b,campos) {
 function falhar(status,msg) { throw new FalhaLocal(status,msg); }
 const ehMesmoTrio=(a,b)=>['id','versao','ocorrencia'].every(k=>a[k]===b[k]);
 
-function criarLaboratorio(lote) {
+function criarLaboratorio(lote, biblioteca) {
   // Invariável: as ações de uma sessão (seleção, resposta, fechamento e eventos)
   // são síncronas após autenticação e leitura do corpo. Não compartilhar instâncias.
   const sessoes=new Map();
@@ -69,6 +73,17 @@ function criarLaboratorio(lote) {
     agir(rota,dono,b,agora) {
       const s=sessao(dono);
       const caminho=rota.slice('/v1/local/'.length);
+      if (caminho==='estudo/aula') {
+        if (ativa(s,agora)) falhar(409,'avaliacao_em_andamento');
+        apenas(b,['semana','escopo']);
+        // O aluno seleciona um escopo, mas não envia conteúdo, licença ou parecer.
+        const hoje=diaEditorial.format(agora);
+        try { return biblioteca.consultar(b,hoje); }
+        catch (erro) {
+          if (erro instanceof TypeError) falhar(400,'pedido_invalido');
+          throw erro;
+        }
+      }
       if (caminho==='rodadas') {
         apenas(b,['operacaoId','prova','quantidade','segundos']);
         validar(uuid(b.operacaoId) && texto(b.prova) && numero(b.quantidade,1,10) &&
@@ -145,8 +160,11 @@ function criarLaboratorio(lote) {
   };
 }
 
-export async function iniciarHomologacao({registros,fonte,versaoLote,agora=Date.now}) {
-  const laboratorio=criarLaboratorio(prepararLote(registros,fonte));
+export async function iniciarHomologacao({registros,fonte,versaoLote,agora=Date.now,
+  editorial={competencias:[],pacotes:[],liberacoes:[]}}) {
+  const lote=prepararLote(registros,fonte);
+  const biblioteca=criarConteudo({...editorial,acervo:lote});
+  const laboratorio=criarLaboratorio(lote,biblioteca);
   const credenciais=new Map();
   const tentativas=abrirTentativasEfemeras();
   let server, fechado=false;
