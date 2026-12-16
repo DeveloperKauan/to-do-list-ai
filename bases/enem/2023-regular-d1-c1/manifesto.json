@@ -1,0 +1,26 @@
+{
+  "lote": "enem-2023-regular-d1-c1",
+  "edicao": 2023,
+  "anoAplicacao": 2023,
+  "dia": 1,
+  "caderno": "1 Azul",
+  "aplicacao": "regular",
+  "origem": "Inep",
+  "conferidoEm": "2026-12-16",
+  "indice": "https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/provas-e-gabaritos/2023",
+  "prova": {
+    "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2023_PV_impresso_D1_CD1.pdf",
+    "sha256": "8f0f7ff3ae3bdf64754fdc48d7c79bad696b053f80d3083373580dc48b484fc8"
+  },
+  "gabarito": {
+    "url": "https://download.inep.gov.br/enem/provas_e_gabaritos/2023_GB_impresso_D1_CD1.pdf",
+    "sha256": "d01f0ca9e0855b69428cf0942585259d046a2d63706568fa73a1efefb760d5c1"
+  },
+  "sha256Sequencia": "58f40d43918106d796c197b171b2c0eb854810175801e63834bd148a831720c7",
+  "posicoesPorParticipante": 90,
+  "referencias": 95,
+  "excluidas": 0,
+  "revisao": "Prepara: classificação editorial sugerida por IA a partir de cada questão, não matriz oficial do Inep.",
+  "licencaPortal": "https://creativecommons.org/licenses/by-nd/3.0/deed.pt_BR",
+  "escopo": "Somente metadados e links dos originais. Questões de inglês e espanhol são alternativas. Redação fora."
+}

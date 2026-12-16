@@ -10,9 +10,9 @@ const indice = abrirIndice(cadernos);
 
 test('o índice estático é reproduzível e não exporta chave, respostas ou manifesto', () => {
   execFileSync(process.execPath, [new URL('../pesquisa/gerar-acervo.mjs', import.meta.url).pathname,'--check']);
-  assert.deepEqual(cadernos.map(c => c.itens.length), [89,89,87,89,95,95,95]);
-  assert.equal(indice.itens.length, 639);
-  assert.equal(new Set(indice.itens.map(o => o.id)).size, 639);
+  assert.deepEqual(cadernos.map(c => c.itens.length), [89,89,87,89,95,95,95,95]);
+  assert.equal(indice.itens.length, 734);
+  assert.equal(new Set(indice.itens.map(o => o.id)).size, 734);
   for (const id of ['2023-164','2024-129','2025-123','2025-132','2025-174','2026-159']) {
     assert.ok(!indice.itens.some(o=>o.id===id));
   }
@@ -86,7 +86,7 @@ test('2025 dia 1 não confunde números ou recortes com 2026 e com o dia 2', () 
   const filtrar = params => buscar(indice, new URLSearchParams(params));
   assert.equal(filtrar({edicao:'2025',dia:'1º dia'}).total,95);
   assert.equal(filtrar({edicao:'2025',dia:'2º dia'}).total,87);
-  assert.equal(filtrar({idioma:'Inglês'}).total,15);
+  assert.equal(filtrar({idioma:'Inglês'}).total,20);
   assert.deepEqual(filtrar({edicao:'2025',idioma:'Espanhol'}).itens.map(x=>x.pagina),[4,4,4,5,5]);
   assert.deepEqual(filtrar({edicao:'2025',idioma:'Inglês'}).itens.map(x=>x.pagina),[2,2,2,3,3]);
   const r = indice.itens.find(x=>x.id==='2025-6');
@@ -106,4 +106,15 @@ test('2024 dia 1 preserva os dois idiomas e a anulação do segundo dia continua
   assert.equal(indice.itens.some(x=>x.id==='2024-129'),false);
   assert.equal(indice.itens.find(x=>x.id==='2024-1-es').url,
     'https://download.inep.gov.br/enem/provas_e_gabaritos/2024_PV_impresso_D1_CD1.pdf#page=3');
+});
+
+
+test('2023 dia 1 separa idiomas e não recoloca a anulada do dia 2', () => {
+  const f = x=>buscar(indice,new URLSearchParams(x));
+  assert.equal(f({edicao:'2023'}).total,184);
+  assert.equal(f({edicao:'2023',dia:'1º dia'}).total,95);
+  assert.equal(f({edicao:'2023',dia:'2º dia'}).total,89);
+  assert.deepEqual(f({edicao:'2023',idioma:'Espanhol'}).itens.map(x=>x.pagina),[4,4,5,5,5]);
+  assert.deepEqual(f({edicao:'2023',idioma:'Inglês'}).itens.map(x=>x.pagina),[2,2,2,3,3]);
+  assert.equal(indice.itens.some(x=>x.id==='2023-164'),false);
 });
