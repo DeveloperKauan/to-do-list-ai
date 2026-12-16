@@ -24,12 +24,14 @@ function ordenar(tentativas, corte) {
     const ms = instante(t.em);
     if (ms >= corte) continue;
     const {tentativaId, id, versao, ocorrencia, habilidade, classificacao,
-      correcao, acertou, dica, chute, ambiente, dificuldadeItem} = t;
+      correcao, acertou, dica, chute, ambiente, dificuldadeItem, exposicaoInedita} = t;
     if (![tentativaId, id, versao, ocorrencia].every(texto)) {
       throw new TypeError('Identificação da tentativa incompleta');
     }
+    if (exposicaoInedita!==undefined && typeof exposicaoInedita!=='boolean')
+      throw new TypeError('Indique a exposição conforme o registro do servidor.');
     const evento = {tentativaId, id, versao, ocorrencia, ms, habilidade, classificacao,
-      correcao, acertou, dica, chute, ambiente, dificuldadeItem};
+      correcao, acertou, dica, chute, ambiente, dificuldadeItem, exposicaoInedita};
     const anterior = eventos.get(tentativaId);
     if (anterior && Object.keys(evento).some(k => anterior[k] !== evento[k])) {
       throw new TypeError('Tentativa conflitante');
@@ -119,7 +121,7 @@ export function diagnosticar(tentativas, {agora, habilidades = []}) {
   const resultados = new Map(habilidades.map(h => [h, iniciar(h)]));
   const vistos = new Set();
   for (const t of ordenar(tentativas, corte)) {
-    const repetida = vistos.has(t.id);
+    const repetida = vistos.has(t.id) || t.exposicaoInedita===false;
     vistos.add(t.id);
     if (t.ms < corte - JANELA || t.classificacao !== 'revisada' || !texto(t.habilidade)) continue;
     if (!resultados.has(t.habilidade)) resultados.set(t.habilidade, iniciar(t.habilidade));

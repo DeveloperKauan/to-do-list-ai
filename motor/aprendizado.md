@@ -77,3 +77,5 @@ independente seja esse reteste bem-sucedido; não confundir com domínio permane
    perdas por grupo e cobertura. Apresentar diferença no acerto independente
    com incerteza por aluno e análise de sensibilidade às perdas. Sem esse teste
    não atribuir ganho de aprendizagem à recomendação.
+
+Veja a [auditoria de contagem e exposição](diagnostico-auditoria.md). Se o servidor sabe que o item já tinha sido mostrado, envie `exposicaoInedita:false`; isso exclui a tentativa da evidência independente mesmo sem resposta anterior. A marca não vem do cliente.

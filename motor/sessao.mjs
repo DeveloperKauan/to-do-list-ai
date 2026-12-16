@@ -49,7 +49,9 @@ function reconstruir(tentativas, {opcoes, exposicoes}, vistos, agora, intervalo)
     ids.add(t.tentativaId);
 
     // Mesmo uma exposição não pontuada exclui todas as demais cores da mesma questão.
-    const repetida = vistos.has(t.id);
+    exigir(t.exposicaoInedita===undefined || typeof t.exposicaoInedita==='boolean',
+      'Indique a exposição conforme o registro do servidor');
+    const repetida = vistos.has(t.id) || t.exposicaoInedita===false;
     vistos.add(t.id);
     const venceu = passo.etapa === 'revisao' && em >= passo.aPartirDe;
     if (passo.etapa === 'revisao' && exposicoes.has(t.id)) {

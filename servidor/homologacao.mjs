@@ -44,7 +44,7 @@ function criarLaboratorio(lote, biblioteca) {
   };
   function sessao(dono) {
     if (!sessoes.has(dono)) sessoes.set(dono,{rodadas:new Map(), operacoes:new Map(),
-      exposicoes:new Set(), eventos:new Map(), correcao:new Map(), leituras:new Map(), ativa:null});
+      exposicoes:new Map(), eventos:new Map(), correcao:new Map(), leituras:new Map(), ativa:null});
     return sessoes.get(dono);
   }
   function ativa(s,agora) {
@@ -54,9 +54,14 @@ function criarLaboratorio(lote, biblioteca) {
       r.estado=encerrarRodada(r.estado,{agora});
     return r.estado.encerramento ? null : r;
   }
-  function registrar(s,evento,feedback) {
+  function expor(s,id,tipo,referencia) {
+    if (!s.exposicoes.has(id)) s.exposicoes.set(id,{tipo,referencia});
+  }
+  function registrar(s,evento,feedback,tipo,referencia) {
     if (s.eventos.has(evento.tentativaId)) return;
-    s.eventos.set(evento.tentativaId,evento);
+    const primeira=s.exposicoes.get(evento.id);
+    s.eventos.set(evento.tentativaId,{...evento,
+      exposicaoInedita:primeira?.tipo===tipo && primeira.referencia===referencia});
     if (feedback?.explicacao && acervo.some(i=>i.ocorrencias.some(o=>
       ehMesmoTrio(o,evento) && o.resolucao==='revisada' && o.classificacao==='revisada')))
       s.correcao.set(evento.tentativaId,feedback.explicacao);
@@ -68,8 +73,10 @@ function criarLaboratorio(lote, biblioteca) {
       const r=ativa(sessao(dono),ms);
       return !!r?.estado.rodada.itens.some(i=>i.id===id);
     },
-    expor(dono,id) { sessao(dono).exposicoes.add(id); },
-    registrarTreino(dono,evento,feedback) { registrar(sessao(dono),evento,feedback); },
+    expor(dono,id,recibo) { expor(sessao(dono),id,'treino',recibo); },
+    registrarTreino(dono,evento,feedback) {
+      registrar(sessao(dono),evento,feedback,'treino',evento.tentativaId);
+    },
     agir(rota,dono,b,agora) {
       const s=sessao(dono);
       const caminho=rota.slice('/v1/local/'.length);
@@ -98,13 +105,13 @@ function criarLaboratorio(lote, biblioteca) {
         if (s.rodadas.size>=12) falhar(429,'limite_de_rodadas');
         const rodadaId=randomUUID();
         const selecao=lote.simulado({modo:'avaliacao',quantidade:b.quantidade,segundos:b.segundos,
-          filtros:{prova:[b.prova]},vistosAntes:[...s.exposicoes],semente:rodadaId});
+          filtros:{prova:[b.prova]},vistosAntes:[...s.exposicoes.keys()],semente:rodadaId});
         if (selecao.estado!=='pronto') return selecao;
         const r={pedido,estado:abrirRodada(selecao,{rodadaId,agora})};
         s.rodadas.set(rodadaId,r);
         s.operacoes.set(b.operacaoId,r);
         s.ativa=rodadaId;
-        for (const i of selecao.itens) s.exposicoes.add(i.id);
+        for (const i of selecao.itens) expor(s,i.id,'rodada',rodadaId);
         return revisaoAtual(r,agora);
       }
       if (caminho==='estudo/proximo' || caminho==='estudo/explicacao-lida') {
@@ -124,7 +131,7 @@ function criarLaboratorio(lote, biblioteca) {
           a.tentativaId.localeCompare(b.tentativaId));
         const ids=new Set(eventos.map(e=>e.id));
         const contexto={...b, agora:iso, itens:acervo,
-          vistosAntes:[...s.exposicoes].filter(id=>!ids.has(id)), tentativas:eventos.map(e=>({
+          vistosAntes:[...s.exposicoes.keys()].filter(id=>!ids.has(id)), tentativas:eventos.map(e=>({
             ...e, explicacaoEm:s.leituras.get(e.tentativaId)
           }))};
         let passo=proximoPasso(contexto);
@@ -154,7 +161,7 @@ function criarLaboratorio(lote, biblioteca) {
       const visao=revisaoAtual(r,agora);
       if (caminho!=='rodadas/devolutiva') return visao;
       const d=devolutivaRodada(r.estado,{agora,lote});
-      for (const e of d.eventos) registrar(s,e,d.itens.find(i=>ehMesmoTrio(i,e)));
+      for (const e of d.eventos) registrar(s,e,d.itens.find(i=>ehMesmoTrio(i,e)),'rodada',r.estado.rodadaId);
       return {situacao:d.situacao,itens:d.itens,revisao:r.estado.revisao};
     }
   };

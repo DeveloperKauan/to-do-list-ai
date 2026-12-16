@@ -169,7 +169,7 @@ export function criarApi({
         if (!r) negar(429,'limite_de_tentativas');
         if (chave(recRef(r))!==chave(corpo)) negar(409,'operacao_em_uso');
         const vista = resposta(confirmar(r,ms));
-        laboratorio?.expor(dono,corpo.id);
+        laboratorio?.expor(dono,corpo.id,r.recibo);
         return enviar(200,vista);
       }
       const consulta=pathname.endsWith('/consultar');
