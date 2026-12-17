@@ -1,0 +1,412 @@
+{
+  "schema": "prepara.fuvest.normas-consulta.v1",
+  "processo": "Vestibular Fuvest para graduação USP",
+  "estado": "consulta_historica_de_edital",
+  "apuracao_em": "2026-12-17",
+  "avisos": [
+    "Dez edições pelo ano de ingresso, não dez anos corridos de prova. Nenhuma janela de inscrição deste arquivo está aberta.",
+    "Datas e taxas são as do ato consultado para aquela edição. Não extrapole prazo, isenção ou regra de matrícula para outro ingresso.",
+    "Retificação de norma não é retificação de gabarito. Menção no cabeçalho não comprova o efeito de um ato específico; ausência de registro não prova inexistência.",
+    "Este arquivo não importa questões, provas integrais, gabaritos ou notas, nem confirma o resultado de recursos de questões."
+  ],
+  "treino_habilitado": false,
+  "pontuacao_habilitada": false,
+  "edicoes": [
+    {
+      "ingresso": 2018,
+      "ano_da_primeira_fase": 2017,
+      "assinatura_da_norma": "2017-07-14",
+      "fonte_normativa": "https://leginf.usp.br/resolucoes/resolucao-cog-no-7377-de-14-de-julho-de-2017/",
+      "fonte_acervo": "https://www.fuvest.br/acervo-vestibular-2018/",
+      "inscricao": {
+        "estado": "historico_encerrado",
+        "fim_no_texto": "2017-09-11",
+        "inicio_no_texto": "2017-08-21",
+        "localizador": "Art. 6, caput e § 1º",
+        "taxa_centavos_brl": 17000
+      },
+      "norma": 7377,
+      "tipo_de_fonte_normativa": "ato_consultado",
+      "estado_historia_de_versoes": "nenhum_ato_alterador_identificado_neste_recorte",
+      "procedimentos_de_isencao_reducao": {
+        "localizador": "Art. 6, § 3º",
+        "prazo_verificado_nesta_fatia": null,
+        "regulamento_proprio_indicado": true
+      },
+      "data_primeira_fase_no_documento": "2017-11-26",
+      "eventos_normativos": [],
+      "resultado_de_recursos_de_questoes_verificado": false
+    },
+    {
+      "ingresso": 2019,
+      "ano_da_primeira_fase": 2018,
+      "assinatura_da_norma": "2018-06-27",
+      "fonte_normativa": "https://leginf.usp.br/resolucoes/resolucao-cog-no-7534-de-27-de-junho-de-2018/",
+      "fonte_acervo": "https://www.fuvest.br/acervo-vestibular-2019/",
+      "inscricao": {
+        "estado": "historico_encerrado",
+        "fim_no_texto": "2018-09-14",
+        "inicio_no_texto": "2018-08-13",
+        "localizador": "Art. 6, caput e § 1º",
+        "taxa_centavos_brl": 17000
+      },
+      "norma": 7534,
+      "tipo_de_fonte_normativa": "ato_consultado",
+      "estado_historia_de_versoes": "nenhum_ato_alterador_identificado_neste_recorte",
+      "procedimentos_de_isencao_reducao": {
+        "localizador": "Art. 6, § 3º",
+        "prazo_verificado_nesta_fatia": null,
+        "regulamento_proprio_indicado": true
+      },
+      "data_primeira_fase_no_documento": "2018-11-25",
+      "eventos_normativos": [],
+      "resultado_de_recursos_de_questoes_verificado": false
+    },
+    {
+      "ingresso": 2020,
+      "ano_da_primeira_fase": 2019,
+      "assinatura_da_norma": "2019-06-26",
+      "fonte_normativa": "https://leginf.usp.br/resolucoes/resolucao-cog-no-7753-de-26-de-junho-de-2019/",
+      "fonte_acervo": "https://www.fuvest.br/acervo-vestibular-2020/",
+      "inscricao": {
+        "estado": "historico_encerrado",
+        "fim_no_texto": "2019-09-20",
+        "inicio_no_texto": "2019-08-12",
+        "localizador": "Art. 6, caput e § 1º",
+        "taxa_centavos_brl": 18200
+      },
+      "norma": 7753,
+      "tipo_de_fonte_normativa": "ato_consultado",
+      "estado_historia_de_versoes": "nenhum_ato_alterador_identificado_neste_recorte",
+      "procedimentos_de_isencao_reducao": {
+        "localizador": "Art. 6, § 3º",
+        "prazo_verificado_nesta_fatia": null,
+        "regulamento_proprio_indicado": true
+      },
+      "data_primeira_fase_no_documento": "2019-11-24",
+      "eventos_normativos": [],
+      "resultado_de_recursos_de_questoes_verificado": false
+    },
+    {
+      "ingresso": 2021,
+      "ano_da_primeira_fase": 2021,
+      "assinatura_da_norma": "2020-07-21",
+      "fonte_normativa": "https://leginf.usp.br/resolucoes/resolucao-cog-no-7965-de-21-de-julho-de-2020-2/",
+      "fonte_acervo": "https://www.fuvest.br/acervo-vestibular-2021/",
+      "inscricao": {
+        "estado": "historico_encerrado",
+        "fim_no_texto": "2020-10-23",
+        "inicio_no_texto": "2020-08-31",
+        "localizador": "Art. 6, caput e § 1º",
+        "taxa_centavos_brl": 18200
+      },
+      "norma": 7965,
+      "tipo_de_fonte_normativa": "consolidada_identificada",
+      "estado_historia_de_versoes": "atos_ou_cabecalho_indicados_na_fonte",
+      "procedimentos_de_isencao_reducao": {
+        "localizador": "Art. 6, § 3º",
+        "prazo_verificado_nesta_fatia": null,
+        "regulamento_proprio_indicado": true
+      },
+      "data_primeira_fase_no_documento": "2021-01-10",
+      "eventos_normativos": [
+        {
+          "assinatura_do_ato": "2021-03-16",
+          "ato": 8073,
+          "data_publicacao_ou_indicacao": "2021-03-17",
+          "e_retificacao_de_gabarito": false,
+          "efeito_verificado": "Alterações nas duas etapas virtuais da matrícula, no remanejamento, na documentação e na confirmação.",
+          "fonte": "https://leginf.usp.br/resolucoes/resolucao-cog-no-8073-de-16-de-marco-de-2021/",
+          "tema": "matricula_remanejamento_e_documentos",
+          "tipo": "alteracao_normativa_texto_verificado"
+        }
+      ],
+      "resultado_de_recursos_de_questoes_verificado": false,
+      "confronto_de_fontes": {
+        "relatorio_que_confirma_aplicacao": "https://www.fuvest.br/wp-content/uploads/FUVEST_2020_Relatorio-Anual.pdf#page=18",
+        "observacao": "O relatório anual de 2020 tem seção Vestibular 2021, que documenta a 1ª fase em janeiro de 2021. As inscrições foram em 2020."
+      }
+    },
+    {
+      "ingresso": 2022,
+      "ano_da_primeira_fase": 2021,
+      "assinatura_da_norma": "2021-07-29",
+      "fonte_normativa": "https://leginf.usp.br/resolucoes/resolucao-cog-no-8114-de-29-de-julho-de-2021-2/",
+      "fonte_acervo": "https://www.fuvest.br/acervo-vestibular-2022/",
+      "inscricao": {
+        "estado": "historico_encerrado",
+        "fim_no_texto": "2021-10-01",
+        "inicio_no_texto": "2021-08-16",
+        "localizador": "Art. 6, caput e § 1º",
+        "taxa_centavos_brl": 18200
+      },
+      "norma": 8114,
+      "tipo_de_fonte_normativa": "consolidada_identificada",
+      "estado_historia_de_versoes": "atos_ou_cabecalho_indicados_na_fonte",
+      "procedimentos_de_isencao_reducao": {
+        "localizador": "Art. 6, § 3º",
+        "prazo_verificado_nesta_fatia": null,
+        "regulamento_proprio_indicado": true
+      },
+      "data_primeira_fase_no_documento": "2021-12-12",
+      "eventos_normativos": [
+        {
+          "assinatura_do_ato": "2022-02-14",
+          "ato": 8167,
+          "data_publicacao_ou_indicacao": "2022-02-16",
+          "e_retificacao_de_gabarito": false,
+          "efeito_verificado": "Acrescenta comprovante de vacinação contra Covid-19 na matrícula de ingresso 2022; data do cabeçalho é 14/02, não o 15/02 do endereço.",
+          "fonte": "https://leginf.usp.br/resolucoes/resolucao-cog-no-8167-de-15-de-fevereiro-de-2022/",
+          "tema": "vacina_historica_na_matricula",
+          "tipo": "alteracao_normativa_texto_verificado"
+        }
+      ],
+      "resultado_de_recursos_de_questoes_verificado": false
+    },
+    {
+      "ingresso": 2023,
+      "ano_da_primeira_fase": 2022,
+      "assinatura_da_norma": "2022-06-30",
+      "fonte_normativa": "https://leginf.usp.br/resolucoes/resolucao-cog-no-8268-de-30-de-junho-de-2022-copy/",
+      "fonte_acervo": "https://www.fuvest.br/acervo-vestibular-2023/",
+      "inscricao": {
+        "estado": "historico_encerrado",
+        "fim_no_texto": "2022-10-07",
+        "fim_original_substituido": "2022-09-23",
+        "fonte_do_fim_posterior": "https://leginf.usp.br/resolucoes/resolucao-cog-no-8338-de-05-de-outubro-de-2022/",
+        "inicio_no_texto": "2022-08-15",
+        "localizador": "Art. 6, caput e § 1º",
+        "taxa_centavos_brl": 19100
+      },
+      "norma": 8268,
+      "tipo_de_fonte_normativa": "consolidada_identificada",
+      "estado_historia_de_versoes": "atos_ou_cabecalho_indicados_na_fonte",
+      "procedimentos_de_isencao_reducao": {
+        "localizador": "Art. 6, § 3º",
+        "prazo_verificado_nesta_fatia": null,
+        "regulamento_proprio_indicado": true
+      },
+      "data_primeira_fase_no_documento": "2022-12-04",
+      "eventos_normativos": [
+        {
+          "assinatura_do_ato": "2022-10-05",
+          "ato": 8338,
+          "data_publicacao_ou_indicacao": "2022-10-06",
+          "e_retificacao_de_gabarito": false,
+          "efeito_verificado": "Caput do art. 6 passa de 23/09/2022 para 07/10/2022 como fim do prazo. O texto não define se houve intervalo sem inscrições.",
+          "fonte": "https://leginf.usp.br/resolucoes/resolucao-cog-no-8338-de-05-de-outubro-de-2022/",
+          "tema": "prazo_inscricao_art6",
+          "tipo": "alteracao_normativa_texto_verificado",
+          "mudanca_no_texto": {
+            "campo": "fim_no_texto",
+            "anterior": "2022-09-23",
+            "novo": "2022-10-07",
+            "continuidade_real_da_inscricao_confirmada": false
+          }
+        },
+        {
+          "assinatura_do_ato": "2022-11-23",
+          "ato": 8346,
+          "data_publicacao_ou_indicacao": "2022-11-24",
+          "e_retificacao_de_gabarito": false,
+          "efeito_verificado": "Muda dispositivos sobre remanejamento, documentação e o processo ENEM-USP, não o prazo de inscrição já encerrado.",
+          "fonte": "https://leginf.usp.br/resolucoes/resolucao-cog-no-8346-de-23-de-novembro-de-2022/",
+          "tema": "remanejamento_matricula_enem_usp",
+          "tipo": "alteracao_normativa_texto_verificado"
+        }
+      ],
+      "resultado_de_recursos_de_questoes_verificado": false,
+      "confronto_de_fontes": {
+        "aviso_institucional": "https://jornal.usp.br/universidade/usp-prorroga-periodo-de-inscricao-para-o-proximo-vestibular-da-fuvest/",
+        "manual_calendario_pagina_impressa": 2,
+        "manual_inscricoes": "https://www.fuvest.br/wp-content/uploads/fuvest2023_manual_candidato_retificado_29112022.pdf#page=36",
+        "manual_anexo_i": "https://www.fuvest.br/wp-content/uploads/fuvest2023_manual_candidato_retificado_29112022.pdf#page=61",
+        "observacao": "Calendário e inscrições do manual indicam 07/10; o Anexo I conserva 23/09. O prazo aqui é o do art. 6 alterado pelo CoG 8338. Pagamento tem prazo próprio; a mudança no texto não confirma continuidade diária do sistema."
+      }
+    },
+    {
+      "ingresso": 2024,
+      "ano_da_primeira_fase": 2023,
+      "assinatura_da_norma": "2023-08-07",
+      "fonte_normativa": "https://leginf.usp.br/resolucoes/resolucao-cog-no-8468-de-07-de-agosto-de-2023/",
+      "fonte_acervo": "https://www.fuvest.br/acervo-vestibular-2024/",
+      "inscricao": {
+        "estado": "historico_encerrado",
+        "fim_no_texto": "2023-10-10",
+        "inicio_no_texto": "2023-08-17",
+        "localizador": "Art. 6, caput e § 1º",
+        "taxa_centavos_brl": 19100
+      },
+      "norma": 8468,
+      "tipo_de_fonte_normativa": "cabecalho_registra_retificacoes",
+      "estado_historia_de_versoes": "atos_ou_cabecalho_indicados_na_fonte",
+      "procedimentos_de_isencao_reducao": {
+        "localizador": "Art. 6, § 3º",
+        "prazo_verificado_nesta_fatia": null,
+        "regulamento_proprio_indicado": true
+      },
+      "data_primeira_fase_no_documento": "2023-11-19",
+      "eventos_normativos": [
+        {
+          "assinatura_do_ato": null,
+          "ato": null,
+          "data_publicacao_ou_indicacao": "2023-08-25",
+          "e_retificacao_de_gabarito": false,
+          "efeito_verificado": null,
+          "fonte": "https://leginf.usp.br/resolucoes/resolucao-cog-no-8468-de-07-de-agosto-de-2023/",
+          "tema": null,
+          "tipo": "retificacao_mencionada_no_cabecalho"
+        },
+        {
+          "assinatura_do_ato": null,
+          "ato": null,
+          "data_publicacao_ou_indicacao": "2023-10-11",
+          "e_retificacao_de_gabarito": false,
+          "efeito_verificado": null,
+          "fonte": "https://leginf.usp.br/resolucoes/resolucao-cog-no-8468-de-07-de-agosto-de-2023/",
+          "tema": null,
+          "tipo": "retificacao_mencionada_no_cabecalho"
+        }
+      ],
+      "resultado_de_recursos_de_questoes_verificado": false
+    },
+    {
+      "ingresso": 2025,
+      "ano_da_primeira_fase": 2024,
+      "assinatura_da_norma": "2024-08-13",
+      "fonte_normativa": "https://leginf.usp.br/resolucoes/resolucao-cog-no-8668-de-13-de-agosto-de-2024/",
+      "fonte_acervo": "https://www.fuvest.br/acervo-vestibular-2025/",
+      "inscricao": {
+        "estado": "historico_encerrado",
+        "fim_no_texto": "2024-10-08",
+        "inicio_no_texto": "2024-08-19",
+        "localizador": "Art. 6, caput e § 1º",
+        "taxa_centavos_brl": 21100
+      },
+      "norma": 8668,
+      "tipo_de_fonte_normativa": "cabecalho_registra_retificacoes",
+      "estado_historia_de_versoes": "atos_ou_cabecalho_indicados_na_fonte",
+      "procedimentos_de_isencao_reducao": {
+        "localizador": "Art. 6, § 3º",
+        "prazo_verificado_nesta_fatia": null,
+        "regulamento_proprio_indicado": true
+      },
+      "data_primeira_fase_no_documento": "2024-11-17",
+      "eventos_normativos": [
+        {
+          "assinatura_do_ato": null,
+          "ato": null,
+          "data_publicacao_ou_indicacao": "2024-08-21",
+          "e_retificacao_de_gabarito": false,
+          "efeito_verificado": null,
+          "fonte": "https://leginf.usp.br/resolucoes/resolucao-cog-no-8668-de-13-de-agosto-de-2024/",
+          "tema": null,
+          "tipo": "retificacao_mencionada_no_cabecalho"
+        }
+      ],
+      "resultado_de_recursos_de_questoes_verificado": false
+    },
+    {
+      "ingresso": 2026,
+      "ano_da_primeira_fase": 2025,
+      "assinatura_da_norma": "2025-07-30",
+      "fonte_normativa": "https://leginf.usp.br/resolucoes/resolucao-cog-no-8832-de-30-de-julho-de-2025-copy/",
+      "fonte_acervo": "https://www.fuvest.br/acervo-vestibular-2026/",
+      "inscricao": {
+        "estado": "historico_encerrado",
+        "fim_no_texto": "2025-10-07",
+        "inicio_no_texto": "2025-08-18",
+        "localizador": "Art. 6, caput e § 1º",
+        "taxa_centavos_brl": 21100
+      },
+      "norma": 8832,
+      "tipo_de_fonte_normativa": "consolidada_identificada",
+      "estado_historia_de_versoes": "atos_ou_cabecalho_indicados_na_fonte",
+      "procedimentos_de_isencao_reducao": {
+        "localizador": "Art. 6, § 3º",
+        "prazo_verificado_nesta_fatia": null,
+        "regulamento_proprio_indicado": true
+      },
+      "data_primeira_fase_no_documento": "2025-11-23",
+      "eventos_normativos": [
+        {
+          "assinatura_do_ato": "2025-09-15",
+          "ato": 8852,
+          "data_publicacao_ou_indicacao": "2025-09-16",
+          "e_retificacao_de_gabarito": false,
+          "efeito_verificado": "Substitui o art. 17: chamadas e ordem de preenchimento de vagas remanescentes por grupos/processos. Não altera formato da prova nem o art. 6 de inscrição.",
+          "fonte": "https://leginf.usp.br/resolucoes/resolucao-cog-no-8852-de-15-de-setembro-de-2025/",
+          "tema": "art17_chamadas_e_vagas_remanescentes",
+          "tipo": "alteracao_normativa_texto_verificado"
+        }
+      ],
+      "resultado_de_recursos_de_questoes_verificado": false
+    },
+    {
+      "ingresso": 2027,
+      "ano_da_primeira_fase": 2026,
+      "assinatura_da_norma": "2026-07-30",
+      "fonte_normativa": "https://leginf.usp.br/resolucoes/resolucao-cog-no-9008-de-30-de-julho-de-2026/",
+      "fonte_acervo": "https://www.fuvest.br/fuvest-2027-gabaritos-e-cadernos-de-provas-da-1a-fase-da-fuvest-ja-estao-disponiveis-para-consulta/",
+      "inscricao": {
+        "estado": "historico_encerrado",
+        "fim_no_texto": "2026-10-09",
+        "inicio_no_texto": "2026-08-17",
+        "localizador": "Art. 6, caput e § 1º",
+        "taxa_centavos_brl": 22800
+      },
+      "norma": 9008,
+      "tipo_de_fonte_normativa": "cabecalho_registra_retificacoes",
+      "estado_historia_de_versoes": "atos_ou_cabecalho_indicados_na_fonte",
+      "procedimentos_de_isencao_reducao": {
+        "localizador": "Art. 6, § 3º",
+        "prazo_verificado_nesta_fatia": null,
+        "regulamento_proprio_indicado": true
+      },
+      "data_primeira_fase_no_documento": "2026-11-01",
+      "eventos_normativos": [
+        {
+          "assinatura_do_ato": null,
+          "ato": null,
+          "data_publicacao_ou_indicacao": "2026-08-18",
+          "e_retificacao_de_gabarito": false,
+          "efeito_verificado": null,
+          "fonte": "https://leginf.usp.br/resolucoes/resolucao-cog-no-9008-de-30-de-julho-de-2026/",
+          "tema": null,
+          "tipo": "retificacao_mencionada_no_cabecalho"
+        },
+        {
+          "assinatura_do_ato": null,
+          "ato": null,
+          "data_publicacao_ou_indicacao": "2026-08-19",
+          "e_retificacao_de_gabarito": false,
+          "efeito_verificado": null,
+          "fonte": "https://leginf.usp.br/resolucoes/resolucao-cog-no-9008-de-30-de-julho-de-2026/",
+          "tema": null,
+          "tipo": "retificacao_mencionada_no_cabecalho"
+        },
+        {
+          "assinatura_do_ato": null,
+          "ato": null,
+          "data_publicacao_ou_indicacao": "2026-08-27",
+          "e_retificacao_de_gabarito": false,
+          "efeito_verificado": null,
+          "fonte": "https://leginf.usp.br/resolucoes/resolucao-cog-no-9008-de-30-de-julho-de-2026/",
+          "tema": null,
+          "tipo": "retificacao_mencionada_no_cabecalho"
+        },
+        {
+          "assinatura_do_ato": null,
+          "ato": null,
+          "data_publicacao_ou_indicacao": "2026-11-11",
+          "e_retificacao_de_gabarito": false,
+          "efeito_verificado": null,
+          "fonte": "https://leginf.usp.br/resolucoes/resolucao-cog-no-9008-de-30-de-julho-de-2026/",
+          "tema": null,
+          "tipo": "retificacao_mencionada_no_cabecalho"
+        }
+      ],
+      "resultado_de_recursos_de_questoes_verificado": false
+    }
+  ]
+}
