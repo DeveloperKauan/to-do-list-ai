@@ -1,0 +1,153 @@
+{
+  "schema": "prepara.provao.tags-consulta.v1",
+  "prova": "Provão Paulista Seriado",
+  "edicao": 2026,
+  "serie": 3,
+  "dia": 2,
+  "versao": 1,
+  "disciplina": "Matemática",
+  "base_consulta": "2026-v1-consulta.json",
+  "base_consulta_revisao": "48961e3d32a898076f1511c97c1d9188fe88e934",
+  "estado": "consulta_documental_com_sugestoes_editoriais_sem_validacao_docente",
+  "correcao_habilitada": false,
+  "aviso": "Habilidades sugeridas com apoio de IA, não são da Vunesp nem medem domínio. Os gabaritos vinculados pela base de consulta são preliminares, sem confirmação integral após recursos. Nenhuma correção ou pontuação habilitada.",
+  "cobertura": {
+    "posicoes_documentais_revisadas": 36,
+    "com_filtro_sugerido": 15,
+    "sem_folha_publicada": 21,
+    "habilidades_sugeridas": 9
+  },
+  "habilidades_sugeridas": [
+    {
+      "id": "mat.razoes.fator-comparacao.v1",
+      "rotulo": "Comparar duas grandezas pelo fator multiplicativo",
+      "criterio_de_inclusao": "Pede quantas vezes uma medida corresponde à outra na mesma unidade; a incógnita é a razão.",
+      "criterio_de_exclusao": "Não é crescimento percentual (fator menos um), diferença simples ou dimensionamento de equipe."
+    },
+    {
+      "id": "mat.proporcionalidade.direta-incremento-capacidade.v1",
+      "rotulo": "Dimensionar um acréscimo com produtividade fixa",
+      "criterio_de_inclusao": "Escala a capacidade mantendo taxa por colaborador e pede a diferença entre o novo total e o atual.",
+      "criterio_de_exclusao": "Não classifica qualquer questão com razão; produção de equipes com produtividades distintas exige separação adicional."
+    },
+    {
+      "id": "mat.estatistica.media-ponderada-comparar.v1",
+      "rotulo": "Agregar e comparar médias ponderadas",
+      "criterio_de_inclusao": "Reconstrói e compara médias de grupos usando os pesos ou frequências como multiplicidades.",
+      "criterio_de_exclusao": "Não basta ler valor já agregado nem calcular duas taxas distintas para depois medir uma variação percentual."
+    },
+    {
+      "id": "mat.funcoes.quadratica.extremo.v1",
+      "rotulo": "Encontrar e interpretar extremo de função quadrática",
+      "criterio_de_inclusao": "Localiza o vértice e usa a coordenada apropriada à pergunta, da entrada ou da saída.",
+      "criterio_de_exclusao": "Não engloba máximo por enumeração discreta, análise de intervalo que exclui vértice, nem toda expressão que contém quadrado."
+    },
+    {
+      "id": "mat.combinatoria.atribuir-posicoes-restritas.v1",
+      "rotulo": "Contar atribuições de objetos distintos sob restrições",
+      "criterio_de_inclusao": "Conta alocações injetivas ou bijetivas em lugares distintos quando categorias restringem lugares ou vagas.",
+      "criterio_de_exclusao": "Não basta escolher subconjuntos sem atribuição, repetir contagens ou mencionar uma lista de atividades."
+    },
+    {
+      "id": "mat.trigonometria.lei-dos-cossenos.v1",
+      "rotulo": "Relacionar três lados e cosseno de um ângulo",
+      "criterio_de_inclusao": "Aplica a mesma relação entre lados e ângulo não pressuposto reto; alvo pode ser um lado ou o cosseno.",
+      "criterio_de_exclusao": "Não confundir com seno ou tangente em um triângulo retângulo nem com simples leitura de gráfico."
+    },
+    {
+      "id": "mat.conjuntos.intersecao-duas-classes.v1",
+      "rotulo": "Recuperar a interseção de duas classes",
+      "criterio_de_inclusao": "Usa os totais marginais e a união explicitamente declarada para obter a interseção.",
+      "criterio_de_exclusao": "Não atribuir folha fina se o total só corresponde à união sob hipótese não explicitada."
+    },
+    {
+      "id": "mat.geometria.areas.complemento.v1",
+      "rotulo": "Calcular área restante por exclusão",
+      "criterio_de_inclusao": "Parte de total geométrico e retira subáreas disjuntas cujo tamanho é dado ou diretamente calculável.",
+      "criterio_de_exclusao": "Decompor um objeto e somar suas partes ou montar retângulo por repetição são operações diferentes."
+    },
+    {
+      "id": "mat.razoes.percentuais.operador-parte-todo.v1",
+      "rotulo": "Aplicar uma taxa a uma base dada",
+      "criterio_de_inclusao": "Pede uma parcela de base conhecida calculada por uma taxa dada; extrair a taxa de um gráfico não muda a operação.",
+      "criterio_de_exclusao": "Se o objetivo é outro, tal como comparar receitas compostas, a taxa pode ser suporte, não filtro fino."
+    }
+  ],
+  "referencias": [
+    {
+      "referencia_id": "provao-sp-2026-seed2602-serie3-principal-v1-d2-c351-q01",
+      "habilidade_sugerida_id": "mat.razoes.fator-comparacao.v1",
+      "variante_editorial": "fator_entre_medidas_homogeneas"
+    },
+    {
+      "referencia_id": "provao-sp-2026-seed2602-serie3-principal-v1-d2-c351-q03",
+      "habilidade_sugerida_id": "mat.proporcionalidade.direta-incremento-capacidade.v1",
+      "variante_editorial": "equipe_com_taxa_fixa_e_acrescimo"
+    },
+    {
+      "referencia_id": "provao-sp-2026-seed2602-serie3-principal-v1-d2-c351-q06",
+      "habilidade_sugerida_id": "mat.combinatoria.atribuir-posicoes-restritas.v1",
+      "variante_editorial": "atribuicao_em_grupos_e_vagas_restantes"
+    },
+    {
+      "referencia_id": "provao-sp-2026-seed2602-serie3-principal-v1-d2-c351-q11",
+      "habilidade_sugerida_id": "mat.estatistica.media-ponderada-comparar.v1",
+      "variante_editorial": "pesos_por_frequencia"
+    },
+    {
+      "referencia_id": "provao-sp-2026-seed2602-serie3-principal-v1-d2-c351-q14",
+      "habilidade_sugerida_id": "mat.funcoes.quadratica.extremo.v1",
+      "variante_editorial": "coordenada_de_entrada_do_maximo"
+    },
+    {
+      "referencia_id": "provao-sp-2026-seed2602-serie3-principal-v1-d2-c351-q18",
+      "habilidade_sugerida_id": "mat.trigonometria.lei-dos-cossenos.v1",
+      "variante_editorial": "encontrar_cosseno_a_partir_de_tres_lados"
+    },
+    {
+      "referencia_id": "provao-sp-2026-seed2602-serie3-extra-v1-d2-c361-q01",
+      "habilidade_sugerida_id": "mat.geometria.areas.complemento.v1",
+      "variante_editorial": "area_total_menos_partes_disjuntas"
+    },
+    {
+      "referencia_id": "provao-sp-2026-seed2602-serie3-extra-v1-d2-c361-q03",
+      "habilidade_sugerida_id": "mat.funcoes.quadratica.extremo.v1",
+      "variante_editorial": "coordenada_de_saida_do_maximo"
+    },
+    {
+      "referencia_id": "provao-sp-2026-seed2602-serie3-extra-v1-d2-c361-q06",
+      "habilidade_sugerida_id": "mat.trigonometria.lei-dos-cossenos.v1",
+      "variante_editorial": "encontrar_lado_com_angulo_entre_dois_lados"
+    },
+    {
+      "referencia_id": "provao-sp-2026-seed2602-serie3-extra-v1-d2-c361-q11",
+      "habilidade_sugerida_id": "mat.estatistica.media-ponderada-comparar.v1",
+      "variante_editorial": "pesos_por_criterio"
+    },
+    {
+      "referencia_id": "provao-sp-2026-seed2602-serie3-extra-v1-d2-c361-q12",
+      "habilidade_sugerida_id": "mat.razoes.percentuais.operador-parte-todo.v1",
+      "variante_editorial": "taxa_extraida_de_infografico"
+    },
+    {
+      "referencia_id": "provao-sp-2026-seed2602-serie3-extra-v1-d2-c361-q13",
+      "habilidade_sugerida_id": "mat.razoes.fator-comparacao.v1",
+      "variante_editorial": "fator_entre_medidas_homogeneas"
+    },
+    {
+      "referencia_id": "provao-sp-2026-seed2602-serie3-extra-v1-d2-c361-q15",
+      "habilidade_sugerida_id": "mat.proporcionalidade.direta-incremento-capacidade.v1",
+      "variante_editorial": "equipe_com_taxa_fixa_e_acrescimo"
+    },
+    {
+      "referencia_id": "provao-sp-2026-seed2602-serie3-extra-v1-d2-c361-q16",
+      "habilidade_sugerida_id": "mat.conjuntos.intersecao-duas-classes.v1",
+      "variante_editorial": "uniao_explicita_e_marginais"
+    },
+    {
+      "referencia_id": "provao-sp-2026-seed2602-serie3-extra-v1-d2-c361-q18",
+      "habilidade_sugerida_id": "mat.combinatoria.atribuir-posicoes-restritas.v1",
+      "variante_editorial": "atribuicao_em_grupos_e_vagas_restantes"
+    }
+  ]
+}
