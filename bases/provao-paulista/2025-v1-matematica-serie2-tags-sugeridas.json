@@ -1,0 +1,94 @@
+{
+  "schema": "prepara.provao.tags-consulta.v1",
+  "prova": "Provão Paulista Seriado",
+  "edicao": 2025,
+  "serie": 2,
+  "dia": 2,
+  "versao": 1,
+  "disciplina": "Matemática",
+  "base_consulta": "2025-v1-consulta.json",
+  "base_consulta_revisao": "5cf0e83d9e5b4b9ba03ffce65c3238201e8d1037",
+  "estado": "consulta_documental_com_sugestoes_editoriais_sem_validacao_docente",
+  "correcao_habilitada": false,
+  "aviso": "Habilidades sugeridas com apoio de IA, não são da Vunesp nem medem domínio. A chave publicada não confirma versão integral depois dos recursos. Nenhum exercício, correção ou pontuação habilitados.",
+  "cobertura": {
+    "posicoes_documentais_revisadas": 35,
+    "com_filtro_sugerido": 8,
+    "sem_folha_publicada": 27,
+    "habilidades_sugeridas": 5
+  },
+  "habilidades_sugeridas": [
+    {
+      "id": "mat.combinatoria.produto-duas-escolhas-independentes.v1",
+      "rotulo": "Contar pares de escolhas independentes",
+      "criterio_de_inclusao": "Escolhe uma opção em cada conjunto, com todas as combinações admitidas e papéis distintos.",
+      "criterio_de_exclusao": "Não inclui trajetos dependentes, vagas proibidas, ou seleção não ordenada dentro de um grupo."
+    },
+    {
+      "id": "mat.funcoes.afim.extrapolar-dois-pontos-temporais.v1",
+      "rotulo": "Projetar uma tendência linear usando duas observações",
+      "criterio_de_inclusao": "Projeta fora do intervalo observado, com duas observações e linearidade explícita.",
+      "criterio_de_exclusao": "Não é somente diferença entre valores observados ou projeção de modelo exponencial."
+    },
+    {
+      "id": "mat.geometria.semelhanca.transferir-razao-lados-paralelos.v1",
+      "rotulo": "Transferir razão de lados entre triângulos semelhantes por paralelas",
+      "criterio_de_inclusao": "Reconhece a correspondência estabelecida por paralelas e transfere a razão de lados entre os dois triângulos.",
+      "criterio_de_exclusao": "Não basta maqueta à escala, altura de um triângulo por Pitágoras, ou usar números de um desenho sem lados correspondentes."
+    },
+    {
+      "id": "mat.razoes.percentuais.partes-aninhadas.v1",
+      "rotulo": "Compor partes percentuais aninhadas",
+      "criterio_de_inclusao": "Compõe duas partes condicionadas por uma hierarquia de subgrupos, voltando à base inicial.",
+      "criterio_de_exclusao": "Não é somar parcelas separadas ou reajustes sucessivos."
+    },
+    {
+      "id": "mat.sequencias.pa.somar-termos-finitos.v1",
+      "rotulo": "Somar termos de uma progressão aritmética",
+      "criterio_de_inclusao": "Agrega termos de incremento fixo em quantidade conhecida; admite transformação simples da soma.",
+      "criterio_de_exclusao": "Não pede achar número de termos a partir da soma, nem extrapolar um único nível."
+    }
+  ],
+  "referencias": [
+    {
+      "referencia_id": "provao-sp-2025-seed2503-serie2-principal-v1-d2-c251-q02",
+      "habilidade_sugerida_id": "mat.sequencias.pa.somar-termos-finitos.v1",
+      "variante_editorial": "somar_capacidades_em_progressao"
+    },
+    {
+      "referencia_id": "provao-sp-2025-seed2503-serie2-principal-v1-d2-c251-q06",
+      "habilidade_sugerida_id": "mat.razoes.percentuais.partes-aninhadas.v1",
+      "variante_editorial": "proporcao_da_populacao_inicial_com_subgrupo"
+    },
+    {
+      "referencia_id": "provao-sp-2025-seed2503-serie2-principal-v1-d2-c251-q13",
+      "habilidade_sugerida_id": "mat.combinatoria.produto-duas-escolhas-independentes.v1",
+      "variante_editorial": "produto_foto_e_musica"
+    },
+    {
+      "referencia_id": "provao-sp-2025-seed2503-serie2-principal-v1-d2-c251-q17",
+      "habilidade_sugerida_id": "mat.geometria.semelhanca.transferir-razao-lados-paralelos.v1",
+      "variante_editorial": "razao_de_lados_em_triangulos_com_vertice_comum"
+    },
+    {
+      "referencia_id": "provao-sp-2025-seed2503-serie2-extra-v1-d2-c261-q02",
+      "habilidade_sugerida_id": "mat.sequencias.pa.somar-termos-finitos.v1",
+      "variante_editorial": "somar_poupanca_antes_de_comparar_meta"
+    },
+    {
+      "referencia_id": "provao-sp-2025-seed2503-serie2-extra-v1-d2-c261-q07",
+      "habilidade_sugerida_id": "mat.funcoes.afim.extrapolar-dois-pontos-temporais.v1",
+      "variante_editorial": "projetar_com_passo_temporal_normalizado"
+    },
+    {
+      "referencia_id": "provao-sp-2025-seed2503-serie2-extra-v1-d2-c261-q13",
+      "habilidade_sugerida_id": "mat.combinatoria.produto-duas-escolhas-independentes.v1",
+      "variante_editorial": "produto_categoria_e_forma"
+    },
+    {
+      "referencia_id": "provao-sp-2025-seed2503-serie2-extra-v1-d2-c261-q17",
+      "habilidade_sugerida_id": "mat.geometria.semelhanca.transferir-razao-lados-paralelos.v1",
+      "variante_editorial": "razao_de_lados_com_segmento_interno_paralelo"
+    }
+  ]
+}
