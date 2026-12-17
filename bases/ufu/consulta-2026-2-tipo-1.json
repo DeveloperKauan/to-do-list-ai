@@ -1,0 +1,31 @@
+{
+  "schema": "prepara.inventario-documental.v1",
+  "prova": "ufu",
+  "edicao": "2026.2",
+  "titulo": "Vestibular UFU 2026.2",
+  "recorte": "1ª fase, prova objetiva, caderno Tipo 1. A redação não faz parte do recorte.",
+  "cobertura": {
+    "questoesPorParticipante": 65,
+    "comunsPorParticipante": 60,
+    "porIdiomaEscolhido": 5,
+    "referenciasNoRecorte": null,
+    "idiomasNoCaderno": [
+      "Espanhol",
+      "Inglês"
+    ]
+  },
+  "fatos": [
+    "Cada candidato responde 65 questões objetivas: 60 comuns e 5 da língua escolhida entre as opções do caderno.",
+    "O caderno Tipo 1 consultado contém as opções de Inglês e Espanhol."
+  ],
+  "fontes": [
+    {
+      "papel": "comunicado_oficial",
+      "url": "https://comunica.ufu.br/noticias/2026/05/ufu-conclui-provas-do-vestibular-20262-confira-cronograma-e-os-proximos-passos"
+    },
+    {
+      "papel": "caderno_oficial",
+      "url": "https://www.portalselecao.ufu.br/servicos/arquivo_administrativo/download/3ac44bdb7fb0bbd5c8b3f4db0218d05e"
+    }
+  ]
+}

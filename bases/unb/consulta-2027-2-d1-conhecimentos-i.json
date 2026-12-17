@@ -1,0 +1,38 @@
+{
+  "schema": "prepara.inventario-documental.v1",
+  "prova": "unb",
+  "edicao": "2027.2",
+  "titulo": "Vestibular UnB 2027.2 · Conhecimentos I (1º dia)",
+  "recorte": "Aplicação regular, 1º dia, Prova de Conhecimentos I.",
+  "cobertura": {
+    "questoesPorParticipante": 20,
+    "comunsPorParticipante": 0,
+    "porIdiomaEscolhido": 20,
+    "referenciasNoRecorte": 60,
+    "idiomasNoCaderno": [
+      "Inglês",
+      "Espanhol",
+      "Francês"
+    ]
+  },
+  "fatos": [
+    "A aplicação regular de Conhecimentos I foi em 21 de novembro de 2026, no primeiro dia do vestibular para ingresso em 2027.2.",
+    "Neste recorte, cada candidato responde 20 questões em uma única língua, escolhida entre inglês, espanhol e francês.",
+    "As 60 referências somam as três opções de língua, com 20 por opção. A contagem não abrange Conhecimentos II nem o segundo dia.",
+    "O índice oficial lista o gabarito definitivo de Conhecimentos I. Este inventário não inclui a chave."
+  ],
+  "fontes": [
+    {
+      "papel": "indice_oficial",
+      "url": "https://www.cebraspe.org.br/vestibulares/vestunb_27/"
+    },
+    {
+      "papel": "calendario_oficial",
+      "url": "https://cdn.cebraspe.org.br/vestibulares/vestunb_27/arquivos/0608EDE1E1F4682D055DBE91607585EDE8C588152D78C56DB01D42C53F4623D5.html"
+    },
+    {
+      "papel": "caderno_oficial",
+      "url": "https://cdn.cebraspe.org.br/vestibulares/vestunb_27/arquivos/9B694377DD3F45321F69928C1BBB8AC9BA96DC854F217EF06DA05C69E53C87A3.pdf"
+    }
+  ]
+}
