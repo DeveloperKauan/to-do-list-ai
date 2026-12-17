@@ -1,0 +1,105 @@
+{
+  "schema": "prepara.provao.tags-consulta.v1",
+  "prova": "Provão Paulista Seriado",
+  "edicao": 2025,
+  "serie": 3,
+  "dia": 2,
+  "versao": 1,
+  "disciplina": "Matemática",
+  "base_consulta": "2025-v1-consulta.json",
+  "base_consulta_revisao": "5cf0e83d9e5b4b9ba03ffce65c3238201e8d1037",
+  "estado": "consulta_documental_com_sugestoes_editoriais_sem_validacao_docente",
+  "correcao_habilitada": false,
+  "aviso": "Habilidades sugeridas com apoio de IA, não são da Vunesp nem medem domínio. A chave publicada não confirma versão integral depois dos recursos. Nenhum exercício, correção ou pontuação habilitados.",
+  "cobertura": {
+    "posicoes_documentais_revisadas": 36,
+    "com_filtro_sugerido": 9,
+    "sem_folha_publicada": 27,
+    "habilidades_sugeridas": 6
+  },
+  "habilidades_sugeridas": [
+    {
+      "id": "mat.estatistica.graficos.associar-legenda-setores.v1",
+      "rotulo": "Associar categorias aos setores de um gráfico",
+      "criterio_de_inclusao": "Usa cada valor da tabela como proporção ou ordem relativa para identificar seu setor, recuperando a correspondência da legenda.",
+      "criterio_de_exclusao": "Ler uma taxa já indicada num setor e calcular a parcela pede aplicar percentual, não reconstituir legenda."
+    },
+    {
+      "id": "mat.funcoes.quadratica.extremo.v1",
+      "rotulo": "Encontrar e interpretar extremo de função quadrática",
+      "criterio_de_inclusao": "Localiza o vértice e usa a coordenada apropriada à pergunta, da entrada ou da saída.",
+      "criterio_de_exclusao": "Não engloba máximo por enumeração discreta, análise de intervalo que exclui vértice, nem toda expressão que contém quadrado."
+    },
+    {
+      "id": "mat.geometria.areas.complemento.v1",
+      "rotulo": "Calcular área restante por exclusão",
+      "criterio_de_inclusao": "Parte de total geométrico e retira subáreas disjuntas cujo tamanho é dado ou diretamente calculável.",
+      "criterio_de_exclusao": "Decompor um objeto e somar suas partes ou montar retângulo por repetição são operações diferentes."
+    },
+    {
+      "id": "mat.razoes.fator-comparacao.v1",
+      "rotulo": "Comparar duas grandezas pelo fator multiplicativo",
+      "criterio_de_inclusao": "Pede quantas vezes uma medida corresponde à outra na mesma unidade; a incógnita é a razão.",
+      "criterio_de_exclusao": "Não é crescimento percentual (fator menos um), diferença simples ou dimensionamento de equipe."
+    },
+    {
+      "id": "mat.razoes.percentuais.variacao-relativa.v1",
+      "rotulo": "Calcular uma variação relativa",
+      "criterio_de_inclusao": "Compara variação de uma grandeza em relação a uma base; distingue diferença de proporção.",
+      "criterio_de_exclusao": "Se precisa construir duas medidas diferentes antes da comparação, preservar como suporte de tarefa composta."
+    },
+    {
+      "id": "mat.trigonometria.lei-dos-cossenos.v1",
+      "rotulo": "Relacionar três lados e cosseno de um ângulo",
+      "criterio_de_inclusao": "Aplica a mesma relação entre lados e ângulo não pressuposto reto; alvo pode ser um lado ou o cosseno.",
+      "criterio_de_exclusao": "Não confundir com seno ou tangente em um triângulo retângulo nem com simples leitura de gráfico."
+    }
+  ],
+  "referencias": [
+    {
+      "referencia_id": "provao-sp-2025-seed2503-serie3-principal-v1-d2-c351-q01",
+      "habilidade_sugerida_id": "mat.geometria.areas.complemento.v1",
+      "variante_editorial": "remover_areas_repetidas_disjuntas"
+    },
+    {
+      "referencia_id": "provao-sp-2025-seed2503-serie3-principal-v1-d2-c351-q04",
+      "habilidade_sugerida_id": "mat.trigonometria.lei-dos-cossenos.v1",
+      "variante_editorial": "encontrar_lado_com_angulo_entre_dois_lados"
+    },
+    {
+      "referencia_id": "provao-sp-2025-seed2503-serie3-principal-v1-d2-c351-q07",
+      "habilidade_sugerida_id": "mat.estatistica.graficos.associar-legenda-setores.v1",
+      "variante_editorial": "tabela_para_legenda_em_categorias"
+    },
+    {
+      "referencia_id": "provao-sp-2025-seed2503-serie3-principal-v1-d2-c351-q08",
+      "habilidade_sugerida_id": "mat.razoes.percentuais.variacao-relativa.v1",
+      "variante_editorial": "comparar_varios_intervalos_com_bases_dadas"
+    },
+    {
+      "referencia_id": "provao-sp-2025-seed2503-serie3-principal-v1-d2-c351-q13",
+      "habilidade_sugerida_id": "mat.razoes.fator-comparacao.v1",
+      "variante_editorial": "fator_de_duas_medidas_em_tabela"
+    },
+    {
+      "referencia_id": "provao-sp-2025-seed2503-serie3-extra-v1-d2-c361-q02",
+      "habilidade_sugerida_id": "mat.funcoes.quadratica.extremo.v1",
+      "variante_editorial": "coordenada_de_entrada_do_maximo_em_intervalo"
+    },
+    {
+      "referencia_id": "provao-sp-2025-seed2503-serie3-extra-v1-d2-c361-q04",
+      "habilidade_sugerida_id": "mat.trigonometria.lei-dos-cossenos.v1",
+      "variante_editorial": "encontrar_cosseno_a_partir_de_tres_lados"
+    },
+    {
+      "referencia_id": "provao-sp-2025-seed2503-serie3-extra-v1-d2-c361-q07",
+      "habilidade_sugerida_id": "mat.estatistica.graficos.associar-legenda-setores.v1",
+      "variante_editorial": "tabela_para_legenda_em_categorias"
+    },
+    {
+      "referencia_id": "provao-sp-2025-seed2503-serie3-extra-v1-d2-c361-q13",
+      "habilidade_sugerida_id": "mat.razoes.percentuais.variacao-relativa.v1",
+      "variante_editorial": "variacao_com_base_direta_em_grafico"
+    }
+  ]
+}
