@@ -1,0 +1,222 @@
+{
+  "schema": "prepara.provao.tags-consulta.v1",
+  "prova": "Provão Paulista Seriado",
+  "edicao": 2026,
+  "serie": 1,
+  "dia": 2,
+  "versao": 1,
+  "disciplina": "Matemática",
+  "base_consulta": "2026-v1-consulta.json",
+  "base_consulta_revisao": "48961e3d32a898076f1511c97c1d9188fe88e934",
+  "estado": "consulta_documental_com_sugestoes_editoriais_sem_validacao_docente",
+  "correcao_habilitada": false,
+  "aviso": "Habilidades sugeridas com apoio de IA, não são da Vunesp nem medem domínio. Os gabaritos vinculados pela base de consulta são preliminares, sem confirmação integral após recursos. Nenhuma correção ou pontuação habilitada.",
+  "cobertura": {
+    "posicoes_documentais_revisadas": 36,
+    "com_filtro_sugerido": 24,
+    "sem_folha_publicada": 12,
+    "habilidades_sugeridas": 13
+  },
+  "habilidades_sugeridas": [
+    {
+      "id": "mat.estatistica.graficos.reconhecer-tabela-em-barras.v1",
+      "rotulo": "Reconhecer uma tabela no gráfico de barras correspondente",
+      "criterio_de_inclusao": "Escolhe o gráfico de barras que preserva os pares categoria/valor e a escala do eixo.",
+      "criterio_de_exclusao": "Não basta comparar formato ou ordem sem conferir correspondência de rótulos e eixo."
+    },
+    {
+      "id": "mat.estatistica.ramos-folhas.extremo-observado.v1",
+      "rotulo": "Ler um extremo observado em ramos e folhas",
+      "criterio_de_inclusao": "Reconstruir um valor extremo observado usando a legenda e um ramo com folha.",
+      "criterio_de_exclusao": "Ramo vazio não é observação; não conta frequência por intervalo, nem calcula amplitude."
+    },
+    {
+      "id": "mat.funcoes.afim.sinais-e-monotonia-no-grafico.v1",
+      "rotulo": "Ler monotonia e sinais dos coeficientes no gráfico de uma reta",
+      "criterio_de_inclusao": "Observar sentido da reta e interseção com eixo vertical para obter sinais e monotonia.",
+      "criterio_de_exclusao": "Não exige estimar coeficientes numéricos ou projetar valor."
+    },
+    {
+      "id": "mat.funcoes.afim.taxa-em-intervalo-observado.v1",
+      "rotulo": "Calcular taxa de variação a partir de um intervalo observado",
+      "criterio_de_inclusao": "Obter variação por unidade de tempo usando valores observados e duração.",
+      "criterio_de_exclusao": "Não pede aumento absoluto, valor futuro ou sinal qualitativo da reta."
+    },
+    {
+      "id": "mat.funcoes.graficos.recuperar-coeficientes-comuns.v1",
+      "rotulo": "Recuperar coeficientes por pontos em gráficos de funções",
+      "criterio_de_inclusao": "Usa pontos de gráficos e expressões de duas funções para encontrar coeficientes desconhecidos nas expressões ligadas.",
+      "criterio_de_exclusao": "Não apenas indica o sinal de uma reta, nem localiza o vértice de uma parábola conhecida."
+    },
+    {
+      "id": "mat.funcoes.quadratica.extremo.v1",
+      "rotulo": "Encontrar e interpretar o extremo de uma quadrática",
+      "criterio_de_inclusao": "Encontrar o ponto extremo e interpretar a entrada ou a saída pedida.",
+      "criterio_de_exclusao": "Máximo não é intervalo que satisfaz comparação com limite."
+    },
+    {
+      "id": "mat.geometria.circulo.tangente-secante.v1",
+      "rotulo": "Relacionar tangente e secante a partir de um ponto externo",
+      "criterio_de_inclusao": "Relacionar uma tangente e os segmentos da secante a partir de ponto externo.",
+      "criterio_de_exclusao": "Não é área/perímetro de círculo ou corda sem tangência; conservar trecho externo e total."
+    },
+    {
+      "id": "mat.geometria.triangulo-retangulo.altura-por-projecoes.v1",
+      "rotulo": "Calcular altura na hipotenusa por suas projeções",
+      "criterio_de_inclusao": "Recuperar altura sobre hipotenusa a partir das duas projeções adjacentes.",
+      "criterio_de_exclusao": "Não confundir com altura achada por Pitágoras ou ampliação por paralelas entre figuras."
+    },
+    {
+      "id": "mat.proporcionalidade.inversa.produto-constante.v1",
+      "rotulo": "Usar proporcionalidade inversa sob produto fixo",
+      "criterio_de_inclusao": "Recalcula uma grandeza quando o produto de duas permanece fixo no modelo dado.",
+      "criterio_de_exclusao": "Não inferir proporcionalidade inversa só porque uma grandeza diminui enquanto outra cresce."
+    },
+    {
+      "id": "mat.razoes.percentuais.operador-parte-todo.v1",
+      "rotulo": "Aplicar uma taxa a uma base dada",
+      "criterio_de_inclusao": "Aplica uma taxa ou fração única a uma base dada para obter parcela.",
+      "criterio_de_exclusao": "Não soma parcelas de bases paralelas, nem encadeia duas porcentagens."
+    },
+    {
+      "id": "mat.razoes.percentuais.partes-aninhadas.v1",
+      "rotulo": "Compor partes percentuais aninhadas",
+      "criterio_de_inclusao": "Compor duas partes condicionadas à hierarquia explícita de subconjuntos.",
+      "criterio_de_exclusao": "Não é soma de percentuais sobre bases paralelas, crescimento ou saldo."
+    },
+    {
+      "id": "mat.razoes.percentuais.somar-parcelas-bases-heterogeneas.v1",
+      "rotulo": "Somar parcelas percentuais de bases diferentes",
+      "criterio_de_inclusao": "Obter parcelas sobre bases distintas e somar esses valores.",
+      "criterio_de_exclusao": "Não mistura porcentagens diretamente, não encadeia subgrupos nem calcula saldo após dois reajustes."
+    },
+    {
+      "id": "mat.razoes.taxa-por-uma-unidade.v1",
+      "rotulo": "Calcular a taxa por uma unidade",
+      "criterio_de_inclusao": "Converte o total observado para taxa por uma unidade em relação proporcional.",
+      "criterio_de_exclusao": "Não é mudança entre dois instantes com nível inicial, projeção futura nem composição de dois vencedores."
+    }
+  ],
+  "referencias": [
+    {
+      "referencia_id": "provao-sp-2026-seed2602-serie1-principal-v1-d2-c151-q01",
+      "habilidade_sugerida_id": "mat.proporcionalidade.inversa.produto-constante.v1",
+      "variante_editorial": "produto_fixo_sob_premissa_da_questao"
+    },
+    {
+      "referencia_id": "provao-sp-2026-seed2602-serie1-principal-v1-d2-c151-q02",
+      "habilidade_sugerida_id": "mat.razoes.taxa-por-uma-unidade.v1",
+      "variante_editorial": "unidade_por_porcao_fracionaria"
+    },
+    {
+      "referencia_id": "provao-sp-2026-seed2602-serie1-principal-v1-d2-c151-q05",
+      "habilidade_sugerida_id": "mat.funcoes.quadratica.extremo.v1",
+      "variante_editorial": "maximo_pelo_valor_da_saida"
+    },
+    {
+      "referencia_id": "provao-sp-2026-seed2602-serie1-principal-v1-d2-c151-q06",
+      "habilidade_sugerida_id": "mat.razoes.percentuais.operador-parte-todo.v1",
+      "variante_editorial": "parcela_por_proporcao_dada"
+    },
+    {
+      "referencia_id": "provao-sp-2026-seed2602-serie1-principal-v1-d2-c151-q07",
+      "habilidade_sugerida_id": "mat.estatistica.graficos.reconhecer-tabela-em-barras.v1",
+      "variante_editorial": "barras_verticais_escala_e_categoria"
+    },
+    {
+      "referencia_id": "provao-sp-2026-seed2602-serie1-principal-v1-d2-c151-q08",
+      "habilidade_sugerida_id": "mat.funcoes.afim.sinais-e-monotonia-no-grafico.v1",
+      "variante_editorial": "sinais_e_monotonia_reta_descendente"
+    },
+    {
+      "referencia_id": "provao-sp-2026-seed2602-serie1-principal-v1-d2-c151-q09",
+      "habilidade_sugerida_id": "mat.geometria.triangulo-retangulo.altura-por-projecoes.v1",
+      "variante_editorial": "altura_por_duas_projecoes"
+    },
+    {
+      "referencia_id": "provao-sp-2026-seed2602-serie1-principal-v1-d2-c151-q10",
+      "habilidade_sugerida_id": "mat.funcoes.afim.taxa-em-intervalo-observado.v1",
+      "variante_editorial": "taxa_por_dias_em_medicoes"
+    },
+    {
+      "referencia_id": "provao-sp-2026-seed2602-serie1-principal-v1-d2-c151-q11",
+      "habilidade_sugerida_id": "mat.estatistica.ramos-folhas.extremo-observado.v1",
+      "variante_editorial": "maior_valor_com_folha"
+    },
+    {
+      "referencia_id": "provao-sp-2026-seed2602-serie1-principal-v1-d2-c151-q12",
+      "habilidade_sugerida_id": "mat.geometria.circulo.tangente-secante.v1",
+      "variante_editorial": "tangente_com_secante_e_trecho_externo"
+    },
+    {
+      "referencia_id": "provao-sp-2026-seed2602-serie1-principal-v1-d2-c151-q14",
+      "habilidade_sugerida_id": "mat.razoes.percentuais.somar-parcelas-bases-heterogeneas.v1",
+      "variante_editorial": "somar_contagens_parciais_por_grupo"
+    },
+    {
+      "referencia_id": "provao-sp-2026-seed2602-serie1-principal-v1-d2-c151-q15",
+      "habilidade_sugerida_id": "mat.funcoes.graficos.recuperar-coeficientes-comuns.v1",
+      "variante_editorial": "coeficientes_por_intercepto_e_ponto_em_curva"
+    },
+    {
+      "referencia_id": "provao-sp-2026-seed2602-serie1-extra-v1-d2-c161-q02",
+      "habilidade_sugerida_id": "mat.razoes.percentuais.somar-parcelas-bases-heterogeneas.v1",
+      "variante_editorial": "somar_valores_parciais_de_desconto"
+    },
+    {
+      "referencia_id": "provao-sp-2026-seed2602-serie1-extra-v1-d2-c161-q03",
+      "habilidade_sugerida_id": "mat.funcoes.graficos.recuperar-coeficientes-comuns.v1",
+      "variante_editorial": "coeficientes_por_ponto_comum_e_outra_reta"
+    },
+    {
+      "referencia_id": "provao-sp-2026-seed2602-serie1-extra-v1-d2-c161-q07",
+      "habilidade_sugerida_id": "mat.funcoes.afim.taxa-em-intervalo-observado.v1",
+      "variante_editorial": "taxa_por_horas_em_tabela"
+    },
+    {
+      "referencia_id": "provao-sp-2026-seed2602-serie1-extra-v1-d2-c161-q08",
+      "habilidade_sugerida_id": "mat.geometria.circulo.tangente-secante.v1",
+      "variante_editorial": "tangente_com_secante_e_trecho_externo"
+    },
+    {
+      "referencia_id": "provao-sp-2026-seed2602-serie1-extra-v1-d2-c161-q09",
+      "habilidade_sugerida_id": "mat.funcoes.afim.sinais-e-monotonia-no-grafico.v1",
+      "variante_editorial": "sinais_e_monotonia_reta_ascendente"
+    },
+    {
+      "referencia_id": "provao-sp-2026-seed2602-serie1-extra-v1-d2-c161-q10",
+      "habilidade_sugerida_id": "mat.geometria.triangulo-retangulo.altura-por-projecoes.v1",
+      "variante_editorial": "altura_por_duas_projecoes"
+    },
+    {
+      "referencia_id": "provao-sp-2026-seed2602-serie1-extra-v1-d2-c161-q11",
+      "habilidade_sugerida_id": "mat.estatistica.graficos.reconhecer-tabela-em-barras.v1",
+      "variante_editorial": "barras_horizontais_escala_e_categoria"
+    },
+    {
+      "referencia_id": "provao-sp-2026-seed2602-serie1-extra-v1-d2-c161-q12",
+      "habilidade_sugerida_id": "mat.estatistica.ramos-folhas.extremo-observado.v1",
+      "variante_editorial": "menor_valor_com_folha"
+    },
+    {
+      "referencia_id": "provao-sp-2026-seed2602-serie1-extra-v1-d2-c161-q15",
+      "habilidade_sugerida_id": "mat.proporcionalidade.inversa.produto-constante.v1",
+      "variante_editorial": "duracao_para_taxa_inversa"
+    },
+    {
+      "referencia_id": "provao-sp-2026-seed2602-serie1-extra-v1-d2-c161-q16",
+      "habilidade_sugerida_id": "mat.razoes.percentuais.partes-aninhadas.v1",
+      "variante_editorial": "montante_de_subgrupo_em_graficos_aninhados"
+    },
+    {
+      "referencia_id": "provao-sp-2026-seed2602-serie1-extra-v1-d2-c161-q17",
+      "habilidade_sugerida_id": "mat.funcoes.quadratica.extremo.v1",
+      "variante_editorial": "maximo_pelo_valor_da_saida"
+    },
+    {
+      "referencia_id": "provao-sp-2026-seed2602-serie1-extra-v1-d2-c161-q18",
+      "habilidade_sugerida_id": "mat.razoes.taxa-por-uma-unidade.v1",
+      "variante_editorial": "unidade_com_conversao_de_distancia_e_tempo"
+    }
+  ]
+}
