@@ -1,0 +1,3369 @@
+{
+  "schema": "prepara.enem.habilidades-documentais-inep.v1",
+  "estado": "consulta_documental_sem_correcao",
+  "avisos": [
+    "O código de habilidade está vinculado à área da matriz e a este caderno. Não é sugestão didática, classificação de domínio nem pontuação.",
+    "Cobre os azuis impressos nacionais regulares C1/C7 de 2019, 2022 e 2023. De 553 referências desse recorte, 541 têm código reconciliado. As demais continuam consultáveis sem anotação.",
+    "As alternativas de idioma no primeiro dia são referências separadas. A comparação por posição não permite inferir a competência de outro caderno ou edição.",
+    "Em 2019, a URL atual veio do índice oficial; diferenças de nome de PDF não demonstram equivalência de bytes entre URLs."
+  ],
+  "acervo_base": "996ba9738f3b26076e7a10b9b6be5e4a3d7a93d2",
+  "fonte": {
+    "publicador": "Instituto Nacional de Estudos e Pesquisas Educacionais Anísio Teixeira (Inep)",
+    "objeto": "itens_prova",
+    "versao": "4012dfca65a683a353d725a36b647bda8f9d62e6",
+    "url": "https://github.com/inepoficial/microEnem/tree/4012dfca65a683a353d725a36b647bda8f9d62e6/data",
+    "indice": "https://www.gov.br/inep/pt-br/acesso-a-informacao/dados-abertos/microdados/enem",
+    "sha256_objeto": "521dd47ec7b48c4166fbfbad8914c6c2109d56f730ddc814cfb9eafa0bc61665",
+    "escopo": "Metadados numéricos de itens e dicionário de cadernos; não redistribui os objetos de dados, enunciados, chaves ou registros de pessoas."
+  },
+  "correcao_habilitada": false,
+  "diagnostico_habilitado": false,
+  "referencias_no_recorte": 553,
+  "fontes_por_area": {
+    "2019-CH": {
+      "edicao": 2019,
+      "area_matriz": "CH",
+      "dia": 1,
+      "caderno": "C1 Azul impresso",
+      "codigo_prova": 507,
+      "fonte_prova": "https://download.inep.gov.br/educacao_basica/enem/provas/2019/2019_PV_impresso_D1_CD1.pdf"
+    },
+    "2019-CN": {
+      "edicao": 2019,
+      "area_matriz": "CN",
+      "dia": 2,
+      "caderno": "C7 Azul impresso",
+      "codigo_prova": 503,
+      "fonte_prova": "https://download.inep.gov.br/educacao_basica/enem/provas/2019/2019_PV_impresso_D2_CD7.pdf"
+    },
+    "2019-LC": {
+      "edicao": 2019,
+      "area_matriz": "LC",
+      "dia": 1,
+      "caderno": "C1 Azul impresso",
+      "codigo_prova": 511,
+      "fonte_prova": "https://download.inep.gov.br/educacao_basica/enem/provas/2019/2019_PV_impresso_D1_CD1.pdf"
+    },
+    "2019-MT": {
+      "edicao": 2019,
+      "area_matriz": "MT",
+      "dia": 2,
+      "caderno": "C7 Azul impresso",
+      "codigo_prova": 515,
+      "fonte_prova": "https://download.inep.gov.br/educacao_basica/enem/provas/2019/2019_PV_impresso_D2_CD7.pdf"
+    },
+    "2022-CH": {
+      "edicao": 2022,
+      "area_matriz": "CH",
+      "dia": 1,
+      "caderno": "C1 Azul impresso",
+      "codigo_prova": 1055,
+      "fonte_prova": "https://download.inep.gov.br/enem/provas_e_gabaritos/2022_PV_impresso_D1_CD1.pdf"
+    },
+    "2022-CN": {
+      "edicao": 2022,
+      "area_matriz": "CN",
+      "dia": 2,
+      "caderno": "C7 Azul impresso",
+      "codigo_prova": 1085,
+      "fonte_prova": "https://download.inep.gov.br/enem/provas_e_gabaritos/2022_PV_impresso_D2_CD7.pdf"
+    },
+    "2022-LC": {
+      "edicao": 2022,
+      "area_matriz": "LC",
+      "dia": 1,
+      "caderno": "C1 Azul impresso",
+      "codigo_prova": 1065,
+      "fonte_prova": "https://download.inep.gov.br/enem/provas_e_gabaritos/2022_PV_impresso_D1_CD1.pdf"
+    },
+    "2022-MT": {
+      "edicao": 2022,
+      "area_matriz": "MT",
+      "dia": 2,
+      "caderno": "C7 Azul impresso",
+      "codigo_prova": 1075,
+      "fonte_prova": "https://download.inep.gov.br/enem/provas_e_gabaritos/2022_PV_impresso_D2_CD7.pdf"
+    },
+    "2023-CH": {
+      "edicao": 2023,
+      "area_matriz": "CH",
+      "dia": 1,
+      "caderno": "C1 Azul impresso",
+      "codigo_prova": 1191,
+      "fonte_prova": "https://download.inep.gov.br/enem/provas_e_gabaritos/2023_PV_impresso_D1_CD1.pdf"
+    },
+    "2023-CN": {
+      "edicao": 2023,
+      "area_matriz": "CN",
+      "dia": 2,
+      "caderno": "C7 Azul impresso",
+      "codigo_prova": 1221,
+      "fonte_prova": "https://download.inep.gov.br/enem/provas_e_gabaritos/2023_PV_impresso_D2_CD7.pdf"
+    },
+    "2023-LC": {
+      "edicao": 2023,
+      "area_matriz": "LC",
+      "dia": 1,
+      "caderno": "C1 Azul impresso",
+      "codigo_prova": 1201,
+      "fonte_prova": "https://download.inep.gov.br/enem/provas_e_gabaritos/2023_PV_impresso_D1_CD1.pdf"
+    },
+    "2023-MT": {
+      "edicao": 2023,
+      "area_matriz": "MT",
+      "dia": 2,
+      "caderno": "C7 Azul impresso",
+      "codigo_prova": 1211,
+      "fonte_prova": "https://download.inep.gov.br/enem/provas_e_gabaritos/2023_PV_impresso_D2_CD7.pdf"
+    }
+  },
+  "referencias": [
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q1-en",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H7",
+      "fonte_id": "2019-LC"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q1-es",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H8",
+      "fonte_id": "2019-LC"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q2-en",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H7",
+      "fonte_id": "2019-LC"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q2-es",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H5",
+      "fonte_id": "2019-LC"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q3-en",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H6",
+      "fonte_id": "2019-LC"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q3-es",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H7",
+      "fonte_id": "2019-LC"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q4-en",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H8",
+      "fonte_id": "2019-LC"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q4-es",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H8",
+      "fonte_id": "2019-LC"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q5-en",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H5",
+      "fonte_id": "2019-LC"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q5-es",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H6",
+      "fonte_id": "2019-LC"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q6",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H3",
+      "fonte_id": "2019-LC"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q7",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H24",
+      "fonte_id": "2019-LC"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q8",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H23",
+      "fonte_id": "2019-LC"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q9",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H9",
+      "fonte_id": "2019-LC"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q10",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H2",
+      "fonte_id": "2019-LC"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q11",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H11",
+      "fonte_id": "2019-LC"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q12",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H23",
+      "fonte_id": "2019-LC"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q13",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H15",
+      "fonte_id": "2019-LC"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q14",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H16",
+      "fonte_id": "2019-LC"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q15",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H19",
+      "fonte_id": "2019-LC"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q16",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H1",
+      "fonte_id": "2019-LC"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q17",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H30",
+      "fonte_id": "2019-LC"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q18",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H28",
+      "fonte_id": "2019-LC"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q19",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H28",
+      "fonte_id": "2019-LC"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q20",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H30",
+      "fonte_id": "2019-LC"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q21",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H17",
+      "fonte_id": "2019-LC"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q22",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H16",
+      "fonte_id": "2019-LC"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q23",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H21",
+      "fonte_id": "2019-LC"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q24",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H1",
+      "fonte_id": "2019-LC"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q25",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H14",
+      "fonte_id": "2019-LC"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q26",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H22",
+      "fonte_id": "2019-LC"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q27",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H10",
+      "fonte_id": "2019-LC"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q28",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H16",
+      "fonte_id": "2019-LC"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q29",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H30",
+      "fonte_id": "2019-LC"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q30",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H20",
+      "fonte_id": "2019-LC"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q31",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H12",
+      "fonte_id": "2019-LC"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q32",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H24",
+      "fonte_id": "2019-LC"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q34",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H26",
+      "fonte_id": "2019-LC"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q35",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H10",
+      "fonte_id": "2019-LC"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q36",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H14",
+      "fonte_id": "2019-LC"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q37",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H28",
+      "fonte_id": "2019-LC"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q38",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H29",
+      "fonte_id": "2019-LC"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q39",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H17",
+      "fonte_id": "2019-LC"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q40",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H13",
+      "fonte_id": "2019-LC"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q41",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H16",
+      "fonte_id": "2019-LC"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q42",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H18",
+      "fonte_id": "2019-LC"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q43",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H4",
+      "fonte_id": "2019-LC"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q44",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H27",
+      "fonte_id": "2019-LC"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q45",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H25",
+      "fonte_id": "2019-LC"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q46",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H27",
+      "fonte_id": "2019-CH"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q47",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H28",
+      "fonte_id": "2019-CH"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q49",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H30",
+      "fonte_id": "2019-CH"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q50",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H23",
+      "fonte_id": "2019-CH"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q51",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H12",
+      "fonte_id": "2019-CH"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q52",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H16",
+      "fonte_id": "2019-CH"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q53",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H9",
+      "fonte_id": "2019-CH"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q54",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H15",
+      "fonte_id": "2019-CH"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q55",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H15",
+      "fonte_id": "2019-CH"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q56",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H17",
+      "fonte_id": "2019-CH"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q57",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H6",
+      "fonte_id": "2019-CH"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q58",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H23",
+      "fonte_id": "2019-CH"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q59",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H6",
+      "fonte_id": "2019-CH"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q60",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H11",
+      "fonte_id": "2019-CH"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q61",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H26",
+      "fonte_id": "2019-CH"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q62",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H11",
+      "fonte_id": "2019-CH"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q63",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H14",
+      "fonte_id": "2019-CH"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q64",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H11",
+      "fonte_id": "2019-CH"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q65",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H1",
+      "fonte_id": "2019-CH"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q66",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H22",
+      "fonte_id": "2019-CH"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q67",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H1",
+      "fonte_id": "2019-CH"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q68",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H10",
+      "fonte_id": "2019-CH"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q69",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H19",
+      "fonte_id": "2019-CH"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q70",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H21",
+      "fonte_id": "2019-CH"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q71",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H20",
+      "fonte_id": "2019-CH"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q72",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H24",
+      "fonte_id": "2019-CH"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q73",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H3",
+      "fonte_id": "2019-CH"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q74",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H3",
+      "fonte_id": "2019-CH"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q75",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H27",
+      "fonte_id": "2019-CH"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q76",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H23",
+      "fonte_id": "2019-CH"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q77",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H5",
+      "fonte_id": "2019-CH"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q78",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H4",
+      "fonte_id": "2019-CH"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q79",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H24",
+      "fonte_id": "2019-CH"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q80",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H15",
+      "fonte_id": "2019-CH"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q81",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H18",
+      "fonte_id": "2019-CH"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q82",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H2",
+      "fonte_id": "2019-CH"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q83",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H20",
+      "fonte_id": "2019-CH"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q84",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H7",
+      "fonte_id": "2019-CH"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q85",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H5",
+      "fonte_id": "2019-CH"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q86",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H7",
+      "fonte_id": "2019-CH"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q87",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H25",
+      "fonte_id": "2019-CH"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q88",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H8",
+      "fonte_id": "2019-CH"
+    },
+    {
+      "id_ref": "enem-2019-regular-d1-c1-q89",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H26",
+      "fonte_id": "2019-CH"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q91",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H27",
+      "fonte_id": "2019-CN"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q92",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H23",
+      "fonte_id": "2019-CN"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q93",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H30",
+      "fonte_id": "2019-CN"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q94",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H3",
+      "fonte_id": "2019-CN"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q95",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H9",
+      "fonte_id": "2019-CN"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q96",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H4",
+      "fonte_id": "2019-CN"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q97",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H28",
+      "fonte_id": "2019-CN"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q98",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H22",
+      "fonte_id": "2019-CN"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q99",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H27",
+      "fonte_id": "2019-CN"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q100",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H29",
+      "fonte_id": "2019-CN"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q101",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H11",
+      "fonte_id": "2019-CN"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q102",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H7",
+      "fonte_id": "2019-CN"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q103",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H19",
+      "fonte_id": "2019-CN"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q104",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H12",
+      "fonte_id": "2019-CN"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q105",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H22",
+      "fonte_id": "2019-CN"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q106",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H17",
+      "fonte_id": "2019-CN"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q107",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H14",
+      "fonte_id": "2019-CN"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q108",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H24",
+      "fonte_id": "2019-CN"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q109",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H20",
+      "fonte_id": "2019-CN"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q110",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H13",
+      "fonte_id": "2019-CN"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q111",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H20",
+      "fonte_id": "2019-CN"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q112",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H23",
+      "fonte_id": "2019-CN"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q113",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H21",
+      "fonte_id": "2019-CN"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q114",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H8",
+      "fonte_id": "2019-CN"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q115",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H26",
+      "fonte_id": "2019-CN"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q116",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H15",
+      "fonte_id": "2019-CN"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q117",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H21",
+      "fonte_id": "2019-CN"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q118",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H25",
+      "fonte_id": "2019-CN"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q119",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H6",
+      "fonte_id": "2019-CN"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q120",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H18",
+      "fonte_id": "2019-CN"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q121",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H6",
+      "fonte_id": "2019-CN"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q123",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H10",
+      "fonte_id": "2019-CN"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q124",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H8",
+      "fonte_id": "2019-CN"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q125",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H16",
+      "fonte_id": "2019-CN"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q126",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H5",
+      "fonte_id": "2019-CN"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q127",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H9",
+      "fonte_id": "2019-CN"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q128",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H17",
+      "fonte_id": "2019-CN"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q129",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H7",
+      "fonte_id": "2019-CN"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q130",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H3",
+      "fonte_id": "2019-CN"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q131",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H2",
+      "fonte_id": "2019-CN"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q132",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H1",
+      "fonte_id": "2019-CN"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q133",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H2",
+      "fonte_id": "2019-CN"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q134",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H24",
+      "fonte_id": "2019-CN"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q135",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H1",
+      "fonte_id": "2019-CN"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q136",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H6",
+      "fonte_id": "2019-MT"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q137",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H21",
+      "fonte_id": "2019-MT"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q138",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H5",
+      "fonte_id": "2019-MT"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q139",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H15",
+      "fonte_id": "2019-MT"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q140",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H1",
+      "fonte_id": "2019-MT"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q141",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H17",
+      "fonte_id": "2019-MT"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q142",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H9",
+      "fonte_id": "2019-MT"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q143",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H20",
+      "fonte_id": "2019-MT"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q144",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H1",
+      "fonte_id": "2019-MT"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q146",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H26",
+      "fonte_id": "2019-MT"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q147",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H12",
+      "fonte_id": "2019-MT"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q148",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H12",
+      "fonte_id": "2019-MT"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q149",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H24",
+      "fonte_id": "2019-MT"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q150",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H23",
+      "fonte_id": "2019-MT"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q151",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H16",
+      "fonte_id": "2019-MT"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q152",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H16",
+      "fonte_id": "2019-MT"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q153",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H3",
+      "fonte_id": "2019-MT"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q154",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H21",
+      "fonte_id": "2019-MT"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q155",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H2",
+      "fonte_id": "2019-MT"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q156",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H3",
+      "fonte_id": "2019-MT"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q157",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H7",
+      "fonte_id": "2019-MT"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q158",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H11",
+      "fonte_id": "2019-MT"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q159",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H30",
+      "fonte_id": "2019-MT"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q160",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H28",
+      "fonte_id": "2019-MT"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q161",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H27",
+      "fonte_id": "2019-MT"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q162",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H10",
+      "fonte_id": "2019-MT"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q163",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H4",
+      "fonte_id": "2019-MT"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q164",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H13",
+      "fonte_id": "2019-MT"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q165",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H19",
+      "fonte_id": "2019-MT"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q166",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H8",
+      "fonte_id": "2019-MT"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q167",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H29",
+      "fonte_id": "2019-MT"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q168",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H19",
+      "fonte_id": "2019-MT"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q169",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H9",
+      "fonte_id": "2019-MT"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q170",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H14",
+      "fonte_id": "2019-MT"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q171",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H2",
+      "fonte_id": "2019-MT"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q172",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H25",
+      "fonte_id": "2019-MT"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q173",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H28",
+      "fonte_id": "2019-MT"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q174",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H26",
+      "fonte_id": "2019-MT"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q175",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H8",
+      "fonte_id": "2019-MT"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q176",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H18",
+      "fonte_id": "2019-MT"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q177",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H21",
+      "fonte_id": "2019-MT"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q178",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H25",
+      "fonte_id": "2019-MT"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q179",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H20",
+      "fonte_id": "2019-MT"
+    },
+    {
+      "id_ref": "enem-2019-regular-d2-c7-q180",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H4",
+      "fonte_id": "2019-MT"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q1-en",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H8",
+      "fonte_id": "2022-LC"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q1-es",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H7",
+      "fonte_id": "2022-LC"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q2-en",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H7",
+      "fonte_id": "2022-LC"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q2-es",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H6",
+      "fonte_id": "2022-LC"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q3-en",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H6",
+      "fonte_id": "2022-LC"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q3-es",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H8",
+      "fonte_id": "2022-LC"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q4-en",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H5",
+      "fonte_id": "2022-LC"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q4-es",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H5",
+      "fonte_id": "2022-LC"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q5-en",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H6",
+      "fonte_id": "2022-LC"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q5-es",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H5",
+      "fonte_id": "2022-LC"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q6",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H25",
+      "fonte_id": "2022-LC"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q7",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H22",
+      "fonte_id": "2022-LC"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q8",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H23",
+      "fonte_id": "2022-LC"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q9",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H24",
+      "fonte_id": "2022-LC"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q10",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H28",
+      "fonte_id": "2022-LC"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q11",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H29",
+      "fonte_id": "2022-LC"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q12",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H27",
+      "fonte_id": "2022-LC"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q13",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H30",
+      "fonte_id": "2022-LC"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q14",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H22",
+      "fonte_id": "2022-LC"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q15",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H4",
+      "fonte_id": "2022-LC"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q16",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H3",
+      "fonte_id": "2022-LC"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q17",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H4",
+      "fonte_id": "2022-LC"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q18",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H18",
+      "fonte_id": "2022-LC"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q19",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H9",
+      "fonte_id": "2022-LC"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q20",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H10",
+      "fonte_id": "2022-LC"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q21",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H15",
+      "fonte_id": "2022-LC"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q22",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H22",
+      "fonte_id": "2022-LC"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q23",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H16",
+      "fonte_id": "2022-LC"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q24",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H26",
+      "fonte_id": "2022-LC"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q25",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H9",
+      "fonte_id": "2022-LC"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q26",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H19",
+      "fonte_id": "2022-LC"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q27",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H21",
+      "fonte_id": "2022-LC"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q28",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H20",
+      "fonte_id": "2022-LC"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q29",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H15",
+      "fonte_id": "2022-LC"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q30",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H15",
+      "fonte_id": "2022-LC"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q31",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H16",
+      "fonte_id": "2022-LC"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q32",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H3",
+      "fonte_id": "2022-LC"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q33",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H1",
+      "fonte_id": "2022-LC"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q34",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H11",
+      "fonte_id": "2022-LC"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q35",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H1",
+      "fonte_id": "2022-LC"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q36",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H2",
+      "fonte_id": "2022-LC"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q37",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H30",
+      "fonte_id": "2022-LC"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q38",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H12",
+      "fonte_id": "2022-LC"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q39",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H13",
+      "fonte_id": "2022-LC"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q40",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H16",
+      "fonte_id": "2022-LC"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q41",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H17",
+      "fonte_id": "2022-LC"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q42",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H17",
+      "fonte_id": "2022-LC"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q43",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H17",
+      "fonte_id": "2022-LC"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q44",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H12",
+      "fonte_id": "2022-LC"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q45",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H14",
+      "fonte_id": "2022-LC"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q46",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H26",
+      "fonte_id": "2022-CH"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q47",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H24",
+      "fonte_id": "2022-CH"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q48",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H24",
+      "fonte_id": "2022-CH"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q49",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H30",
+      "fonte_id": "2022-CH"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q50",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H27",
+      "fonte_id": "2022-CH"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q51",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H17",
+      "fonte_id": "2022-CH"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q52",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H18",
+      "fonte_id": "2022-CH"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q53",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H21",
+      "fonte_id": "2022-CH"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q54",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H25",
+      "fonte_id": "2022-CH"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q55",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H28",
+      "fonte_id": "2022-CH"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q56",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H20",
+      "fonte_id": "2022-CH"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q57",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H23",
+      "fonte_id": "2022-CH"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q58",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H14",
+      "fonte_id": "2022-CH"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q59",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H19",
+      "fonte_id": "2022-CH"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q60",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H20",
+      "fonte_id": "2022-CH"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q61",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H16",
+      "fonte_id": "2022-CH"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q62",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H9",
+      "fonte_id": "2022-CH"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q63",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H11",
+      "fonte_id": "2022-CH"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q65",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H22",
+      "fonte_id": "2022-CH"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q66",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H14",
+      "fonte_id": "2022-CH"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q67",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H10",
+      "fonte_id": "2022-CH"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q68",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H7",
+      "fonte_id": "2022-CH"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q69",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H15",
+      "fonte_id": "2022-CH"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q70",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H15",
+      "fonte_id": "2022-CH"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q71",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H23",
+      "fonte_id": "2022-CH"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q72",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H18",
+      "fonte_id": "2022-CH"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q73",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H13",
+      "fonte_id": "2022-CH"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q74",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H6",
+      "fonte_id": "2022-CH"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q75",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H5",
+      "fonte_id": "2022-CH"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q76",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H29",
+      "fonte_id": "2022-CH"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q77",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H27",
+      "fonte_id": "2022-CH"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q78",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H6",
+      "fonte_id": "2022-CH"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q79",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H5",
+      "fonte_id": "2022-CH"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q80",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H3",
+      "fonte_id": "2022-CH"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q81",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H12",
+      "fonte_id": "2022-CH"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q82",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H6",
+      "fonte_id": "2022-CH"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q83",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H8",
+      "fonte_id": "2022-CH"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q84",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H3",
+      "fonte_id": "2022-CH"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q85",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H4",
+      "fonte_id": "2022-CH"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q86",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H1",
+      "fonte_id": "2022-CH"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q87",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H19",
+      "fonte_id": "2022-CH"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q88",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H2",
+      "fonte_id": "2022-CH"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q89",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H5",
+      "fonte_id": "2022-CH"
+    },
+    {
+      "id_ref": "enem-2022-regular-d1-c1-q90",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H3",
+      "fonte_id": "2022-CH"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q91",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H27",
+      "fonte_id": "2022-CN"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q92",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H30",
+      "fonte_id": "2022-CN"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q93",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H23",
+      "fonte_id": "2022-CN"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q94",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H27",
+      "fonte_id": "2022-CN"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q95",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H21",
+      "fonte_id": "2022-CN"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q96",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H21",
+      "fonte_id": "2022-CN"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q97",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H26",
+      "fonte_id": "2022-CN"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q98",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H29",
+      "fonte_id": "2022-CN"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q99",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H28",
+      "fonte_id": "2022-CN"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q100",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H20",
+      "fonte_id": "2022-CN"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q101",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H26",
+      "fonte_id": "2022-CN"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q102",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H29",
+      "fonte_id": "2022-CN"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q103",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H20",
+      "fonte_id": "2022-CN"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q104",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H18",
+      "fonte_id": "2022-CN"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q105",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H18",
+      "fonte_id": "2022-CN"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q106",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H24",
+      "fonte_id": "2022-CN"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q107",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H24",
+      "fonte_id": "2022-CN"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q108",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H25",
+      "fonte_id": "2022-CN"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q109",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H22",
+      "fonte_id": "2022-CN"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q110",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H16",
+      "fonte_id": "2022-CN"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q111",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H17",
+      "fonte_id": "2022-CN"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q114",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H15",
+      "fonte_id": "2022-CN"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q115",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H12",
+      "fonte_id": "2022-CN"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q116",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H6",
+      "fonte_id": "2022-CN"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q117",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H17",
+      "fonte_id": "2022-CN"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q118",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H14",
+      "fonte_id": "2022-CN"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q120",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H15",
+      "fonte_id": "2022-CN"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q121",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H14",
+      "fonte_id": "2022-CN"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q122",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H11",
+      "fonte_id": "2022-CN"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q123",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H3",
+      "fonte_id": "2022-CN"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q124",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H10",
+      "fonte_id": "2022-CN"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q125",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H13",
+      "fonte_id": "2022-CN"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q126",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H8",
+      "fonte_id": "2022-CN"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q127",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H9",
+      "fonte_id": "2022-CN"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q128",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H2",
+      "fonte_id": "2022-CN"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q129",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H9",
+      "fonte_id": "2022-CN"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q130",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H22",
+      "fonte_id": "2022-CN"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q131",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H3",
+      "fonte_id": "2022-CN"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q132",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H4",
+      "fonte_id": "2022-CN"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q133",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H2",
+      "fonte_id": "2022-CN"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q135",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H1",
+      "fonte_id": "2022-CN"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q136",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H25",
+      "fonte_id": "2022-MT"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q137",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H28",
+      "fonte_id": "2022-MT"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q138",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H27",
+      "fonte_id": "2022-MT"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q139",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H11",
+      "fonte_id": "2022-MT"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q140",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H3",
+      "fonte_id": "2022-MT"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q142",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H5",
+      "fonte_id": "2022-MT"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q143",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H7",
+      "fonte_id": "2022-MT"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q144",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H1",
+      "fonte_id": "2022-MT"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q145",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H18",
+      "fonte_id": "2022-MT"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q146",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H21",
+      "fonte_id": "2022-MT"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q147",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H17",
+      "fonte_id": "2022-MT"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q148",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H15",
+      "fonte_id": "2022-MT"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q149",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H27",
+      "fonte_id": "2022-MT"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q150",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H22",
+      "fonte_id": "2022-MT"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q151",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H17",
+      "fonte_id": "2022-MT"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q152",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H18",
+      "fonte_id": "2022-MT"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q153",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H14",
+      "fonte_id": "2022-MT"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q154",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H3",
+      "fonte_id": "2022-MT"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q155",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H2",
+      "fonte_id": "2022-MT"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q156",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H7",
+      "fonte_id": "2022-MT"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q158",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H23",
+      "fonte_id": "2022-MT"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q159",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H2",
+      "fonte_id": "2022-MT"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q160",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H6",
+      "fonte_id": "2022-MT"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q161",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H11",
+      "fonte_id": "2022-MT"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q162",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H24",
+      "fonte_id": "2022-MT"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q163",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H30",
+      "fonte_id": "2022-MT"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q164",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H12",
+      "fonte_id": "2022-MT"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q165",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H10",
+      "fonte_id": "2022-MT"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q166",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H20",
+      "fonte_id": "2022-MT"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q167",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H4",
+      "fonte_id": "2022-MT"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q168",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H6",
+      "fonte_id": "2022-MT"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q169",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H9",
+      "fonte_id": "2022-MT"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q170",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H26",
+      "fonte_id": "2022-MT"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q171",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H29",
+      "fonte_id": "2022-MT"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q172",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H13",
+      "fonte_id": "2022-MT"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q173",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H25",
+      "fonte_id": "2022-MT"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q174",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H8",
+      "fonte_id": "2022-MT"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q175",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H1",
+      "fonte_id": "2022-MT"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q176",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H9",
+      "fonte_id": "2022-MT"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q177",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H26",
+      "fonte_id": "2022-MT"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q178",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H12",
+      "fonte_id": "2022-MT"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q179",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H24",
+      "fonte_id": "2022-MT"
+    },
+    {
+      "id_ref": "enem-2022-regular-d2-c7-q180",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H6",
+      "fonte_id": "2022-MT"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q1-en",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H6",
+      "fonte_id": "2023-LC"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q1-es",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H6",
+      "fonte_id": "2023-LC"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q2-en",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H5",
+      "fonte_id": "2023-LC"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q2-es",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H7",
+      "fonte_id": "2023-LC"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q3-en",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H8",
+      "fonte_id": "2023-LC"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q3-es",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H8",
+      "fonte_id": "2023-LC"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q4-en",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H8",
+      "fonte_id": "2023-LC"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q4-es",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H5",
+      "fonte_id": "2023-LC"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q5-en",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H7",
+      "fonte_id": "2023-LC"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q5-es",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H6",
+      "fonte_id": "2023-LC"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q6",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H9",
+      "fonte_id": "2023-LC"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q7",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H17",
+      "fonte_id": "2023-LC"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q8",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H27",
+      "fonte_id": "2023-LC"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q9",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H30",
+      "fonte_id": "2023-LC"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q10",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H29",
+      "fonte_id": "2023-LC"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q11",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H23",
+      "fonte_id": "2023-LC"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q12",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H15",
+      "fonte_id": "2023-LC"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q13",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H16",
+      "fonte_id": "2023-LC"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q14",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H29",
+      "fonte_id": "2023-LC"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q15",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H30",
+      "fonte_id": "2023-LC"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q16",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H26",
+      "fonte_id": "2023-LC"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q17",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H27",
+      "fonte_id": "2023-LC"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q18",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H28",
+      "fonte_id": "2023-LC"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q19",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H23",
+      "fonte_id": "2023-LC"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q20",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H24",
+      "fonte_id": "2023-LC"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q21",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H25",
+      "fonte_id": "2023-LC"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q22",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H20",
+      "fonte_id": "2023-LC"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q23",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H22",
+      "fonte_id": "2023-LC"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q24",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H21",
+      "fonte_id": "2023-LC"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q25",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H16",
+      "fonte_id": "2023-LC"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q26",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H17",
+      "fonte_id": "2023-LC"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q27",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H18",
+      "fonte_id": "2023-LC"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q28",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H19",
+      "fonte_id": "2023-LC"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q29",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H15",
+      "fonte_id": "2023-LC"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q30",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H15",
+      "fonte_id": "2023-LC"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q31",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H16",
+      "fonte_id": "2023-LC"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q32",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H14",
+      "fonte_id": "2023-LC"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q33",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H13",
+      "fonte_id": "2023-LC"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q34",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H14",
+      "fonte_id": "2023-LC"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q35",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H11",
+      "fonte_id": "2023-LC"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q36",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H12",
+      "fonte_id": "2023-LC"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q37",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H12",
+      "fonte_id": "2023-LC"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q38",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H13",
+      "fonte_id": "2023-LC"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q39",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H4",
+      "fonte_id": "2023-LC"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q40",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H11",
+      "fonte_id": "2023-LC"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q41",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H10",
+      "fonte_id": "2023-LC"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q42",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H10",
+      "fonte_id": "2023-LC"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q43",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H1",
+      "fonte_id": "2023-LC"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q44",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H22",
+      "fonte_id": "2023-LC"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q45",
+      "area_matriz": "LC",
+      "codigo_habilidade": "H3",
+      "fonte_id": "2023-LC"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q46",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H6",
+      "fonte_id": "2023-CH"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q47",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H9",
+      "fonte_id": "2023-CH"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q48",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H17",
+      "fonte_id": "2023-CH"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q49",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H8",
+      "fonte_id": "2023-CH"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q50",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H5",
+      "fonte_id": "2023-CH"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q51",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H1",
+      "fonte_id": "2023-CH"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q52",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H23",
+      "fonte_id": "2023-CH"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q53",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H26",
+      "fonte_id": "2023-CH"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q54",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H1",
+      "fonte_id": "2023-CH"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q55",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H21",
+      "fonte_id": "2023-CH"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q56",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H24",
+      "fonte_id": "2023-CH"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q57",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H23",
+      "fonte_id": "2023-CH"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q58",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H2",
+      "fonte_id": "2023-CH"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q59",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H3",
+      "fonte_id": "2023-CH"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q60",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H22",
+      "fonte_id": "2023-CH"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q61",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H16",
+      "fonte_id": "2023-CH"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q62",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H7",
+      "fonte_id": "2023-CH"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q63",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H11",
+      "fonte_id": "2023-CH"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q64",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H27",
+      "fonte_id": "2023-CH"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q65",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H13",
+      "fonte_id": "2023-CH"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q66",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H15",
+      "fonte_id": "2023-CH"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q67",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H30",
+      "fonte_id": "2023-CH"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q68",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H26",
+      "fonte_id": "2023-CH"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q69",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H12",
+      "fonte_id": "2023-CH"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q70",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H15",
+      "fonte_id": "2023-CH"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q71",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H19",
+      "fonte_id": "2023-CH"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q72",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H20",
+      "fonte_id": "2023-CH"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q73",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H29",
+      "fonte_id": "2023-CH"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q74",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H9",
+      "fonte_id": "2023-CH"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q75",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H10",
+      "fonte_id": "2023-CH"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q76",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H6",
+      "fonte_id": "2023-CH"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q77",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H8",
+      "fonte_id": "2023-CH"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q78",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H27",
+      "fonte_id": "2023-CH"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q79",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H11",
+      "fonte_id": "2023-CH"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q80",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H22",
+      "fonte_id": "2023-CH"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q81",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H12",
+      "fonte_id": "2023-CH"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q82",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H16",
+      "fonte_id": "2023-CH"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q83",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H28",
+      "fonte_id": "2023-CH"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q84",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H3",
+      "fonte_id": "2023-CH"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q85",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H14",
+      "fonte_id": "2023-CH"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q86",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H25",
+      "fonte_id": "2023-CH"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q87",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H7",
+      "fonte_id": "2023-CH"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q88",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H18",
+      "fonte_id": "2023-CH"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q89",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H30",
+      "fonte_id": "2023-CH"
+    },
+    {
+      "id_ref": "enem-2023-regular-d1-c1-q90",
+      "area_matriz": "CH",
+      "codigo_habilidade": "H4",
+      "fonte_id": "2023-CH"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q91",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H4",
+      "fonte_id": "2023-CN"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q92",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H3",
+      "fonte_id": "2023-CN"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q93",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H12",
+      "fonte_id": "2023-CN"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q94",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H7",
+      "fonte_id": "2023-CN"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q95",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H28",
+      "fonte_id": "2023-CN"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q96",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H26",
+      "fonte_id": "2023-CN"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q97",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H3",
+      "fonte_id": "2023-CN"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q98",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H28",
+      "fonte_id": "2023-CN"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q99",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H30",
+      "fonte_id": "2023-CN"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q100",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H20",
+      "fonte_id": "2023-CN"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q101",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H14",
+      "fonte_id": "2023-CN"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q102",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H24",
+      "fonte_id": "2023-CN"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q103",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H16",
+      "fonte_id": "2023-CN"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q104",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H25",
+      "fonte_id": "2023-CN"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q105",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H8",
+      "fonte_id": "2023-CN"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q106",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H11",
+      "fonte_id": "2023-CN"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q107",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H29",
+      "fonte_id": "2023-CN"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q108",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H6",
+      "fonte_id": "2023-CN"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q109",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H7",
+      "fonte_id": "2023-CN"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q110",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H17",
+      "fonte_id": "2023-CN"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q111",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H1",
+      "fonte_id": "2023-CN"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q112",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H1",
+      "fonte_id": "2023-CN"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q113",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H23",
+      "fonte_id": "2023-CN"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q114",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H17",
+      "fonte_id": "2023-CN"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q115",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H10",
+      "fonte_id": "2023-CN"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q116",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H9",
+      "fonte_id": "2023-CN"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q117",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H22",
+      "fonte_id": "2023-CN"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q118",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H18",
+      "fonte_id": "2023-CN"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q119",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H21",
+      "fonte_id": "2023-CN"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q120",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H5",
+      "fonte_id": "2023-CN"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q121",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H4",
+      "fonte_id": "2023-CN"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q122",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H6",
+      "fonte_id": "2023-CN"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q123",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H24",
+      "fonte_id": "2023-CN"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q124",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H20",
+      "fonte_id": "2023-CN"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q125",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H13",
+      "fonte_id": "2023-CN"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q126",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H2",
+      "fonte_id": "2023-CN"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q127",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H15",
+      "fonte_id": "2023-CN"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q128",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H2",
+      "fonte_id": "2023-CN"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q129",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H10",
+      "fonte_id": "2023-CN"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q130",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H12",
+      "fonte_id": "2023-CN"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q131",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H18",
+      "fonte_id": "2023-CN"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q132",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H21",
+      "fonte_id": "2023-CN"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q133",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H27",
+      "fonte_id": "2023-CN"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q134",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H29",
+      "fonte_id": "2023-CN"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q135",
+      "area_matriz": "CN",
+      "codigo_habilidade": "H19",
+      "fonte_id": "2023-CN"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q136",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H8",
+      "fonte_id": "2023-MT"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q137",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H27",
+      "fonte_id": "2023-MT"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q138",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H30",
+      "fonte_id": "2023-MT"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q139",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H24",
+      "fonte_id": "2023-MT"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q140",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H27",
+      "fonte_id": "2023-MT"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q141",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H28",
+      "fonte_id": "2023-MT"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q142",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H14",
+      "fonte_id": "2023-MT"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q143",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H5",
+      "fonte_id": "2023-MT"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q144",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H12",
+      "fonte_id": "2023-MT"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q145",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H9",
+      "fonte_id": "2023-MT"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q146",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H4",
+      "fonte_id": "2023-MT"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q147",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H16",
+      "fonte_id": "2023-MT"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q148",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H9",
+      "fonte_id": "2023-MT"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q149",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H11",
+      "fonte_id": "2023-MT"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q150",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H19",
+      "fonte_id": "2023-MT"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q151",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H20",
+      "fonte_id": "2023-MT"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q152",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H22",
+      "fonte_id": "2023-MT"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q153",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H17",
+      "fonte_id": "2023-MT"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q154",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H7",
+      "fonte_id": "2023-MT"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q155",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H12",
+      "fonte_id": "2023-MT"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q156",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H20",
+      "fonte_id": "2023-MT"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q157",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H25",
+      "fonte_id": "2023-MT"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q158",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H5",
+      "fonte_id": "2023-MT"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q159",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H23",
+      "fonte_id": "2023-MT"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q160",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H29",
+      "fonte_id": "2023-MT"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q162",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H19",
+      "fonte_id": "2023-MT"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q163",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H6",
+      "fonte_id": "2023-MT"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q165",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H8",
+      "fonte_id": "2023-MT"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q166",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H26",
+      "fonte_id": "2023-MT"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q167",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H18",
+      "fonte_id": "2023-MT"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q168",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H28",
+      "fonte_id": "2023-MT"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q169",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H2",
+      "fonte_id": "2023-MT"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q170",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H22",
+      "fonte_id": "2023-MT"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q171",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H3",
+      "fonte_id": "2023-MT"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q172",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H13",
+      "fonte_id": "2023-MT"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q173",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H10",
+      "fonte_id": "2023-MT"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q174",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H6",
+      "fonte_id": "2023-MT"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q175",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H21",
+      "fonte_id": "2023-MT"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q176",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H2",
+      "fonte_id": "2023-MT"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q177",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H15",
+      "fonte_id": "2023-MT"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q178",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H15",
+      "fonte_id": "2023-MT"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q179",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H1",
+      "fonte_id": "2023-MT"
+    },
+    {
+      "id_ref": "enem-2023-regular-d2-c7-q180",
+      "area_matriz": "MT",
+      "codigo_habilidade": "H30",
+      "fonte_id": "2023-MT"
+    }
+  ]
+}
