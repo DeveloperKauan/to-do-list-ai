@@ -1,0 +1,29 @@
+{
+  "schema": "prepara.inventario-caderno-documental.v1",
+  "prova": "unb",
+  "edicao_ingresso": "2027.2",
+  "titulo": "Vestibular UnB 2027.2 · Conhecimentos II (1º dia)",
+  "recorte": "Caderno de Conhecimentos II, identificado como do primeiro dia no índice do Cebraspe.",
+  "somente_consulta_documental": true,
+  "observado_no_caderno": {
+    "paginas_pdf": 11,
+    "posicoes_numeradas": 100,
+    "formatos_explicitos": {
+      "B": 1,
+      "C": 6,
+      "D": 1
+    },
+    "outras_posicoes_sem_classificacao_neste_inventario": 92
+  },
+  "nota": "A contagem vem da numeração impressa; não equivale a questões disponíveis para praticar ou corrigir. Não há vínculo validado com a chave nesta ficha.",
+  "fontes": [
+    {
+      "papel": "indice_oficial",
+      "url": "https://www.cebraspe.org.br/vestibulares/vestunb_27/"
+    },
+    {
+      "papel": "caderno_oficial",
+      "url": "https://cdn.cebraspe.org.br/vestibulares/vestunb_27/arquivos/0FFAB2B49EEFE17D20328B50800D59C6A2A276768CD237DD272D27A632C3670B.pdf"
+    }
+  ]
+}
