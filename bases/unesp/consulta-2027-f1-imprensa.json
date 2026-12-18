@@ -1,0 +1,25 @@
+{
+  "schema": "prepara.inventario-caderno-documental.v1",
+  "prova": "unesp",
+  "edicao_ingresso": "2027",
+  "titulo": "Vestibular Unesp 2027 · 1ª fase (caderno de imprensa)",
+  "recorte": "Prova de Conhecimentos Gerais do processo VNSP2514, na versão divulgada à imprensa pela Vunesp.",
+  "somente_consulta_documental": true,
+  "observado_no_caderno": {
+    "fase": 1,
+    "data_aplicacao": "2026-11-22",
+    "versao_publicada": "Divulgação à imprensa",
+    "posicoes_numeradas": 90
+  },
+  "nota": "A contagem se limita ao caderno publicado. A Vunesp distingue essa divulgação da versão individual da prova. Esta ficha não inclui equivalências, não avalia etiquetas e não habilita exercícios nem correção.",
+  "fontes": [
+    {
+      "papel": "indice_oficial",
+      "url": "https://www.vunesp.com.br/VNSP2514"
+    },
+    {
+      "papel": "caderno_oficial",
+      "url": "https://documento.vunesp.com.br/documento/stream/ODA3NTIxNQ%3d%3d"
+    }
+  ]
+}

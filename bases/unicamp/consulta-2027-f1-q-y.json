@@ -1,0 +1,26 @@
+{
+  "schema": "prepara.inventario-caderno-documental.v1",
+  "prova": "unicamp",
+  "edicao_ingresso": "2027",
+  "titulo": "Vestibular Unicamp 2027 · 1ª fase (Q e Y)",
+  "recorte": "Um único caderno da primeira fase, publicado pela Comvest com a identificação Q e Y.",
+  "somente_consulta_documental": true,
+  "observado_no_caderno": {
+    "fase": 1,
+    "data_aplicacao": "2026-10-18",
+    "versao_publicada": "Q e Y",
+    "paginas_pdf": 25,
+    "posicoes_numeradas": 72
+  },
+  "nota": "As 72 posições pertencem ao documento Q e Y e não são contadas duas vezes. Outras versões e equivalências não integram esta ficha. Ela não avalia etiquetas e não habilita exercícios nem correção.",
+  "fontes": [
+    {
+      "papel": "indice_oficial",
+      "url": "https://www.comvest.unicamp.br/ingresso-2027/vestibular-2027/"
+    },
+    {
+      "papel": "caderno_oficial",
+      "url": "https://www.comvest.unicamp.br/vest2027/F1/F1_2027_Q_Y.pdf"
+    }
+  ]
+}
