@@ -1,0 +1,27 @@
+{
+  "schema": "prepara.inventario-caderno-indexado.v1",
+  "prova": "uel",
+  "edicao_ingresso": "2027",
+  "titulo": "Vestibular UEL 2027 · Conhecimentos Gerais (1º dia)",
+  "recorte": "Prova objetiva de Conhecimentos Gerais, Inglês Tipo 1. Redação e segundo dia não fazem parte da ficha.",
+  "somente_consulta_documental": true,
+  "data_aplicacao": "2026-10-18",
+  "caderno": {
+    "dia": 1,
+    "tipo": 1,
+    "idioma": "Inglês",
+    "verificacao": "listado_no_indice_oficial"
+  },
+  "cobertura": {
+    "posicoes_no_gabarito_definitivo": 60,
+    "origem_da_contagem": "texto_indexado",
+    "vinculo_por_posicao_validado": false
+  },
+  "nota": "O caderno consta no índice oficial da COPS, mas o arquivo não foi conferido. A contagem vem do texto indexado do gabarito definitivo, sem cruzamento com o caderno.",
+  "fontes": [
+    {
+      "papel": "indice_oficial",
+      "url": "https://www.cops.uel.br/v2/ProvasGabaritos/DivulgacaoProvasGabaritos1DiaVestibularDefinitivo/Selecao/400/Atividade/21824"
+    }
+  ]
+}
