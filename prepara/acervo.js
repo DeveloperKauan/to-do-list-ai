@@ -51,7 +51,7 @@ function formulario(facetas, consulta, pesquisar) {
   const form = el('form', 'consulta panel');
   // HTML constante e ícones do projeto. Todo valor do catálogo é inserido como texto.
   form.innerHTML = '<div class="linhaBusca"><label class="search">' + icon('search') +
-    '<input type="search" aria-label="Buscar nas provas" name="q" maxlength="200" autocomplete="off" ' +
+    '<input type="search" aria-label="Buscar referências" name="q" maxlength="200" autocomplete="off" ' +
     'placeholder="Assunto ou habilidade"></label><button class="btn primary">Buscar</button></div>';
   form.elements.q.value = consulta.get('q') || '';
   const resumo = el('details'), extras = el('div', 'refinar');
@@ -64,7 +64,7 @@ function formulario(facetas, consulta, pesquisar) {
   const acoes = el('div', 'between');
   acoes.append(el('button', 'btn soft small', 'Aplicar filtros'),
     botao('Limpar filtros', () => pesquisar(new URLSearchParams()), 'plain small'));
-  resumo.append(el('summary', '', 'Filtrar questões' + (n ? ' (' + n + ')' : '')), extras, acoes);
+  resumo.append(el('summary', '', 'Filtrar referências' + (n ? ' (' + n + ')' : '')), extras, acoes);
   form.append(resumo);
   form.addEventListener('submit', e => {
     e.preventDefault();
@@ -79,18 +79,18 @@ function resultado(o, abrir) {
   const card = el('article', 'panel ficha');
   const n = el('span', 'numero', 'Q' + o.numero);
   const rotulo = el('div');
-  rotulo.append(el('small', '', 'Enem ' + o.edicao + ' · ' + o.dia + 'º dia'), el('h3', '', o.assunto));
+  rotulo.append(el('small', '', 'Enem ' + o.edicao + ' · ' + o.dia + 'º dia' + (o.idioma ? ' · ' + o.idioma : '')), el('h3', '', o.assunto));
   const topo = el('div', 'row');
   topo.append(n, rotulo);
-  const acao = el('a', 'btn plain small', 'Ver questão');
+  const acao = el('a', 'btn plain small', 'Ver referência');
   acao.href = '#questoes/' + o.id;
-  acao.setAttribute('aria-label', 'Ver questão · ' + titulo(o));
+  acao.setAttribute('aria-label', 'Ver referência · ' + titulo(o));
   acao.addEventListener('click', e => {
     if (!e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) abrir(o);
   });
   acao.insertAdjacentHTML('beforeend', icon('arrow-right'));
   const base = el('div', 'between');
-  base.append(el('small', '', o.disciplina), acao);
+  base.append(el('small', '', o.disciplina + ' · Só consulta'), acao);
   card.append(topo, el('p', '', o.habilidade), base);
   return card;
 }
@@ -125,9 +125,9 @@ export function criarAcervo() {
   function listar() {
     const { itens, total, proximo, facetas } = buscar(indice, consulta, cursor);
     const cab = el('div', 'entreTitulo');
-    cab.innerHTML = '<h1>Questões de <em>vestibular</em></h1>' + mascot;
+    cab.innerHTML = '<h1>Consultar questões do <em>Enem</em></h1>' + mascot;
     const contexto = el('p', '', 'Enem ' + [...indice.edicoes].reverse().join(', ').replace(/, ([^,]*)$/, ' e $1') +
-      '. Cadernos azuis: 1º e 2º dias da aplicação nacional regular de 2017 a 2026. Os rótulos de assunto e habilidade são sugestões do Prepara, não da banca.');
+      '. Cadernos azuis dos 1º e 2º dias da aplicação nacional regular. Só consulta: abra o PDF oficial para ler a questão. Não há resolução nem correção aqui. Inglês e espanhol têm referências separadas; na prova, você escolhe um idioma. Assunto e habilidade são sugestões do Prepara, não da banca.');
     contexto.className = 'acervoContexto';
     const painel = el('div', 'consultaLayout'), respostas = el('section', 'respostas');
     function pesquisar(params) {
@@ -137,14 +137,14 @@ export function criarAcervo() {
       listar();
     }
     painel.append(formulario(facetas, consulta, pesquisar), respostas);
-    const contagem = el('h2', '', total === 1 ? '1 questão' : total.toLocaleString('pt-BR') + ' questões');
+    const contagem = el('h2', '', total === 1 ? '1 referência' : total.toLocaleString('pt-BR') + ' referências');
     contagem.setAttribute('role', 'status');
     const grade = el('div', 'fichas');
     let foco = contagem;
     respostas.append(contagem);
     if (!total) {
       respostas.append(el('p', '', 'Tente outro assunto ou retire um filtro.'),
-        botao('Ver todas as questões', () => pesquisar(new URLSearchParams()), 'soft'));
+        botao('Ver todas as referências', () => pesquisar(new URLSearchParams()), 'soft'));
     } else {
       respostas.append(el('small', '', (cursor+1) + '–' + (cursor+itens.length) + ' de ' + total));
     }
@@ -183,7 +183,7 @@ export function criarAcervo() {
     const corpo = el('div', 'treinoLayout'), painel = el('section', 'panel treino');
     painel.append(el('small', '', o.disciplina + ' · ' + o.assunto), el('h2', '', o.habilidade),
       el('small', '', 'Classificação sugerida pelo Prepara'),
-      el('p', '', 'Leia e responda no caderno. O acervo ainda não corrige a sua resposta.'));
+      el('p', '', 'Só consulta: o enunciado, as alternativas e as imagens, quando houver, estão no PDF do caderno oficial. Esta ficha não tem dicas, resolução nem correção.'));
     const busca = new URLSearchParams(consulta);
     busca.set('edicao', o.edicao);
     busca.set('disciplina', o.disciplina);
@@ -191,7 +191,7 @@ export function criarAcervo() {
     // Não sugerir “mesma habilidade” nem salvar histórico. Este lote só tem etiquetas sugeridas.
     const extra = buscar(indice, busca).itens.find(x => !vistas.has(x.id));
     if (extra) {
-      const link = el('a', 'btn soft full', 'Ver outra do mesmo assunto');
+      const link = el('a', 'btn soft full', 'Consultar outra referência do assunto');
       link.href = '#questoes/' + extra.id;
       link.addEventListener('click', e => {
         if (!e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) {
@@ -215,9 +215,9 @@ export function criarAcervo() {
     }
     const item = indice.itens.find(x => x.id === id);
     if (item) return mostrar(item);
-    const p = el('p', '', 'Esta questão não está no acervo atual.');
+    const p = el('p', '', 'Esta referência não está no acervo atual.');
     p.setAttribute('role', 'alert');
-    raiz.replaceChildren(el('h1', '', 'Questão indisponível'), p,
+    raiz.replaceChildren(el('h1', '', 'Referência indisponível'), p,
       botao('Voltar à busca', () => { location.hash = 'questoes'; }, 'outline'));
     focar(p);
   }
