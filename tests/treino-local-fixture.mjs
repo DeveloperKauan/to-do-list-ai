@@ -30,7 +30,11 @@ const registros=questoes.map(q=>({id:q.id,ocorrencia:q.ocorrencia,versao:q.versa
  fonteCorrecao:'https://example.invalid/fixture',resolucao:'revisada',
  solucao:'Explicação sintética não entregue neste recorte',segundos:q.segundos}));
 const prefixo='/v1/local/treino/';
-const rotas=Object.freeze(['iniciar','consultar','retomar','terminal','abrir','terminar'].map(r=>prefixo+r));
+// Somente nesta casca loopback sintética. Green continua sem motivo na UI;
+// estas duas ações não fazem parte da API real ou de ajuda pré-resposta.
+const rotas=Object.freeze(['iniciar','consultar','retomar','terminal','abrir','terminar',
+ 'motivo-pulo','motivo-pulo/consultar'].map(r=>prefixo+r));
+const motivoPuloFixture='nao-estudei-conteudo';
 const uuid=x=>typeof x==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(x);
 const pos=x=>Number.isSafeInteger(x)&&x>=0&&x<20;
 class FalhaFixture extends Error{
@@ -82,6 +86,58 @@ export function criarLaboratorioTreinoFixture({tentativas,chavePrivada,autorizar
  }
  function consultar(dono,id){
   const t=tentativas.consultarTreino(dono,id);verificarTreino(t);return t;
+ }
+ // O leitor terminal continua privado e a política vigente é a mesma
+ // do treino/resultado. Não aceitar trio, identidade de aluno ou referência
+ // de ocorrência do corpo: confirmar pelo recibo/posição da autoridade.
+ function puloParaMotivo(dono,b){
+  const t=tentativas.consultarTreino(dono,b.treinoId);
+  if(!t||t.lote!==versaoLote)negar(404,'motivo_indisponivel');
+  const fila=verificarTreino(t);
+  const r=tentativas.consultarTerminalTreino(dono,b.treinoId,b.posicao,b.recibo);
+  if(!r||r.treinoId!==b.treinoId||r.lote!==versaoLote||r.posicao!==b.posicao||
+    r.recibo!==b.recibo||r.tipo!=='pulo'||r.correcao!==null||!r.item||!fila[b.posicao])
+   negar(404,'motivo_indisponivel');
+  if(chave(r.item)!==chave(fila[b.posicao])||
+    !permitirRef(r.item,'treino')||!permitirRef(r.item,'resultado'))negar(409,'motivo_indisponivel');
+  return r;
+ }
+ // O writer canônico retorna objetos simples. Copiar somente propriedades
+ // próprias, enumeráveis e de dados, com shape exato; nunca ler getters,
+ // aceitar protótipo alternativo ou perder chaves ocultas/símbolos.
+ function dadosExatos(o,campos){
+  if(!o||typeof o!=='object'||Object.getPrototypeOf(o)!==Object.prototype)return null;
+  if(Reflect.ownKeys(o).length!==campos.length)return null;
+  const dados=Object.create(null);
+  for(const c of campos){
+   const d=Object.getOwnPropertyDescriptor(o,c);
+   if(!d||!d.enumerable||!Object.hasOwn(d,'value'))return null;
+   dados[c]=d.value;
+  }
+  return dados;
+ }
+ function motivoDTO(gravar,r,pulo,ms){
+  if(!permitirRef(pulo.item,'treino')||!permitirRef(pulo.item,'resultado'))negar(409,'motivo_indisponivel');
+  const simples=dadosExatos(r,['situacao']);
+  if(simples){
+   if(simples.situacao==='indisponivel')negar(404,'motivo_indisponivel');
+   if(!gravar&&simples.situacao==='sem_registro_de_motivo'){
+    // Ausência de registro NÃO é um motivo null, salvo ou conteúdo estudado.
+    return {fixture:true,situacao:'sem_registro_de_motivo'};
+   }
+   negar(409,'motivo_indisponivel');
+  }
+  const evid=dadosExatos(r,['situacao','terminal','terminou','motivo']);
+  const t=evid&&dadosExatos(evid.terminal,['posicao','recibo','tipo','item']);
+  const item=t&&dadosExatos(t.item,['id','versao','ocorrencia']);
+  if(!evid||!(gravar?['registrada','repetida'].includes(evid.situacao):evid.situacao==='confirmado')||
+    evid.motivo!==motivoPuloFixture||!t||t.tipo!=='pulo'||t.posicao!==pulo.posicao||
+    t.recibo!==pulo.recibo||!item||item.id!==pulo.item.id||
+    item.versao!==pulo.item.versao||item.ocorrencia!==pulo.item.ocorrencia||
+    !Number.isSafeInteger(evid.terminou)||evid.terminou<0||evid.terminou>ms)
+   negar(409,'motivo_indisponivel');
+  // Whitelist: não expor terminal, horário, recibo, resposta ou histórico.
+  return {fixture:true,situacao:evid.situacao,motivo:motivoPuloFixture};
  }
  function atividade(t){
   const r=t.atual;
@@ -139,6 +195,19 @@ export function criarLaboratorioTreinoFixture({tentativas,chavePrivada,autorizar
       negar(409,'terminal_indisponivel');
     // Whitelist do leitor canônico, sem fornecer enunciado, alternativa ou explicação.
     return {fixture:true,situacao:'terminal_confirmado',terminal:r};
+   }
+   if(acao==='motivo-pulo'||acao==='motivo-pulo/consultar'){
+    const gravar=acao==='motivo-pulo';
+    apenas(b,gravar?['treinoId','posicao','recibo','motivo']:['treinoId','posicao','recibo']);
+    validar(uuid(b.treinoId)&&pos(b.posicao)&&uuid(b.recibo)&&(!gravar||b.motivo===motivoPuloFixture));
+    // Writer legado/sem schema opt-in compatível continua com os seis
+    // métodos anteriores; não inventar leitura, capacidade ou novo registro.
+    if(typeof tentativas.registrarMotivoPuloTreino!=='function'||
+      typeof tentativas.consultarMotivoPuloTreino!=='function')negar(409,'motivo_indisponivel');
+    const pulo=puloParaMotivo(dono,b);
+    const r=gravar?tentativas.registrarMotivoPuloTreino(dono,b.treinoId,b.posicao,b.recibo,b.motivo,ms):
+      tentativas.consultarMotivoPuloTreino(dono,b.treinoId,b.posicao,b.recibo);
+    return motivoDTO(gravar,r,pulo,ms);
    }
    if(acao==='abrir'){
     apenas(b,['treinoId','posicao','operacao']);

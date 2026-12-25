@@ -17,7 +17,7 @@ from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
 
 PINS = {
-    "tests/treino-local-fixture.mjs": "9f984d0082f1743bf3946baa7233a455ce9cc157",
+    "tests/treino-local-fixture.mjs": "d27d5e09283254acc99c73115686d31c0c1378e1",
     "tests/treino-api-local.test.mjs": "099e8a40c8df5ec72100fdd7ab77e27a4a5404ba",
     "servidor/tentativas.mjs": "601f30d83b6c0f32a72bc28e6b5a3a825baaed37",
     "servidor/api.mjs": "9e3cc78c1a3276dff34b779416f55e093283645f",

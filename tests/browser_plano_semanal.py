@@ -68,10 +68,16 @@ def status(pg, texto):
 
 
 def abrir(pg, do_painel=False):
+    # O link Planejar existe também no header de outras rotas. Aguarde o
+    # render do Painel, não só o hash, antes de focar/ativar o link novo.
+    pg.wait_for_url('**/#painel')
+    expect(pg.locator('main h1')).to_have_text('Bora estudar?')
+    expect(nav(pg, 'Painel')).to_have_attribute('aria-current', 'page')
     if do_painel:
         pg.get_by_role('link', name='Planejar minha semana', exact=True).press('Enter')
     else:
         nav(pg, 'Planejar').press('Enter')
+    pg.wait_for_url('**/#planejar')
     expect(pg.locator('main h1')).to_have_text('Planeje sua semana.')
     expect(pg.locator('main h1')).to_be_focused()
     assert pg.url.endswith('#planejar')
@@ -421,7 +427,8 @@ if __name__ == '__main__':
                         assert all(u.startswith(origem) and '/v1/' not in u and m == 'GET' for u,m in requests), requests
                         print(ensaio.__name__, largura, 'ok', flush=True)
                     except Exception:
-                        print('Falhou', ensaio.__name__, largura, erros, pg.locator('main').inner_text()[:500], flush=True)
+                        print('Falhou', ensaio.__name__, largura, pg.url.split('#')[-1], erros,
+                            pg.locator('main').inner_text()[:500], flush=True)
                         raise
                     finally:
                         ctx.close()
