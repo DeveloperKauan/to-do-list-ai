@@ -1579,6 +1579,10 @@ dialog h2 {
   .actions {
     flex-direction: column-reverse;
   }
+  /* Na demonstração, a ordem de foco é Dica → Conferir; mantenha-a visual. */
+  #answer .actions {
+    flex-direction: column;
+  }
   .actions .primary {
     width: 100%;
   }
