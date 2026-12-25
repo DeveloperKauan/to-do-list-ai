@@ -78,8 +78,8 @@ export function home(resume, firstDraft = false) {
    [
      'questoes',
      'layers',
-     'Consulte as provas do Enem',
-     'Filtre por ano, assunto ou habilidade e abra o caderno oficial na página certa.',
+     'Consulte as provas do Enem e do Provão',
+     'Localize referências por edição, caderno ou tema e abra o PDF oficial na página certa.',
    ],
    [
      'redacao',
