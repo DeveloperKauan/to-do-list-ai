@@ -1,6 +1,6 @@
 import { report } from './report.js';
 import { subjects, topics, bank, questions, essayTopic } from './demo.js';
-import { state, diagnostic, overview, persistent, correct, tentativaHistorica } from './state.js';
+import { state, diagnostic, overview, persistent, correct, tentativaHistorica, escolhaValida, rascunhoObjeto } from './state.js';
 import { action, link, icon, mascot, safe, kicker, tutorButton, retomarPraticas } from './ui.js';
 const title = (tag, t, desc, i) => `<div class="intro">${kicker(tag, i)}<h1>${t}</h1><p>${desc}</p></div>`;
 const date = (t) => new Date(t).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' });
@@ -30,21 +30,21 @@ export function hasFirstDiagnosticDraft() {
   if (state.run.length || state.pending) return false;
   const q = diagnostic[0];
   const draft = state.drafts['exam:' + q.id];
-  return !!draft && (draft.hint === true || (Number.isInteger(draft.choice) && draft.choice >= 0 && draft.choice < q.choices.length));
+  return !!draft && (draft.hint === true || escolhaValida(q, draft.choice));
 }
 // Somente rascunhos de prática livre em exemplos conhecidos. Abrir uma
 // questão cria {}, não sinaliza retomada. A ajuda continua registrada ao ocultá-la.
-function praticaEmAndamento(q) {
+export function praticaEmAndamento(q) {
   const chave = 'practice:' + q.id;
   if (!Object.hasOwn(state.drafts, chave)) return false;
   const d = state.drafts[chave];
-  if (!d || typeof d !== 'object' || Array.isArray(d)) return false;
-  const escolhaValida = Number.isInteger(d.choice) && d.choice >= 0 && d.choice < q.choices.length;
-  if (d.choice != null && !escolhaValida) return false;
+  if (!rascunhoObjeto(d)) return false;
+  const temEscolha = escolhaValida(q, d.choice);
+  if (d.choice != null && !temEscolha) return false;
   if (d.hint !== undefined && typeof d.hint !== 'boolean') return false;
   if (d.showHint !== undefined && typeof d.showHint !== 'boolean') return false;
   if (d.showHint === true && d.hint !== true) return false;
-  return d.hint === true || escolhaValida;
+  return d.hint === true || temEscolha;
 }
 export function praticasEmAndamento() {
   // Ordem estável do catálogo, nunca uma suposição sobre a mais recente.
