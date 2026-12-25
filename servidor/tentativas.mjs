@@ -4,12 +4,20 @@ import {DatabaseSync} from 'node:sqlite';
 
 // Somente um arquivo local, em diretório privado do processo. Sem replicação.
 export function abrirTentativas(caminho) {
-  return abrir(caminho,false);
+  return abrir(caminho,false,false);
 }
 
-// A única fábrica de homologação não escreve no disco.
+// A fábrica de homologação não escreve no disco.
 export function abrirTentativasEfemeras() {
-  return abrir(':memory:',true);
+  return abrir(':memory:',true,false);
+}
+
+// Opt-in interno; não ligar aos endpoints existentes antes da integração.
+export function abrirTentativasComTreino(caminho) {
+  return abrir(caminho,false,true);
+}
+export function abrirTentativasComTreinoEfemeras() {
+  return abrir(':memory:',true,true);
 }
 
 function verificarArquivo(caminho) {
@@ -25,7 +33,7 @@ function verificarArquivo(caminho) {
   }
 }
 
-function abrir(caminho, efemero) {
+function abrir(caminho, efemero, treino) {
   if (!efemero) verificarArquivo(caminho);
   const db = new DatabaseSync(caminho);
 
@@ -40,6 +48,35 @@ function abrir(caminho, efemero) {
         UNIQUE (dono, operacao)
       ) STRICT;
       CREATE INDEX IF NOT EXISTS tentativa_por_dono_e_data ON tentativas (dono, aberta);
+    `);
+    if (!treino && db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name IN ('treino_sessoes','treino_etapas') LIMIT 1").get())
+      throw new TypeError('Arquivo com sessão de treino exige a fábrica opt-in');
+    if (treino) db.exec(`
+      BEGIN IMMEDIATE;
+      -- Sessão de treino opt-in, na mesma autoridade das tentativas.
+      CREATE TABLE IF NOT EXISTS treino_sessoes (
+        treino TEXT PRIMARY KEY, dono TEXT NOT NULL, operacao TEXT NOT NULL,
+        lote TEXT NOT NULL, plano TEXT NOT NULL, ordem TEXT NOT NULL,
+        cursor INTEGER NOT NULL DEFAULT 0, total INTEGER NOT NULL,
+        estado TEXT NOT NULL DEFAULT 'ativo', criada INTEGER NOT NULL,
+        UNIQUE (dono, operacao),
+        CHECK (total > 0 AND cursor >= 0 AND cursor <= total),
+        CHECK ((estado = 'ativo' AND cursor < total) OR
+               (estado = 'concluido' AND cursor = total))
+      ) STRICT;
+      CREATE UNIQUE INDEX IF NOT EXISTS treino_ativo_por_dono
+        ON treino_sessoes (dono) WHERE estado = 'ativo';
+      CREATE TABLE IF NOT EXISTS treino_etapas (
+        treino TEXT NOT NULL, posicao INTEGER NOT NULL, recibo TEXT NOT NULL UNIQUE,
+        operacao_abertura TEXT NOT NULL, terminal TEXT, operacao_terminal TEXT,
+        terminou INTEGER,
+        PRIMARY KEY (treino, posicao), UNIQUE (treino, operacao_terminal),
+        CHECK (posicao >= 0),
+        CHECK ((terminal IS NULL AND operacao_terminal IS NULL AND terminou IS NULL)
+            OR (terminal IN ('resposta','pulo') AND operacao_terminal IS NOT NULL
+                AND terminou IS NOT NULL))
+      ) STRICT;
+      COMMIT;
     `);
   } catch (e) {
     db.close();
@@ -57,8 +94,32 @@ function abrir(caminho, efemero) {
     WHERE dono = ? AND recibo = ? AND digest IS NULL
   `);
   const limpar = db.prepare('DELETE FROM tentativas WHERE aberta < ?');
-  function atomico(acao) {
-    db.exec('BEGIN IMMEDIATE');
+  const treinoPorOperacao = treino ? db.prepare('SELECT * FROM treino_sessoes WHERE dono = ? AND operacao = ?') : null;
+  const treinoPorId = treino ? db.prepare('SELECT * FROM treino_sessoes WHERE dono = ? AND treino = ?') : null;
+  const treinoAtivo = treino ? db.prepare("SELECT * FROM treino_sessoes WHERE dono = ? AND estado = 'ativo'") : null;
+  const inserirTreino = treino ? db.prepare(`
+    INSERT INTO treino_sessoes (treino,dono,operacao,lote,plano,ordem,total,criada)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)`) : null;
+  const etapaPorPosicao = treino ? db.prepare('SELECT * FROM treino_etapas WHERE treino = ? AND posicao = ?') : null;
+  const etapasDoTreino = treino ? db.prepare('SELECT * FROM treino_etapas WHERE treino = ? ORDER BY posicao') : null;
+  const etapaPorRecibo = treino ? db.prepare('SELECT * FROM treino_etapas WHERE recibo = ?') : null;
+  const etapaPorTerminal = treino ? db.prepare('SELECT * FROM treino_etapas WHERE treino = ? AND operacao_terminal = ?') : null;
+  const vincularEtapa = treino ? db.prepare(`
+    INSERT INTO treino_etapas (treino,posicao,recibo,operacao_abertura)
+    VALUES (?, ?, ?, ?)`) : null;
+  const marcarTerminal = treino ? db.prepare(`
+    UPDATE treino_etapas SET terminal=?,operacao_terminal=?,terminou=?
+    WHERE treino=? AND posicao=? AND recibo=? AND terminal IS NULL`) : null;
+  const avancarTreino = treino ? db.prepare(`
+    UPDATE treino_sessoes SET cursor=cursor+1, estado=CASE
+      WHEN cursor+1=total THEN 'concluido' ELSE 'ativo' END
+    WHERE dono=? AND treino=? AND cursor=? AND estado='ativo'`) : null;
+  const vinculoAntes = treino ? db.prepare(`
+    SELECT 1 FROM treino_etapas e JOIN tentativas t ON t.recibo=e.recibo
+    WHERE t.aberta < ? LIMIT 1`) : null;
+  const treinoAntes = treino ? db.prepare('SELECT 1 FROM treino_sessoes WHERE criada < ? LIMIT 1') : null;
+  function transacao(inicio,acao) {
+    db.exec(inicio);
     try {
       const r = acao();
       db.exec('COMMIT');
@@ -68,34 +129,214 @@ function abrir(caminho, efemero) {
       throw e;
     }
   }
+  const atomico=acao=>transacao('BEGIN IMMEDIATE',acao);
+  const leitura=acao=>transacao('BEGIN',acao);
+  // Os métodos avulsos e os novos métodos de treino compartilham estas
+  // operações internas. Não há transação aninhada nem segundo escritor.
+  function emitirDentro(dono, operacao, lote, {id,versao,ocorrencia}, agora) {
+    const anterior = pelaOperacao.get(dono, operacao);
+    if (anterior) return anterior;
+    if (contar.get(dono, agora - 86400000).n >= 100) return null;
+    const recibo = randomUUID();
+    inserir.run(recibo, dono, operacao, lote, id, versao, ocorrencia, agora);
+    return peloRecibo.get(dono, recibo);
+  }
+  function responderDentro(dono, recibo, avaliar) {
+    const anterior = peloRecibo.get(dono, recibo);
+    // Colaborador síncrono confiável, chamado sob a transação.
+    const nova = avaliar(anterior);
+    if (nova) {
+      const {digest, correcao, evento, agora} = nova;
+      const total = finalizar.run(digest, JSON.stringify(correcao), JSON.stringify(evento),
+        agora, dono, recibo).changes;
+      if (total !== 1) throw new Error('Não foi possível registrar a primeira resposta');
+    }
+    return peloRecibo.get(dono, recibo);
+  }
+
+  // Contrato interno opt-in: o chamador já validou identidade opaca,
+  // ocorrência/lote e a seleção da ordem. Nunca repassar corpos HTTP aqui.
+  const texto = (v,max=160) => typeof v==='string' && v.length>0 && v.length<=max && v.trim()===v;
+  const inteiro = (v,min,max) => Number.isSafeInteger(v) && v>=min && v<=max;
+  const campos = (v,cs) => v && Object.getPrototypeOf(v)===Object.prototype &&
+    Object.keys(v).length===cs.length && cs.every(c=>Object.hasOwn(v,c));
+  const exigir = ok => { if (!ok) throw new TypeError('Contrato interno de treino inválido'); };
+  const invariante = ok => { if (!ok) throw new Error('Treino inconsistente'); };
+  const mesmoItem = (t,o) => t && t.item===o.id && t.versao===o.versao && t.ocorrencia===o.ocorrencia;
+  function congelar(plano,ordem) {
+    exigir(campos(plano,['prova','edicao','trilha','segundos']) &&
+      texto(plano.prova) && inteiro(plano.edicao,2000,2100) && inteiro(plano.segundos,1,3600) &&
+      campos(plano.trilha,['disciplina','assunto','habilidade']) &&
+      Object.values(plano.trilha).every(v=>texto(v)) &&
+      Array.isArray(ordem) && ordem.length>0 && ordem.length<=20);
+    const ids=new Set();
+    let custo=0;
+    const registrada=[];
+    // map ignora buracos: exigir uma referência própria em cada posição.
+    for (let i=0;i<ordem.length;i++) {
+      exigir(Object.hasOwn(ordem,i));
+      const o=ordem[i];
+      exigir(campos(o,['id','versao','ocorrencia','segundos']) &&
+        [o.id,o.versao,o.ocorrencia].every(v=>texto(v)) && !ids.has(o.id) &&
+        inteiro(o.segundos,1,plano.segundos));
+      ids.add(o.id); custo+=o.segundos;
+      registrada.push({id:o.id, versao:o.versao, ocorrencia:o.ocorrencia, segundos:o.segundos});
+    }
+    exigir(custo<=plano.segundos);
+    return {
+      plano:JSON.stringify({prova:plano.prova,edicao:plano.edicao,
+        trilha:{disciplina:plano.trilha.disciplina,assunto:plano.trilha.assunto,
+          habilidade:plano.trilha.habilidade},segundos:plano.segundos}),
+      ordem:JSON.stringify(registrada)
+    };
+  }
+  function visao(r) {
+    if (!r) return null;
+    const plano=JSON.parse(r.plano), ordem=JSON.parse(r.ordem);
+    const resumo={respondidas:0,puladas:0,acertos:0,erros:0,semCorrecao:0};
+    let consumidos=0, atualRecibo=null;
+    const etapas=etapasDoTreino.all(r.treino);
+    invariante(ordem.length===r.total && r.cursor<=r.total &&
+      (etapas.length===r.cursor || etapas.length===r.cursor+1));
+    for (let i=0;i<etapas.length;i++) {
+      const e=etapas[i], t=peloRecibo.get(r.dono,e.recibo);
+      invariante(e.posicao===i && i<=r.cursor && i<r.total &&
+        t && t.lote===r.lote && mesmoItem(t,ordem[i]));
+      if (i===r.cursor) {
+        invariante(e.terminal===null && t.digest===null);
+        atualRecibo=e.recibo;continue;
+      }
+      if (e.terminal==='pulo') {
+        invariante(t.digest===null);resumo.puladas++;continue;
+      }
+      invariante(e.terminal==='resposta' && t.digest!==null && t.resultado!==null);
+      const corrigida=JSON.parse(t.resultado), evento=JSON.parse(t.evento);
+      invariante(corrigida && (
+        (corrigida.estado==='oficial' && typeof corrigida.acertou==='boolean') ||
+        (['pendente','revisão necessária'].includes(corrigida.estado) && corrigida.acertou===null)));
+      const {acertou}=corrigida;
+      // A projeção e o evento privado devem apontar para a mesma resposta.
+      invariante(evento && evento.tentativaId===e.recibo && evento.id===t.item &&
+        evento.versao===t.versao && evento.ocorrencia===t.ocorrencia &&
+        evento.acertou===acertou && evento.correcao===corrigida.estado);
+      resumo.respondidas++;consumidos+=ordem[i].segundos;
+      if (acertou===true) resumo.acertos++;
+      else if (acertou===false) resumo.erros++;
+      else resumo.semCorrecao++;
+    }
+    invariante(consumidos<=plano.segundos);
+    return {treinoId:r.treino, lote:r.lote, estado:r.estado, plano,
+      cursor:r.cursor,total:r.total,segundosRestantes:plano.segundos-consumidos,resumo,
+      atual:r.cursor===r.total ? null : {...ordem[r.cursor],recibo:atualRecibo}};
+  }
+  const retorno=(situacao,r,recibo=null)=>({situacao,treino:visao(r),recibo});
+
   return {
-    emitir(dono, operacao, lote, {id,versao,ocorrencia}, agora) {
+    emitir(dono, operacao, lote, ref, agora) {
       return atomico(() => {
-        const anterior = pelaOperacao.get(dono, operacao);
-        if (anterior) return anterior;
-        if (contar.get(dono, agora - 86400000).n >= 100) return null;
-        const recibo = randomUUID();
-        inserir.run(recibo, dono, operacao, lote, id, versao, ocorrencia, agora);
-        return peloRecibo.get(dono, recibo);
+        const anterior=treino ? pelaOperacao.get(dono,operacao) : null;
+        if (anterior && etapaPorRecibo.get(anterior.recibo))
+          throw new TypeError('Use a transição de treino vinculada');
+        return emitirDentro(dono, operacao, lote, ref, agora);
       });
     },
-    olhar: (dono, recibo) => peloRecibo.get(dono, recibo),
+    olhar(dono, recibo) {
+      const r=peloRecibo.get(dono,recibo);
+      return r && treino && etapaPorRecibo.get(recibo) ? null : r;
+    },
     responder(dono, recibo, avaliar) {
       return atomico(() => {
-        const anterior = peloRecibo.get(dono, recibo);
-        // Colaborador síncrono confiável, chamado sob a transação.
-        const nova = avaliar(anterior);
-        if (nova) {
-          const {digest, correcao, evento, agora} = nova;
-          const total = finalizar.run(digest, JSON.stringify(correcao), JSON.stringify(evento),
-            agora, dono, recibo).changes;
-          if (total !== 1) throw new Error('Não foi possível registrar a primeira resposta');
-        }
-        return peloRecibo.get(dono, recibo);
+        // Somente os novos recibos vinculados exigem a transição de sessão.
+        if (treino && peloRecibo.get(dono,recibo) && etapaPorRecibo.get(recibo))
+          throw new TypeError('Use a transição de treino vinculada');
+        return responderDentro(dono, recibo, avaliar);
       });
     },
+
+    ...(treino ? {
+      iniciarTreino(dono, operacao, lote, plano, ordem, agora) {
+        exigir([dono,operacao,lote].every(v=>texto(v)) && inteiro(agora,0,Number.MAX_SAFE_INTEGER));
+        const f=congelar(plano,ordem);
+        return atomico(()=>{
+          const anterior=treinoPorOperacao.get(dono,operacao);
+          if (anterior) return retorno(anterior.lote===lote && anterior.plano===f.plano &&
+            anterior.ordem===f.ordem ? 'repetida' : 'conflito',anterior);
+          const ativo=treinoAtivo.get(dono);
+          if (ativo) return retorno('treino_existente',ativo);
+          const id=randomUUID();
+          inserirTreino.run(id,dono,operacao,lote,f.plano,f.ordem,ordem.length,agora);
+          return retorno('iniciada',treinoPorId.get(dono,id));
+        });
+      },
+      consultarTreino(dono, treinoId) {
+        return leitura(()=>visao(treinoPorId.get(dono,treinoId)));
+      },
+      abrirAtividadeTreino(dono, treinoId, posicao, operacao, agora) {
+        exigir([dono,treinoId,operacao].every(v=>texto(v)) &&
+          inteiro(posicao,0,19) && inteiro(agora,0,Number.MAX_SAFE_INTEGER));
+        return atomico(()=>{
+          const t=treinoPorId.get(dono,treinoId);
+          if (!t) return retorno('indisponivel',null);
+          const antiga=etapaPorPosicao.get(treinoId,posicao);
+          if (antiga) return retorno(antiga.operacao_abertura===operacao ? 'repetida' :
+            'atividade_existente',t,antiga.recibo);
+          if (t.estado!=='ativo' || t.cursor!==posicao || agora<t.criada)
+            return retorno('conflito',t);
+          if (pelaOperacao.get(dono,operacao)) return retorno('conflito',t);
+          const item=JSON.parse(t.ordem)[posicao];
+          const aberta=emitirDentro(dono,operacao,t.lote,item,agora);
+          if (!aberta) return retorno('limite',t);
+          vincularEtapa.run(treinoId,posicao,aberta.recibo,operacao);
+          return retorno('aberta',t,aberta.recibo);
+        });
+      },
+      terminarAtividadeTreino(dono, treinoId, posicao, recibo, operacao, tipo, agora, avaliar) {
+        exigir([dono,treinoId,recibo,operacao].every(v=>texto(v)) && inteiro(posicao,0,19) &&
+          inteiro(agora,0,Number.MAX_SAFE_INTEGER) &&
+          ((tipo==='resposta' && typeof avaliar==='function') ||
+           (tipo==='pulo' && avaliar===undefined)));
+        return atomico(()=>{
+          const t=treinoPorId.get(dono,treinoId);
+          if (!t) return retorno('indisponivel',null);
+          const etapa=etapaPorPosicao.get(treinoId,posicao);
+          if (!etapa || etapa.recibo!==recibo) return retorno('conflito',t);
+          if (etapa.terminal!==null) {
+            if (etapa.terminal!==tipo || etapa.operacao_terminal!==operacao)
+              return retorno('conflito',t,recibo);
+            // O mesmo colaborador do servidor valida o compromisso da resposta.
+            // Reenviar uma operação não converte um corpo diferente em sucesso.
+            if (tipo==='resposta') {
+              const anterior=peloRecibo.get(dono,recibo);
+              invariante(anterior?.digest!==null && anterior?.digest!==undefined);
+              const confirmada=responderDentro(dono,recibo,avaliar);
+              invariante(confirmada.digest===anterior.digest);
+            }
+            return retorno('repetida',t,recibo);
+          }
+          if (etapaPorTerminal.get(treinoId,operacao) || t.estado!=='ativo' || t.cursor!==posicao)
+            return retorno('conflito',t);
+          const anterior=peloRecibo.get(dono,recibo);
+          invariante(anterior && anterior.digest===null);
+          if (agora<anterior.aberta) return retorno('conflito',t);
+          if (tipo==='resposta') {
+            const confirmada=responderDentro(dono,recibo,avaliar);
+            invariante(confirmada.digest!==null && confirmada.resultado!==null && confirmada.respondida===agora);
+          }
+          invariante(marcarTerminal.run(tipo,operacao,agora,treinoId,posicao,recibo).changes===1);
+          invariante(avancarTreino.run(dono,treinoId,posicao).changes===1);
+          // Qualquer falha na leitura do estado faz rollback de toda a transição.
+          return retorno('confirmada',treinoPorId.get(dono,treinoId),recibo);
+        });
+      }
+    } : {}),
     // Chamar por operação local autorizada, nunca por rota pública.
-    limparAntes: corte => limpar.run(corte).changes,
+    // A retenção da sessão opt-in precisa de política própria: não deixar
+    // vínculos órfãos. Tentativas avulsas mantêm o contrato existente.
+    limparAntes: corte => treino ? atomico(()=>{
+      if (vinculoAntes.get(corte) || treinoAntes.get(corte))
+        throw new TypeError('Retenção de treino ainda não configurada');
+      return limpar.run(corte).changes;
+    }) : limpar.run(corte).changes,
     fechar: () => db.close()
   };
 }
