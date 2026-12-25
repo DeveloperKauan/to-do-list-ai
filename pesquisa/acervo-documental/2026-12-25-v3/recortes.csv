@@ -1,0 +1,22 @@
+recorte;prova;edicao;ano_aplicacao;data_aplicacao;fase;dia;modalidade;variante;posicoes_nominais;apoios_privados;reservas;anulacoes;pendentes;raster_historico;texto_sem_raster;modo_indeterminado;por_aluno_EN_posicoes;por_aluno_EN_apoios;por_aluno_EN_reservas;por_aluno_EN_pendentes;por_aluno_ES_posicoes;por_aluno_ES_apoios;por_aluno_ES_reservas;por_aluno_ES_pendentes;ativos;fonte_oficial_indice
+ENEM-2026-D1-C1Azul;ENEM;2026;2026;;;1;regular nacional impresso;C1 Azul;95;95;0;0;0;95;0;0;90;90;0;;90;90;0;;0;https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/provas-e-gabaritos
+ENEM-2026-D2-C7Azul;ENEM;2026;2026;;;2;regular nacional impresso;C7 Azul;90;86;3;1;0;83;2;1;;;;;;;;;0;https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/provas-e-gabaritos
+ENEM-2025-D2-C7Azul;ENEM;2025;2025;;;2;regular nacional impresso;C7 Azul;90;75;12;3;0;75;0;0;;;;;;;;;0;https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/provas-e-gabaritos
+FUVEST-2025-F1-V1;FUVEST;2025;2024;;1;;regular;V1;90;79;11;0;0;79;0;0;;;;;;;;;0;https://www.fuvest.br/acervo-vestibular-2025/
+ENEM-2025-D1-C1Azul;ENEM;2025;2025;;;1;regular nacional impresso;C1 Azul;95;60;35;0;0;0;60;0;90;59;31;;90;56;34;;0;https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/provas-e-gabaritos
+FUVEST-2024-F1-V;FUVEST;2024;2023;2023-11-19;1;;regular;V;90;85;5;0;0;80;5;0;;;;;;;;;0;https://www.fuvest.br/acervo-vestibular-2024/
+ENEM-2022-D2-C7Azul;ENEM;2022;2022;;;2;regular nacional impresso;C7 Azul;90;70;19;1;0;70;0;0;;;;;;;;;0;https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/provas-e-gabaritos
+FUVEST-2023-F1-V;FUVEST;2023;2022;2022-12-04;1;;regular;V;90;86;4;0;0;86;0;0;;;;;;;;;0;https://www.fuvest.br/acervo-vestibular-2023/
+ENEM-2021-D2-C7Azul;ENEM;2021;2021;;;2;regular nacional impresso;C7 Azul;90;71;18;1;0;71;0;0;;;;;;;;;0;https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/provas-e-gabaritos/2021
+FUVEST-2022-F1-V;FUVEST;2022;2021;2021-12-12;1;;regular;V;90;53;36;1;0;0;53;0;;;;;;;;;0;https://www.fuvest.br/acervo-vestibular-2022/
+ENEM-2020-D2-C7Azul;ENEM;2020;2021;2021-01-24;;2;regular nacional impresso;C7 Azul;90;62;26;2;0;62;0;0;;;;;;;;;0;https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/provas-e-gabaritos/2020
+FUVEST-2021-F1-V;FUVEST;2021;2021;2021-01-10;1;;regular;V;90;72;18;0;0;45;27;0;;;;;;;;;0;https://www.fuvest.br/acervo-vestibular-2021/
+ENEM-2018-D2-C7Azul;ENEM;2018;2018;;;2;regular nacional impresso;C7 Azul;90;55;34;1;0;29;26;0;;;;;;;;;0;https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/provas-e-gabaritos
+FUVEST-2020-F1-V;FUVEST;2020;2019;2019-11-24;1;;regular;V;90;76;14;0;0;74;2;0;;;;;;;;;0;https://www.fuvest.br/acervo-vestibular-2020/
+ENEM-2017-D1-C1Azul;ENEM;2017;2017;;;1;regular nacional impresso;C1 Azul;95;75;20;0;0;54;21;0;90;72;18;;90;72;18;;0;https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/provas-e-gabaritos/2017
+FUVEST-2019-F1-V;FUVEST;2019;2018;2018-11-25;1;;regular;V;90;78;12;0;0;72;6;0;;;;;;;;;0;https://www.fuvest.br/acervo-vestibular-2019/
+ENEM-2024-D1-C1Azul;ENEM;2024;2024;;;1;regular nacional impresso;C1 Azul;95;86;9;0;0;82;4;0;90;81;9;0;90;84;6;0;0;https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/provas-e-gabaritos/2024
+FUVEST-2018-F1-Vimprensa;FUVEST;2018;2017;2017-11-26;1;;regular;V imprensa;90;61;29;0;0;28;33;0;;;;;;;;;0;https://www.fuvest.br/acervo-vestibular-2018/
+ENEM-2023-D1-C1Azul;ENEM;2023;2023;;;1;regular nacional impresso;C1 Azul;95;89;6;0;0;87;2;0;90;86;4;0;90;85;5;0;0;https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/provas-e-gabaritos/2023
+ENEM-2021-D1-C1Azul;ENEM;2021;2021;;;1;regular nacional impresso;C1 Azul;95;79;16;0;0;79;0;0;90;75;15;0;90;74;16;0;0;https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/provas-e-gabaritos/2021
+ENEM-2019-D1-C1Azul;ENEM;2019;2019;;;1;regular nacional impresso;C1 Azul;95;79;16;0;0;78;1;0;90;74;16;0;90;75;15;0;0;https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/provas-e-gabaritos/2019
