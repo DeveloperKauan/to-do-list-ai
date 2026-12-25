@@ -1,0 +1,13 @@
+# Prepara — snapshot documental de consulta (25/12/2026)
+
+**Rascunho de inventário; zero exercícios liberados.** Este diretório de revisão registra apenas metadados factuais de consulta. Não é o banco de questões, não é uma transcrição das provas e não altera o catálogo operacional nem a correção. Os 1.492 apoios privados indicados existem como rascunhos, não como material publicado ou autorizado ao aluno.
+
+O recorte provisório tem 20 cadernos/dias/fases de Enem e Fuvest, com 1.830 posições nominais: 1.492 apoios, 326 retenções editoriais, 10 anulações confirmadas e duas pendências (Enem 2024, dia 1, posição 2, inglês e espanhol). São 1.250 apoios com raster histórico, 241 com documentação textual sem raster individual comprovado, e um de modalidade indeterminada. Não presumir custódia atual de originais. 902 apoios são Enem e 590 Fuvest.
+
+Os idiomas do Enem dia 1 representam alternativas: 95 posições nominais no catálogo (5 inglês, 5 espanhol, 85 comuns), 90 por aluno. O Enem 2020 foi aplicado em 2021; edição e aplicação estão em colunas distintas. Nenhuma atualização posterior da ES2 de 2024 ou do Enem 2019 está neste snapshot; o Enem 2019 não foi incorporado. Não confundir este conjunto com os 1.839 localizadores do catálogo anterior, com outros vestibulares, alíneas discursivas ou contagens históricas.
+
+- `posicoes.csv`: identidade documental por edição/aplicação, etapa, variante, posição, idioma, página quando documentada e estado. A coluna consulta_metadados identifica a candidatura deste snapshot à consulta; não é permissão de reprodução. Vazio em página significa que não foi comprovada no recorte, e não ausência de questão.
+- `recortes.csv`: contagens por recorte e por idioma quando pertinente. Fonte é o índice institucional, não PDF ou registro individual. Nenhuma chave/resposta, enunciado, alternativa, imagem, letra, resolução, dado pessoal ou caminho interno está incluído.
+- `verificar.py`: verifica estrutura, valores permitidos, partição, fontes oficiais em nível de índice e zero aptidão. Não habilita publicação/autorização, integrações ou pontuação.
+
+Nenhuma reprodução, adaptação ou distribuição comercial de itens é autorizada por este inventário. O anúncio institucional do Inep de 18/11/2026 descreve os arquivos como disponíveis [para consulta](https://www.gov.br/inep/pt-br/centrais-de-conteudo/noticias/enem/enem-2026-inep-libera-para-consulta-gabaritos-e-cadernos-de-questoes-do-exame/); a disponibilidade pública do acervo não comprova o escopo de reutilização em produto. A montagem e eventual liberação dos exercícios exigem verificação independente dos direitos, custódia, variante/folha própria, acessibilidade, qualidade pedagógica e segurança. Não use este diretório para calcular nota.
