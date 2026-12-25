@@ -111,7 +111,7 @@ function render() {
     aula: () => lesson(context.l),
     questao: () => practice(context),
     diagnostico: () => practice(context),
-    progresso: progress,
+    progresso: () => progress(retornoHistorico),
     historico: () => context.attempt ? practice(context) : '<div class="narrow"><h1>Tentativa indisponível</h1><p role="alert">Este registro não está disponível nesta versão da demonstração. Nenhuma nova tentativa foi registrada.</p><a class="btn outline" href="#progresso">Voltar ao histórico</a></div>',
     redacao: writing,
   };

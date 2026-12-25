@@ -170,20 +170,23 @@ function linhaHistorico(a, n) {
   const titulo = topics[questions[a.id].topic].title, resultado = correct(a) ? 'Acerto' : 'Erro';
   return `<a class="item" href="#historico/${a.historicoId}" aria-label="Ver correção anterior · ${safe(titulo)} · Resposta ${n} · ${resultado}">${icon(correct(a) ? 'circle-check' : 'rotate-ccw')}<div>${safe(titulo)}<small>${resultado} · Resposta ${n}</small></div><small>${date(a.time)}</small></a>`;
 }
-export function progress() {
+export function progress(retornoHistorico = null) {
   const list = overview().filter((l) => l.last);
   const count = list.filter((l) => correct(l.last)).length;
   const notes = Object.entries(state.notes).filter(([id, n]) => topics[id] && n.trim());
+  // Ordem de registro, não timestamp (duas respostas podem ter a mesma hora).
+  const respostas = state.answers.map((a, i) => ({ a, n: i + 1 })).reverse();
+  const recentes = respostas.slice(0, 5), anteriores = respostas.slice(5);
+  // Um retorno da leitura da tentativa mais antiga deve revelar o link
+  // exato antes de o app restaurar o foco. Nenhum estado novo é persistido.
+  const voltarAAnterior = retornoHistorico !== null && anteriores.some(({ a }) =>
+    a.historicoId === retornoHistorico && tentativaHistorica(retornoHistorico) === a);
   return `${title('Desempenho', 'Seu progresso', 'Veja sua última tentativa em cada assunto e escolha o que retomar.', 'chart-no-axes-column')}
  <div class="layout"><div class="stack"><section class="panel"><h3>Assuntos praticados</h3>
  ${list.length ? `<p>${count} acertos nos ${list.length} assuntos praticados</p><progress value="${count}" max="${list.length}" aria-label="Assuntos com acerto"></progress>${focusList(list)}` : `<div class="empty">${mascot}<p>Responda ao diagnóstico para ver suas primeiras pistas.</p>${link('diagnostico', 'Começar')}</div>`}</section>
  ${notes.length ? `<section class="panel"><h3>Meu caderno</h3>${notes.map(([id, n]) => `<a class="item" href="#aula/${id}"><div><b>${topics[id].title}</b><p>${safe(n)}</p></div>${icon('arrow-up-right')}</a>`).join('')}</section>` : ''}
- </div><aside class="stack"><section class="panel">${kicker('Histórico', 'clock')}${stats()}${state.answers
-   .map((a, i) => ({ a, n: i + 1 }))
-   .slice(-5)
-   .reverse()
-   .map(({ a, n }) => linhaHistorico(a, n))
-   .join('')}${link('exemplos', 'Abrir questões de exemplo', 'arrow-right', 'plain')}</section>
+ </div><aside class="stack"><section class="panel">${kicker('Histórico', 'clock')}${stats()}${recentes.map(({ a, n }) => linhaHistorico(a, n)).join('')}
+ ${anteriores.length ? `<details id="historico-anteriores" ${voltarAAnterior ? 'open' : ''}><summary>Ver ${anteriores.length} ${anteriores.length === 1 ? 'resposta anterior' : 'respostas anteriores'}</summary>${anteriores.map(({ a, n }) => linhaHistorico(a, n)).join('')}</details>` : ''}${link('exemplos', 'Abrir questões de exemplo', 'arrow-right', 'plain')}</section>
  <section class="panel"><h3>Meus dados</h3>${remember()}${action('reset', 'Apagar progresso da demonstração', 'trash-2', 'plain')}</section></aside></div>`;
 }
 export function writing() {
