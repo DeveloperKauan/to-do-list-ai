@@ -28,6 +28,11 @@ function questionContext(exam, id) {
   const draft = (state.drafts[key] ??= {});
   return { exam, q, l: topics[q.topic], key, draft, attempt: saved };
 }
+function etapaDaRodada() {
+  if (state.pending || hasFirstDiagnosticDraft() || (state.run.length > 0 && state.run.length < diagnostic.length))
+    return 'em-andamento';
+  return state.run.length === diagnostic.length ? 'concluida' : 'nao-iniciada';
+}
 function render() {
   acervo?.sair();
   const [route, id, ...subrota] = location.hash.slice(1).split('/');
@@ -68,7 +73,11 @@ function render() {
   if (['aulas', 'exemplos'].includes(page) && filters.page !== page)
     Object.assign(filters, { subject: '', status: '', search: '', page });
   const content = {
-    inicio: () => home(state.answers.length || state.read.length, hasFirstDiagnosticDraft()),
+    inicio: () => {
+      const etapa = etapaDaRodada();
+      return home(state.answers.length || state.read.length || etapa === 'concluida',
+        hasFirstDiagnosticDraft(), etapa === 'em-andamento');
+    },
     painel: () => dashboard(),
     resultado: () => dashboard(true),
     aulas: () => catalog(false),
@@ -87,11 +96,11 @@ function render() {
     main.innerHTML = '<div class="wrap workspace planejar"><p role="status">Abrindo plano semanal…</p></div>';
     const cont = main.firstElementChild;
     const objetivoLegado = state.goal;
-    const rodadaEmCurso = !!state.pending || hasFirstDiagnosticDraft() ||
-      (state.run.length > 0 && state.run.length < diagnostic.length);
+    const etapa = etapaDaRodada();
+    const rodadaEmCurso = etapa === 'em-andamento', rodadaConcluida = etapa === 'concluida';
     main.focus({ preventScroll: true });
     import('./plano-ui.js').then(({ montarPlanejar }) => {
-      if (cont.isConnected) montarPlanejar(cont, { objetivoLegado, rodadaEmCurso });
+      if (cont.isConnected) montarPlanejar(cont, { objetivoLegado, rodadaEmCurso, rodadaConcluida });
     }).catch(() => {
       if (cont.isConnected) {
         cont.innerHTML = '<h1>Plano indisponível</h1><p role="alert">Não foi possível abrir o plano semanal. Recarregue ou volte ao painel.</p><a class="btn outline" href="#painel">Voltar ao painel</a>';

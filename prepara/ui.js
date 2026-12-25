@@ -36,13 +36,13 @@ export function frame(page) {
   $('footer').innerHTML =
     `<div class="wrap foot">${brand}<span>Prévia do cursinho · Conteúdo de demonstração</span><div>${landing ? '<a href="#exemplos">Treinar</a><a href="#questoes">Consultar provas</a>' : '<a href="#aulas">Aulas</a><a href="#questoes">Questões</a>'}<a href="#progresso">Meus dados</a></div></div>`;
 }
-export function home(resume, firstDraft = false) {
+export function home(resume, firstDraft = false, rodadaEmCurso = false) {
   return `<div class="wrap hero">
  <div class="copy">
  ${kicker('Cursinho para o vestibular', 'graduation-cap')}
  <h1>Descubra onde<br><em>focar</em> agora.</h1>
  <p>Questões de exemplo, correção comentada e pistas do Miolo para descobrir o que vale revisar.</p>
- <div class="row">${firstDraft ? link('diagnostico', 'Retomar primeira questão') : resume ? link('painel', 'Continuar estudando') : link('diagnostico', 'Experimentar agora')}${link('exemplos', 'Treinar por assunto', 'layers', 'plain')}</div>
+ <div class="row">${firstDraft ? link('diagnostico', 'Retomar primeira questão') : rodadaEmCurso ? link('diagnostico', 'Retomar rodada de exemplos') : resume ? link('painel', 'Continuar estudando') : link('diagnostico', 'Experimentar agora')}${link('exemplos', 'Treinar por assunto', 'layers', 'plain')}${link('planejar', 'Planejar minha semana', 'list-checks', 'plain')}</div>
  <div class="fine">${icon('clock')} Prévia interativa · 8 questões de exemplo · Sem cadastro</div>
  </div>
  <div class="illustration" aria-hidden="true"><img src="assets/studio.svg" alt=""><img class="miolo" src="assets/miolo.svg" alt=""><span class="sticker">${icon('sparkles')} Oi, sou o Miolo!</span></div>
