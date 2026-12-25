@@ -13,7 +13,10 @@ function validarChave(chave, lote, excluidas) {
 export function carregarD2Azul(lote, itens, anuladas, chave) {
   const excluidas = new Set(anuladas);
   const esperado = Array.from({length:90}, (_,i)=>91+i).filter(n=>!excluidas.has(n));
-  if (lote.dia !== 2 || lote.caderno !== '7 Azul' || lote.aplicacao !== 'regular' ||
+  if (!Number.isInteger(lote.edicao) || !Number.isInteger(lote.anoAplicacao) ||
+      !Object.hasOwn(lote, 'anoAplicacao') ||
+      lote.anoAplicacao !== (lote.edicao === 2020 ? 2021 : lote.edicao) ||
+      lote.dia !== 2 || lote.caderno !== '7 Azul' || lote.aplicacao !== 'regular' ||
       lote.lote !== 'enem-'+lote.edicao+'-regular-d2-c7' ||
       lote.posicoes !== 90 || lote.excluidas !== excluidas.size || lote.validas !== esperado.length ||
       itens.length !== esperado.length || itens.some((t,i) =>

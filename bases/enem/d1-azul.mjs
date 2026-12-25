@@ -5,7 +5,9 @@ const idiomas = {en:'Inglês', es:'Espanhol'};
 
 export function carregarD1Azul(manifesto, itens) {
   const {edicao,anoAplicacao = edicao} = manifesto;
-  if (!Number.isInteger(edicao) || !Number.isInteger(anoAplicacao) || (anoAplicacao !== edicao && anoAplicacao !== edicao+1) ||
+  if (!Number.isInteger(edicao) || !Number.isInteger(anoAplicacao) ||
+      anoAplicacao !== (edicao === 2020 ? 2021 : edicao) ||
+      (edicao === 2020 && !Object.hasOwn(manifesto, 'anoAplicacao')) ||
       manifesto.lote !== 'enem-'+edicao+'-regular-d1-c1' ||
       manifesto.dia !== 1 || manifesto.caderno !== '1 Azul' || manifesto.aplicacao !== 'regular' ||
       itens.length !== manifesto.referencias || itens.length !== ids.length ||
