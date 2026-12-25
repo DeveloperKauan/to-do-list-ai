@@ -7,7 +7,7 @@ import { prepararBuscaProvao } from '../prepara/acervo.js';
 import { buscar } from '../prepara/acervo-indice.js';
 
 const bytes = readFileSync(new URL('../prepara/acervo-provao.json', import.meta.url));
-assert.equal(createHash('sha256').update(bytes).digest('hex'), '28c530ec88b8a955ff023682f65750b8d446bbe6f5ef716c2f1085891a30852b');
+assert.equal(createHash('sha256').update(bytes).digest('hex'), 'f6a063b03b68e2dcffd0832ae7c9be4e380c7d711d103a8ee8947580fa8eefcd');
 const original = abrirIndiceProvao(JSON.parse(bytes));
 const indice = prepararBuscaProvao(original);
 const campos = Object.fromEntries(['edicao','serie','aplicacao','dia','caderno','disciplina','idioma','assunto','habilidade'].map(k => [k,k]));

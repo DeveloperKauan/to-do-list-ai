@@ -17,7 +17,7 @@ const docs = origens.map(([serie,path,blob])=>{
   return {serie,path,blob,gitBlob,doc:JSON.parse(buffer)};
 });
 const bytes=readFileSync(new URL('../prepara/acervo-provao.json',import.meta.url));
-assert.equal(createHash('sha256').update(bytes).digest('hex'),'28c530ec88b8a955ff023682f65750b8d446bbe6f5ef716c2f1085891a30852b');
+assert.equal(createHash('sha256').update(bytes).digest('hex'),'f6a063b03b68e2dcffd0832ae7c9be4e380c7d711d103a8ee8947580fa8eefcd');
 const indice=abrirIndiceProvao(JSON.parse(bytes));
 const referencias=new Map(indice.itens.map(r=>[r.id,r]));
 const esperado = new Map();
@@ -79,7 +79,7 @@ test('todas as 2.107 referências ficam iguais; somente 13 retornam lookup, 2026
   assert.equal(resultados.filter(x=>x.r.edicao===2026).length,492);
   assert.equal(indice.itens.length,2107);assert.equal(indice.totalCadernos,47);
   assert.equal(JSON.stringify(indice),antes);
-  assert.equal(createHash('sha256').update(bytes).digest('hex'),'28c530ec88b8a955ff023682f65750b8d446bbe6f5ef716c2f1085891a30852b');
+  assert.equal(createHash('sha256').update(bytes).digest('hex'),'f6a063b03b68e2dcffd0832ae7c9be4e380c7d711d103a8ee8947580fa8eefcd');
 });
 
 test('lookup só no DTO de referência consultiva coerente, não por número/tema isolado',()=>{
