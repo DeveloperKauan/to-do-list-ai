@@ -1,5 +1,5 @@
 // Pré-triagem offline de uma projeção de METADADOS de um caderno V1 do
-// Provão 2023/24. Nunca recebe a DB, BLOBs, texto, alternativa ou resposta.
+// Provão 2023–26. Nunca recebe a DB, BLOBs, texto, alternativa ou resposta.
 // Operação privada: aliases e vínculo prova/folha-caderno são declarados,
 // não provas de origem. Não é fonte de catálogo, correção ou treino.
 //
@@ -56,7 +56,7 @@ export function inspecionarProjecaoRascunhoProvao(e,indicePublico) {
   const refs=abrirIndiceProvao(indicePublico).itens.filter(r=>r.cadernoId===e.caderno_id);
   exigir(refs.length>0);
   const c=refs[0];
-  exigir([2023,2024].includes(c.edicao) && c.versao===1 && e.anoAplicacao===c.edicao);
+  exigir([2023,2024,2025,2026].includes(c.edicao) && c.versao===1 && e.anoAplicacao===c.edicao);
   const porPos=new Map(refs.map(r=>[r.numero,r]));
   const total=c.dia===1 ? 48 : 42;
   // Convenção de origem privada: a segunda aplicação 2024 aparece como
@@ -75,7 +75,12 @@ export function inspecionarProjecaoRascunhoProvao(e,indicePublico) {
   }
   const prova=e.fontes.find(f=>f.papel==='prova'), folha=e.fontes.find(f=>f.papel==='gabarito');
   exigir(prova && folha && prova.fonte_id!==folha.fonte_id && prova.sha256!==folha.sha256 &&
-    prova.paginas===caderno.paginas_pdf);
+    (c.edicao===2026
+      ? prova.paginas>=Math.max(...refs.map(r=>r.pagina))
+      : prova.paginas===caderno.paginas_pdf));
+  // Em 2026 o DTO histórico não declara total de páginas; o limite
+  // inferior é a maior página referenciada, não um selo físico. Exigir
+  // comprovação de bytes fora desta pré-triagem, sem confirmar vigência.
   // Os aliases/fontes nunca são devolvidos. A flag da DB não certifica
   // os bytes aqui; gabarito provisório não define vigência.
   const artefatos=[doc('prova','prova',prova.fonte_id,prova.sha256,prova.tamanho_bytes),

@@ -26,7 +26,7 @@ function fixture(ano=2024,codigo='151'){
     visual(questoes[1].id,'asset2','recorte_integral','IMAGEM FICTÍCIA B')];
   const reservas=Array.from({length:(c.dia===1?48:42)-3},(_,i)=>({caderno_id,posicao:i+4,pagina_pdf:pos.get(i+4)??null}));
   return {schema:'prepara.provao-rascunho-metadados/1',modo:'fixture_sintetica_sem_recebimento',
-    caderno_id,anoAplicacao:ano,versaoRecebimento:1,fontes:[f('prova',c.paginas_pdf),f('gabarito',1)],questoes,imagens,reservas};
+    caderno_id,anoAplicacao:ano,versaoRecebimento:1,fontes:[f('prova',c.paginas_pdf??Math.max(...c.itens.map(x=>x[1]))),f('gabarito',1)],questoes,imagens,reservas};
 }
 const ver=e=>inspecionarProjecaoRascunhoProvao(e,indice);
 test('entrega só resumo fechado em quarentena e conserva contexto compartilhado',()=>{
@@ -173,4 +173,24 @@ test('identificador de figura de alternativa preserva caixa sem aceitar caminho'
   assert.equal(ver(e).imagensProjetadas,3);
   e.imagens[0].asset_id='../figura-A';
   invalido(e);
+});
+
+test('2025 e 2026 aceitam somente identidade nominal disponível, sem confirmar folha',()=>{
+  for (const [ano,codigo] of [[2025,'251'],[2025,'301'],[2026,'101'],[2026,'361']]){
+    const e=fixture(ano,codigo), b=ver(e);
+    assert.equal(b.resumo.contagens.aptas,0);
+    assert.equal(b.resumo.contagens.anuladasConfirmadas,0);
+    assert.equal(b.estruturasComSelo,0);
+    const ref=e.reservas.find(r=>r.pagina_pdf===null);
+    if (ref) {
+      e.reservas=e.reservas.filter(r=>r!==ref);
+      e.questoes.push({...e.questoes[0],id:e.caderno_id+'-q'+String(ref.posicao).padStart(2,'0'),posicao:ref.posicao});
+      invalido(e);
+    }
+  }
+  const e=fixture(2026,'101');
+  e.fontes[0].paginas=1; invalido(e);
+  const outra=fixture(2026,'101');
+  outra.caderno_id=outra.caderno_id.replace('serie1-principal-v1-d1-c101','serie2-principal-v1-d1-c201');
+  invalido(outra);
 });
