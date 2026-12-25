@@ -1,7 +1,7 @@
 import { questions, topics } from './demo.js';
 import { state, fresh, save, load, persistent, diagnostic, record, overview, tentativaHistorica } from './state.js';
 import { $, safe, frame, home, action } from './ui.js';
-import { dashboard, hasFirstDiagnosticDraft, catalog, matches, lesson, progress, writing, words, filters } from './workspace.js';
+import { dashboard, hasFirstDiagnosticDraft, praticasEmAndamento, catalog, matches, lesson, progress, writing, words, filters } from './workspace.js';
 import { practice, tutorContent } from './practice.js';
 
 const main = $('main');
@@ -81,7 +81,7 @@ function render() {
     inicio: () => {
       const etapa = etapaDaRodada();
       return home(state.answers.length || state.read.length || etapa === 'concluida',
-        hasFirstDiagnosticDraft(), etapa === 'em-andamento');
+        hasFirstDiagnosticDraft(), etapa === 'em-andamento', praticasEmAndamento());
     },
     painel: () => dashboard(),
     resultado: () => dashboard(true),
@@ -108,9 +108,10 @@ function render() {
     const objetivoLegado = state.goal;
     const etapa = etapaDaRodada();
     const rodadaEmCurso = etapa === 'em-andamento', rodadaConcluida = etapa === 'concluida';
+    const praticas = praticasEmAndamento();
     main.focus({ preventScroll: true });
     import('./plano-ui.js').then(({ montarPlanejar }) => {
-      if (cont.isConnected) montarPlanejar(cont, { objetivoLegado, rodadaEmCurso, rodadaConcluida });
+      if (cont.isConnected) montarPlanejar(cont, { objetivoLegado, rodadaEmCurso, rodadaConcluida, praticas });
     }).catch(() => {
       if (cont.isConnected) {
         cont.innerHTML = '<h1>Plano indisponível</h1><p role="alert">Não foi possível abrir o plano semanal. Recarregue ou volte ao painel.</p><a class="btn outline" href="#painel">Voltar ao painel</a>';

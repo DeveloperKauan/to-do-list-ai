@@ -36,13 +36,31 @@ export function frame(page) {
   $('footer').innerHTML =
     `<div class="wrap foot">${brand}<span>Prévia do cursinho · Conteúdo de demonstração</span><div>${landing ? '<a href="#exemplos">Treinar</a><a href="#questoes">Consultar provas</a>' : '<a href="#aulas">Aulas</a><a href="#questoes">Questões</a>'}<a href="#progresso">Meus dados</a></div></div>`;
 }
-export function home(resume, firstDraft = false, rodadaEmCurso = false) {
+// Um link exato quando há um único rascunho. Vários: escolha explícita,
+// em ordem de catálogo; não escolher automaticamente ou alterar o filtro.
+export function retomarPraticas(praticas = [], secundaria = false) {
+  if (!praticas.length) return '';
+  const abrir = p => link('questao/' + encodeURIComponent(p.id), 'Retomar exemplo · ' + safe(p.titulo),
+    'arrow-right', secundaria || praticas.length > 1 ? 'outline' : 'primary');
+  return `<div data-praticas-em-andamento>
+    ${praticas.length === 1
+      ? `<p class="fine">Prática em andamento · ainda não conferida.</p><div class="row">${abrir(praticas[0])}</div>`
+      : `<details><summary>Escolher entre ${praticas.length} práticas em andamento</summary>
+        <p class="fine">Estas práticas ainda não foram conferidas.</p><div class="stack">${praticas.map(abrir).join('')}</div></details>`}
+    </div>`;
+}
+export function home(resume, firstDraft = false, rodadaEmCurso = false, praticas = []) {
+  const rodadaPrioritaria = firstDraft || rodadaEmCurso;
+  const blocoPraticas = retomarPraticas(praticas, rodadaPrioritaria);
+  const estiloPrincipal = !rodadaPrioritaria && praticas.length ? 'outline' : 'primary';
   return `<div class="wrap hero">
  <div class="copy">
  ${kicker('Cursinho para o vestibular', 'graduation-cap')}
  <h1>Descubra onde<br><em>focar</em> agora.</h1>
  <p>Questões de exemplo, correção comentada e pistas do Miolo para descobrir o que vale revisar.</p>
- <div class="row">${firstDraft ? link('diagnostico', 'Retomar primeira questão') : rodadaEmCurso ? link('diagnostico', 'Retomar rodada de exemplos') : resume ? link('painel', 'Continuar estudando') : link('diagnostico', 'Experimentar agora')}${link('exemplos', 'Treinar por assunto', 'layers', 'plain')}${link('planejar', 'Planejar minha semana', 'list-checks', 'plain')}</div>
+ ${rodadaPrioritaria ? '' : blocoPraticas}
+ <div class="row">${firstDraft ? link('diagnostico', 'Retomar primeira questão') : rodadaEmCurso ? link('diagnostico', 'Retomar rodada de exemplos') : resume ? link('painel', 'Continuar estudando', 'arrow-right', estiloPrincipal) : link('diagnostico', 'Experimentar agora', 'arrow-right', estiloPrincipal)}${link('exemplos', 'Treinar por assunto', 'layers', 'plain')}${link('planejar', 'Planejar minha semana', 'list-checks', 'plain')}</div>
+ ${rodadaPrioritaria ? blocoPraticas : ''}
  <div class="fine">${icon('clock')} Prévia interativa · 8 questões de exemplo · Sem cadastro</div>
  </div>
  <div class="illustration" aria-hidden="true"><img src="assets/studio.svg" alt=""><img class="miolo" src="assets/miolo.svg" alt=""><span class="sticker">${icon('sparkles')} Oi, sou o Miolo!</span></div>

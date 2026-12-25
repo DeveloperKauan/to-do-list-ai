@@ -1,7 +1,7 @@
 import { report } from './report.js';
 import { subjects, topics, bank, questions, essayTopic } from './demo.js';
 import { state, diagnostic, overview, persistent, correct, tentativaHistorica } from './state.js';
-import { action, link, icon, mascot, safe, kicker, tutorButton } from './ui.js';
+import { action, link, icon, mascot, safe, kicker, tutorButton, retomarPraticas } from './ui.js';
 const title = (tag, t, desc, i) => `<div class="intro">${kicker(tag, i)}<h1>${t}</h1><p>${desc}</p></div>`;
 const date = (t) => new Date(t).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' });
 const square = (i) => `<span class="square">${icon(i)}</span>`;
@@ -32,18 +32,40 @@ export function hasFirstDiagnosticDraft() {
   const draft = state.drafts['exam:' + q.id];
   return !!draft && (draft.hint === true || (Number.isInteger(draft.choice) && draft.choice >= 0 && draft.choice < q.choices.length));
 }
+// Somente rascunhos de prática livre em exemplos conhecidos. Abrir uma
+// questão cria {}, não sinaliza retomada. A ajuda continua registrada ao ocultá-la.
+function praticaEmAndamento(q) {
+  const chave = 'practice:' + q.id;
+  if (!Object.hasOwn(state.drafts, chave)) return false;
+  const d = state.drafts[chave];
+  if (!d || typeof d !== 'object' || Array.isArray(d)) return false;
+  const escolhaValida = Number.isInteger(d.choice) && d.choice >= 0 && d.choice < q.choices.length;
+  if (d.choice != null && !escolhaValida) return false;
+  if (d.hint !== undefined && typeof d.hint !== 'boolean') return false;
+  if (d.showHint !== undefined && typeof d.showHint !== 'boolean') return false;
+  if (d.showHint === true && d.hint !== true) return false;
+  return d.hint === true || escolhaValida;
+}
+export function praticasEmAndamento() {
+  // Ordem estável do catálogo, nunca uma suposição sobre a mais recente.
+  return bank.filter(praticaEmAndamento).map(q => ({ id: q.id, titulo: topics[q.topic].title }));
+}
 export function dashboard(result = false) {
   const list = overview();
   const main = list[0];
   const firstDraft = hasFirstDiagnosticDraft();
   const started = state.run.length > 0 || firstDraft;
   const any = state.answers.length > 0;
+  const rodadaEmCurso = !!state.pending || (!done() && started);
+  const praticas = result ? [] : praticasEmAndamento();
+  const blocoPraticas = praticas.length ? `<section class="panel" aria-label="Práticas em andamento">${retomarPraticas(praticas, rodadaEmCurso)}</section>` : '';
   const showDiagnostic = (!done() && (started || !any)) || (!result && !!state.pending);
   const n = state.run.filter(correct).length;
   const reviewAll = main.stage === 'acerto';
   const practiceRoute = reviewAll ? 'exemplos' : 'questao/' + main.sample.id;
-  const practiceLabel = reviewAll ? 'Escolher exemplo para rever' : main.stage === 'novo' ? 'Resolver exemplo' : 'Refazer exemplo';
-  const practiceReason = {
+  const retomarSugestao = !reviewAll && praticaEmAndamento(main.sample);
+  const practiceLabel = reviewAll ? 'Escolher exemplo para rever' : retomarSugestao ? 'Retomar exemplo' : main.stage === 'novo' ? 'Resolver exemplo' : 'Refazer exemplo';
+  const practiceReason = retomarSugestao ? 'Você tem uma prática deste exemplo ainda não conferida. Retome de onde parou.' : {
     novo: 'Você ainda não respondeu este exemplo.',
     rever: 'Sua última resposta a este exemplo ficou para rever. Você pode tentar outra vez.',
     dica: 'A última tentativa teve acerto e uma dica registrada. Você pode tentar de novo.',
@@ -53,12 +75,14 @@ export function dashboard(result = false) {
  ${result ? link('painel', 'Meu painel', 'arrow-up-right', 'outline small') : link('planejar', 'Planejar minha semana', 'list-checks', 'outline small')}</div>
  <div class="layout">
  <div class="stack">
+ ${rodadaEmCurso ? '' : blocoPraticas}
  <section class="focus panel">
  <div>${kicker(showDiagnostic ? (started ? 'Em andamento' : 'Comece aqui') : 'Sugestão de prática', 'target')}
  <h2>${showDiagnostic ? (started ? 'Retome de onde parou.' : 'Experimente a rodada.') : reviewAll ? 'Escolha o que rever.' : main.title}</h2>
  <p>${showDiagnostic ? (state.pending ? 'Sua correção está aberta. Continue para ver o próximo passo.' : firstDraft ? 'Sua primeira questão está em andamento. Nenhuma resposta da rodada foi conferida ainda.' : started ? state.run.length + ' de ' + diagnostic.length + ' exemplos respondidos. Seu próximo assunto é ' + topics[diagnostic[state.run.length].topic].title + '.' : 'Responda um exemplo por disciplina e acompanhe as correções.') : practiceReason}</p>
  ${showDiagnostic ? '' : '<p class="fine">A sugestão considera exemplos ainda não respondidos e a última resposta dos demais, inclusive fora da rodada. Não mede domínio.</p>'}
  ${showDiagnostic ? link('diagnostico', firstDraft ? 'Retomar primeira questão' : started ? 'Continuar diagnóstico' : 'Fazer diagnóstico') : link(practiceRoute, practiceLabel)}</div>${mascot}</section>
+ ${rodadaEmCurso ? blocoPraticas : ''}
  ${
    result
      ? report()
@@ -120,7 +144,7 @@ export function matches(exercises) {
       )
     );
   });
-  return `<p class="fine" role="status">${list.length} ${list.length === 1 ? 'exemplo' : 'exemplos'} · Prévia do cursinho</p>${list.length ? `<div class="${exercises ? 'stack' : 'grid'}">${list.map((l) => (exercises ? `<article class="panel exercise"><a href="#questao/${l.sample.id}"><div class="row"><b>${l.subject} · ${l.title}</b>${tag(l)}</div><p>${l.sample.text}</p><strong>${l.last ? 'Refazer' : 'Resolver'} ${icon('arrow-right')}</strong></a>${bookmark(l.sample)}</article>` : `<a href="#aula/${l.id}" class="tile"><div class="between">${square(l.icon)}${state.read.includes(l.id) ? '<span class="tag acerto">Lida</span>' : tag(l)}</div><small>${l.subject}</small><h3>${l.title}</h3><p>${l.lead}</p>${icon('arrow-right')}</a>`)).join('')}</div>` : `<div class="empty">${mascot}<h3>Nada por aqui ainda.</h3>${action('clear', 'Limpar filtros', 'rotate-ccw')}</div>`}`;
+  return `<p class="fine" role="status">${list.length} ${list.length === 1 ? 'exemplo' : 'exemplos'} · Prévia do cursinho</p>${list.length ? `<div class="${exercises ? 'stack' : 'grid'}">${list.map((l) => (exercises ? `<article class="panel exercise"><a href="#questao/${l.sample.id}"><div class="row"><b>${l.subject} · ${l.title}</b>${tag(l)}</div><p>${l.sample.text}</p><strong>${praticaEmAndamento(l.sample) ? 'Retomar' : l.last ? 'Refazer' : 'Resolver'} ${icon('arrow-right')}</strong></a>${bookmark(l.sample)}</article>` : `<a href="#aula/${l.id}" class="tile"><div class="between">${square(l.icon)}${state.read.includes(l.id) ? '<span class="tag acerto">Lida</span>' : tag(l)}</div><small>${l.subject}</small><h3>${l.title}</h3><p>${l.lead}</p>${icon('arrow-right')}</a>`)).join('')}</div>` : `<div class="empty">${mascot}<h3>Nada por aqui ainda.</h3>${action('clear', 'Limpar filtros', 'rotate-ccw')}</div>`}`;
 }
 export function lesson(l) {
   const q = bank.find((q) => q.topic === l.id);
