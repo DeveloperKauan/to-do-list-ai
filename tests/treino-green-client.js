@@ -9,9 +9,29 @@ montada=true;
 const main=$('main'),prefixo='/v1/local/treino/';
 let vista=null,rascunho=null,pendente=null,resultado=null,treinoConhecido=null,confirmacaoPropria=null;
 let erro='',ocupado=false,incerto=false,reconciliado=false,seq=0,refreshPendente=false;
+// Estado visual efêmero do motivo, nunca uma segunda fonte de progresso.
+let motivoUi=null,puloOrigem=null;
+const motivoPermitido='nao-estudei-conteudo';
 const rota=()=>location.hash.slice(1)||'inicio';
 const mesmo=(a,b)=>a&&b&&['id','versao','ocorrencia','recibo'].every(k=>a[k]===b[k]);
 const terminalMesmo=(a,b)=>a&&b&&a.recibo===b.recibo&&a.posicao===b.posicao;
+function motivoRefAtual(){
+ const t=vista?.treino,u=vista?.ultimoTerminal;
+ // Só a fotografia confirmada da última posição, sem questão seguinte aberta.
+ if(rota()!=='diagnostico'||vista?.atividade||!t||u?.tipo!=='pulo'||
+    t.cursor!==u.posicao+1||!u.item||typeof u.recibo!=='string')return null;
+ return {treinoId:t.treinoId,posicao:u.posicao,recibo:u.recibo,
+  item:{id:u.item.id,versao:u.item.versao,ocorrencia:u.item.ocorrencia}};
+}
+const mesmoMotivo=(a,b)=>a&&b&&['treinoId','posicao','recibo'].every(k=>a[k]===b[k])&&
+ ['id','versao','ocorrencia'].every(k=>a.item[k]===b.item[k]);
+const camposExatos=(v,ks)=>v&&Object.keys(v).length===ks.length&&ks.every(k=>Object.hasOwn(v,k));
+function situacaoMotivo(v,gravar){
+ if(!gravar&&camposExatos(v,['fixture','situacao'])&&v.situacao==='sem_registro_de_motivo')return 'ausente';
+ if(camposExatos(v,['fixture','situacao','motivo'])&&v.motivo===motivoPermitido&&
+   (gravar?['registrada','repetida'].includes(v.situacao):v.situacao==='confirmado'))return 'confirmado';
+ throw new Error('Motivo não confirmado');
+}
 class Falha extends Error{constructor(status){super('Pedido indisponível');this.status=status}}
 async function pedir(acao,corpo){
  const r=await fetch(prefixo+acao,{method:'POST',headers:{'Content-Type':'application/json'},
@@ -38,6 +58,7 @@ function registrar(v){
   }
  }
  if(resultado&&!terminalMesmo(resultado,v.ultimoTerminal))resultado=null;
+ if(motivoUi&&!mesmoMotivo(motivoUi.ref,motivoRefAtual()))motivoUi=null;
 }
 async function lerSituacao(){
  let v=await pedir('retomar',{});
@@ -51,7 +72,7 @@ async function carregar(){
  // A navegação durante envio só agenda uma leitura posterior. Não
  // iniciar readback concorrente que possa pintar uma fotografia antiga.
  if(ocupado){refreshPendente=true;++seq;return}
- const n=++seq;resultado=null;erro='';
+ const n=++seq;resultado=null;motivoUi=null;erro='';
  vista=null;pintar(false)
  try{
   const v=await lerSituacao();
@@ -65,12 +86,13 @@ function comecarAcao(){
  // Invalidar toda leitura anterior ao gesto, mesmo sem troca de hash.
  ++seq;ocupado=true;erro='';pintar(false);
 }
-async function encerrarAcao({destino=null,focoTerminal=false}={}){
+async function encerrarAcao({destino=null,focoTerminal=false,focoMotivo=false}={}){
  const recarregar=refreshPendente;refreshPendente=false;ocupado=false;
  if(recarregar){await carregar();return}
  if(destino){ir(destino);return}
  pintar();
  if(focoTerminal)$('#resultado-terminal')?.focus();
+ if(focoMotivo)$('#motivo-estado')?.focus({preventScroll:true});
 }
 function moldura(){
  frame(rota()==='inicio'?'inicio':rota()==='progresso'?'progresso':rota()==='painel'?'painel':'diagnostico');
@@ -91,7 +113,7 @@ function moldura(){
  });
  document.title='Prepara · Bancada de treino';
 }
-const aviso=()=>'<p class="fine">Exercícios sintéticos de teste · Sem conta real. Nenhuma questão oficial. Dicas e motivo de pulo ainda não disponíveis.</p>';
+const aviso=()=>'<p class="fine">Exercícios sintéticos de teste · Sem conta real. Nenhuma questão oficial. Dicas ainda não disponíveis. Motivo do pulo é opcional.</p>';
 const alerta=()=>erro?'<div class="talk review" role="alert">'+mascot+'<p>'+safe(erro)+'</p></div>':'';
 const aguardando=()=>ocupado?'<p role="status">Conferindo…</p>':'';
 const lerBtn=()=>action('situacao','Conferir situação','rotate-ccw','outline');
@@ -124,6 +146,32 @@ function entrada(){
 function paginaBase(c){
  main.innerHTML='<div class="wrap workspace"><div class="narrow">'+c+'</div></div>';
 }
+function blocoMotivo(){
+ const ref=motivoRefAtual();if(!ref)return '';
+ const estado=mesmoMotivo(motivoUi?.ref,ref)?motivoUi.estado:'desconhecido';
+ const consultar=action('consultar-motivo','Consultar motivo do pulo','search','outline small');
+ const fechar=action('fechar-motivo','Agora não','','plain small');
+ let texto,acoes='',alerta=false;
+ if(estado==='oferecido'||estado==='ausente'){
+  texto=estado==='ausente'?'Ainda não há motivo registrado para este pulo.':'O pulo foi confirmado. Quer indicar um motivo?';
+  texto+=' É opcional e não conta como erro.';
+  acoes=action('motivo-nao-estudei','Ainda não estudei esse conteúdo','check','soft')+fechar;
+ }else if(estado==='confirmado'){
+  texto='Motivo registrado: Ainda não estudei esse conteúdo.';
+  acoes=consultar;
+ }else if(estado==='incerto'){
+  texto='Não foi possível confirmar o motivo. Isso não altera o progresso. Consulte novamente ou siga.';
+  acoes=consultar+fechar;alerta=true;
+ }else if(estado==='consultando'||estado==='enviando'){
+  texto='Conferindo o motivo…';
+ }else{
+  texto='O motivo é opcional. Você pode seguir ou consultar o motivo deste pulo.';
+  acoes=consultar;
+ }
+ return '<section class="reviewBody" aria-label="Motivo opcional do pulo"><h3>Motivo opcional do pulo</h3>'+
+  '<p id="motivo-estado" tabindex="-1" role="'+(alerta?'alert':'status')+'">'+texto+'</p>'+
+  (acoes?'<div class="row">'+acoes+'</div>':'')+'</section>';
+}
 function fichaTerminal(t,u){
  let detalhe='';
  if(resultado&&terminalMesmo(resultado,u)){
@@ -138,7 +186,7 @@ function fichaTerminal(t,u){
    ' A alternativa marcada e a explicação não são devolvidas nesta bancada.</p></div></div></section>';
  }
  return '<article class="panel question"><h1>Atividade concluída</h1><p>O resultado pode ser consultado sem abrir outra questão.</p>'+
-  alerta()+detalhe+'<div class="row">'+action('ver-terminal','Ver resultado','check','outline')+
+  alerta()+detalhe+blocoMotivo()+'<div class="row">'+action('ver-terminal','Ver resultado','check','outline')+
   (t.estado==='ativo'?action('abrir','Próxima questão','arrow-right','primary'):link('progresso','Ver meu resultado','arrow-right'))+
   retryBtn()+link('painel','Pausar e sair','arrow-left','plain')+'</div></article>';
 }
@@ -189,7 +237,7 @@ function pintar(foco=true){
 async function abrirDentro(t){
  const r=await pedir('abrir',{treinoId:t.treinoId,posicao:t.cursor,operacao:crypto.randomUUID()});
  if(!['aberta','repetida','atividade_existente'].includes(r.situacao))throw new Error('Posição não vigente');
- pendente=null;incerto=false;reconciliado=false;resultado=null;
+ pendente=null;incerto=false;reconciliado=false;resultado=null;motivoUi=null;puloOrigem=null;
  registrar(await lerSituacao());
 }
 async function abrir(){
@@ -205,7 +253,7 @@ async function iniciar(plano){
  try{
   const r=await pedir('iniciar',{operacao:crypto.randomUUID(),plano});
   if(!['iniciada','repetida','treino_existente'].includes(r.situacao))throw new Error('Treino não iniciado');
-  treinoConhecido=r.treino.treinoId;pendente=null;rascunho=null;incerto=false;reconciliado=false;resultado=null;confirmacaoPropria=null;
+  treinoConhecido=r.treino.treinoId;pendente=null;rascunho=null;incerto=false;reconciliado=false;resultado=null;confirmacaoPropria=null;motivoUi=null;puloOrigem=null;
   registrar(await lerSituacao());
   // Começar é o gesto explícito de início. Se um treino já existia,
   // apenas retomar; não abrir uma etapa diferente automaticamente.
@@ -229,6 +277,13 @@ async function enviar(op){
    confirmacaoPropria={treinoId:op.treinoId,posicao:op.posicao,recibo:op.recibo};
    pendente=null;incerto=false;rascunho=null;
    registrar(await lerSituacao());
+   // Não inferir a posição seguinte nem oferecer motivo antes do terminal
+   // confirmado. O recibo/posição do pulo original deve continuar sendo o último.
+   const ref=motivoRefAtual();
+   if(!refreshPendente&&op.tipo==='pulo'&&mesmoMotivo(puloOrigem,ref)&&
+     ['treinoId','posicao','recibo'].every(k=>ref[k]===op[k]))
+    motivoUi={ref,estado:'oferecido'};
+   if(op.tipo==='pulo')puloOrigem=null;
   }
  }catch{
   if(confirmada){
@@ -238,7 +293,7 @@ async function enviar(op){
    incerto=true;erro='Não foi possível confirmar. Confira a situação antes de reenviar.';
   }
  }
- await encerrarAcao();
+ await encerrarAcao({focoMotivo:motivoUi?.estado==='oferecido'});
 }
 async function consultarTerminal(){
  if(ocupado||!vista?.ultimoTerminal)return;
@@ -250,6 +305,39 @@ async function consultarTerminal(){
   if(!refreshPendente)resultado=v.terminal;
  }catch{if(!refreshPendente)erro='Resultado indisponível no momento.'}
  await encerrarAcao({focoTerminal:true});
+}
+async function agirMotivo(gravar){
+ if(ocupado)return;
+ const ref=motivoRefAtual();if(!ref)return;
+ if(gravar&&(!mesmoMotivo(motivoUi?.ref,ref)||!['oferecido','ausente'].includes(motivoUi.estado)))return;
+ // Corpo fechado: recibo/posição do pulo, nunca cursor novo, motivo junto da
+ // resposta, operação adicional, identidade ou trio fornecido pelo cliente.
+ const {treinoId,posicao,recibo}=ref,corpo={treinoId,posicao,recibo};
+ motivoUi={ref,estado:gravar?'enviando':'consultando'};
+ comecarAcao();
+ try{
+  if(gravar){
+   situacaoMotivo(await pedir('motivo-pulo',{...corpo,motivo:motivoPermitido}),true);
+   // Se a navegação mudou, não pintar motivo de outra atividade nem iniciar
+   // leitura paralela. O próximo carregar relê o treino e o motivo sob gesto.
+   if(refreshPendente||!mesmoMotivo(ref,motivoRefAtual())){
+    await encerrarAcao();return;
+   }
+  }
+  const lido=situacaoMotivo(await pedir('motivo-pulo/consultar',corpo),false);
+  if(gravar&&lido!=='confirmado')throw new Error('Registro não confirmado');
+  if(!refreshPendente&&mesmoMotivo(ref,motivoRefAtual()))motivoUi={ref,estado:lido};
+ }catch{
+  if(!refreshPendente&&mesmoMotivo(ref,motivoRefAtual()))motivoUi={ref,estado:'incerto'};
+ }
+ await encerrarAcao({focoMotivo:true});
+}
+function fecharMotivo(){
+ const ref=motivoRefAtual();if(!ref||ocupado||!mesmoMotivo(ref,motivoUi?.ref))return;
+ // Fechar só é um gesto de interface. Não gravar null, não avançar cursor.
+ motivoUi={ref,estado:'fechado'};
+ pintar(false);
+ (main.querySelector('[data-act="abrir"]')||main.querySelector('a[href="#progresso"]'))?.focus({preventScroll:true});
 }
 document.addEventListener('change',e=>{
  if(ocupado||incerto||!vista?.atividade)return;
@@ -282,9 +370,14 @@ document.addEventListener('click',e=>{
   case 'situacao':carregar();break;
   case 'retry':if(incerto&&reconciliado&&pendente)enviar(pendente);break;
   case 'ver-terminal':consultarTerminal();break;
+  case 'consultar-motivo':agirMotivo(false);break;
+  case 'motivo-nao-estudei':agirMotivo(true);break;
+  case 'fechar-motivo':fecharMotivo();break;
   case 'pular':{
    const a=vista?.atividade,t=vista?.treino;
    if(!a||incerto)return;
+   puloOrigem={treinoId:t.treinoId,posicao:t.cursor,recibo:a.recibo,
+    item:{id:a.id,versao:a.versao,ocorrencia:a.ocorrencia}};
    pendente={treinoId:t.treinoId,posicao:t.cursor,recibo:a.recibo,operacao:crypto.randomUUID(),tipo:'pulo'};
    enviar(pendente);break;
   }

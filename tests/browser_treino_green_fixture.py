@@ -15,7 +15,7 @@ from playwright.sync_api import sync_playwright, expect
 
 APP_SHA="128b007ef5b819f3cca283dad1b9bbdce2e06fd1"
 BOOT_SHA="f05c0b5425dcd0ac9143e308ca019baa3b87f263"
-CLIENT_SHA="fd532ae4423171410eda0ef173b4756a2ef0619e"
+CLIENT_SHA="59ba0f6a2299ac1335e26d89e333dd6dc457212b"
 
 def git_blob(b):
     return hashlib.sha1(b"blob "+str(len(b)).encode()+b"\0"+b).hexdigest()
