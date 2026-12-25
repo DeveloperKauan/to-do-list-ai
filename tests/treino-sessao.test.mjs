@@ -181,6 +181,7 @@ function regressaoCorrecao(db,foto=()=>null){
  });
  assert.equal(r1.situacao,'confirmada');
  conferirVisao(r1.treino,1,1140,{...zero,respondidas:1,semCorrecao:1});
+ assert.deepEqual(db.consultarTerminalTreino(dono,id,0,q1.recibo).correcao,{estado:'pendente',acertou:null});
  const repetida=db.terminarAtividadeTreino(dono,id,0,q1.recibo,'estados-resposta-0','resposta',222,
    avaliador('compromisso-pendente',null,222));
  assert.equal(repetida.situacao,'repetida');assert.deepEqual(repetida.treino,r1.treino);
@@ -190,6 +191,7 @@ function regressaoCorrecao(db,foto=()=>null){
   v.correcao.estado='revisão necessária';v.evento.correcao=v.correcao.estado;return v;
  });
  conferirVisao(r2.treino,2,720,{...zero,respondidas:2,semCorrecao:2});
+ assert.deepEqual(db.consultarTerminalTreino(dono,id,1,q2.recibo).correcao,{estado:'revisão necessária',acertou:null});
  const q3=db.abrirAtividadeTreino(dono,id,2,'estados-abertura-2',250);
  const r3=db.terminarAtividadeTreino(dono,id,2,q3.recibo,'estados-resposta-2','resposta',260,
    avaliador('compromisso-oficial',false,260));
@@ -205,6 +207,61 @@ test('estado de correção canônico: rollback integral sem converter pendência
  try{regressaoCorrecao(db)}finally{db.fechar()}
 });
 
+// A leitura ativa e terminal não espelha histórico em outra autoridade.
+const descTerminal=(q,posicao,tipo)=>({posicao,recibo:q.recibo,tipo,
+ item:{id:q.treino.atual.id,versao:q.treino.atual.versao,ocorrencia:q.treino.atual.ocorrencia}});
+test('consulta ativa sem ponteiro e terminal vinculado à etapa e ao recibo',()=>{
+ const db=abrirTentativasComTreinoEfemeras();
+ try{
+  assert.equal(db.consultarRetomadaTreino(dono),null);
+  const x=db.iniciarTreino(dono,'leitura-inicio',lote,A,ordem.slice(0,2),200);
+  const id=x.treino.treinoId;
+  assert.deepEqual(db.consultarRetomadaTreino(dono),{treino:x.treino,ultimoTerminal:null});
+  assert.deepEqual(db.consultarRetomadaTreino(dono,id),db.consultarRetomadaTreino(dono));
+  assert.equal(db.consultarRetomadaTreino(outro),null);
+  assert.equal(db.consultarRetomadaTreino(outro,id),null);
+  const avulsa=db.emitir(dono,'leitura-avulsa',lote,ordem[2],201);
+  const q1=db.abrirAtividadeTreino(dono,id,0,'leitura-q1',210);
+  assert.deepEqual(db.consultarRetomadaTreino(dono),{treino:q1.treino,ultimoTerminal:null});
+  assert.equal(db.consultarTerminalTreino(dono,id,0,q1.recibo),null);
+  // Descarte do retorno pelo colaborador de teste, não perda de socket.
+  db.terminarAtividadeTreino(dono,id,0,q1.recibo,'leitura-resp','resposta',220,r=>{
+   const v=avaliador('compromisso-leitura',true,220)(r);
+   v.correcao.explicacao='TEXTO INTERNO DA FIXTURE';return v;
+  });
+  const esperado=descTerminal(q1,0,'resposta'),ra=db.consultarRetomadaTreino(dono);
+  conferirVisao(ra.treino,1,1140,{...zero,respondidas:1,acertos:1});
+  assert.deepEqual(ra.ultimoTerminal,esperado);
+  const terminal={treinoId:id,lote,...esperado,correcao:{estado:'oficial',acertou:true}};
+  assert.deepEqual(db.consultarTerminalTreino(dono,id,0,q1.recibo),terminal);
+  assert.equal(db.consultarTerminalTreino(outro,id,0,q1.recibo),null);
+  assert.equal(db.consultarTerminalTreino(dono,'outro-treino',0,q1.recibo),null);
+  assert.equal(db.consultarTerminalTreino(dono,id,1,q1.recibo),null);
+  assert.equal(db.consultarTerminalTreino(dono,id,0,avulsa.recibo),null);
+  assert.equal(db.olhar(dono,q1.recibo),null);
+  const re=db.terminarAtividadeTreino(dono,id,0,q1.recibo,'leitura-resp','resposta',221,
+    avaliador('compromisso-leitura',true,221));
+  assert.equal(re.situacao,'repetida');assert.deepEqual(re.treino,ra.treino);
+  assert.deepEqual(db.consultarTerminalTreino(dono,id,0,q1.recibo),terminal);
+  const q2=db.abrirAtividadeTreino(dono,id,1,'leitura-q2',230);
+  const durante=db.consultarRetomadaTreino(dono);
+  assert.deepEqual(durante.treino,q2.treino);assert.deepEqual(durante.ultimoTerminal,esperado);
+  assert.equal(db.consultarTerminalTreino(dono,id,1,q2.recibo),null);
+  assert.equal(db.consultarTerminalTreino(dono,id,0,q2.recibo),null);
+  const fim=db.terminarAtividadeTreino(dono,id,1,q2.recibo,'leitura-pulo','pulo',240);
+  const pulo=descTerminal(q2,1,'pulo');
+  assert.equal(db.consultarRetomadaTreino(dono),null);
+  assert.deepEqual(db.consultarRetomadaTreino(dono,id),{treino:fim.treino,ultimoTerminal:pulo});
+  conferirVisao(fim.treino,2,1140,{...zero,respondidas:1,puladas:1,acertos:1});
+  assert.deepEqual(db.consultarTerminalTreino(dono,id,1,q2.recibo),{treinoId:id,lote,...pulo,correcao:null});
+  const b=db.iniciarTreino(dono,'leitura-B',lote,B,[ordem[0]],241);
+  assert.deepEqual(db.consultarRetomadaTreino(dono),{treino:b.treino,ultimoTerminal:null});
+  assert.equal(db.consultarTerminalTreino(dono,b.treino.treinoId,0,q1.recibo),null);
+  assert.deepEqual(db.consultarTerminalTreino(dono,id,0,q1.recibo),terminal);
+  assert.deepEqual(db.consultarRetomadaTreino(dono,id),{treino:fim.treino,ultimoTerminal:pulo});
+ }finally{db.fechar()}
+});
+
 // Duas conexões reais em workers e arquivo efêmero; sem HTTP, contas ou rede.
 // A ordem de aquisição da transação não é presumida.
 const script = String.raw`
@@ -217,6 +274,7 @@ const { parentPort, workerData } = require('node:worker_threads');
   try{
    const x=workerData; let r;
    if(x.acao==='abrir')r=db.abrirAtividadeTreino(x.dono,x.treino,x.posicao,x.operacao,x.agora);
+   else if(x.acao==='retomar')r=db.consultarRetomadaTreino(x.dono);
    else{
     const avaliar=x.tipo==='resposta' ? anterior=>{
      if(anterior.digest!==null){
@@ -325,4 +383,60 @@ test('arquivo SQLite: validação e rollback mantêm linhas intactas, reabertura
   }finally{if(raw)raw.close();if(db)db.fechar()}
  }
  }finally{rmSync(dir,{recursive:true,force:true})}
+});
+
+test('arquivo SQLite: fotografia de retomada concorrente ao terminal e leituras sem mutação',async()=>{
+ const dir=mkdtempSync(join(tmpdir(),'prepara-retomada-qa-')),file=join(dir,'fixture.sqlite');
+ let db,db2,raw;
+ try{
+  db=abrirTentativasComTreino(file);
+  const x=db.iniciarTreino(dono,'retomada-arquivo',lote,A,ordem.slice(0,2),100);
+  const id=x.treino.treinoId;
+  const q1=db.abrirAtividadeTreino(dono,id,0,'ra-q1',110);
+  db.fechar();db=null;
+  const resp={acao:'terminar',posicao:0,recibo:q1.recibo,operacao:'ra-resp',tipo:'resposta',
+    digest:'compromisso-ra',acertou:false,agora:120};
+  const [lida,confirmada]=await emPar(file,{dono,treino:id},{acao:'retomar'},resp);
+  assert.equal(confirmada.situacao,'confirmada');
+  const desc=descTerminal(q1,0,'resposta'),depois={treino:confirmada.treino,ultimoTerminal:desc};
+  // Janela antes OU depois do commit, jamais combinar os dois estados.
+  if(lida.treino.cursor===0)assert.deepEqual(lida,{treino:q1.treino,ultimoTerminal:null});
+  else assert.deepEqual(lida,depois);
+  db=abrirTentativasComTreino(file);db2=abrirTentativasComTreino(file);
+  raw=new DatabaseSync(file,{readOnly:true});
+  const foto=()=>({
+   sessoes:raw.prepare('SELECT * FROM treino_sessoes ORDER BY treino').all(),
+   etapas:raw.prepare('SELECT * FROM treino_etapas ORDER BY treino,posicao').all(),
+   tentativas:raw.prepare('SELECT * FROM tentativas ORDER BY recibo').all()
+  });
+  const antes=foto();
+  assert.equal(antes.sessoes.length,1);assert.equal(antes.etapas.length,1);
+  assert.equal(antes.tentativas.length,1);assert.equal(antes.etapas[0].terminal,'resposta');
+  const terminal={treinoId:id,lote,...desc,correcao:{estado:'oficial',acertou:false}};
+  for(const leitor of [db,db2]){
+   assert.deepEqual(leitor.consultarRetomadaTreino(dono),depois);
+   assert.deepEqual(leitor.consultarRetomadaTreino(dono,id),depois);
+   assert.equal(leitor.consultarRetomadaTreino(outro),null);
+   assert.deepEqual(leitor.consultarTerminalTreino(dono,id,0,q1.recibo),terminal);
+   assert.equal(leitor.consultarTerminalTreino(outro,id,0,q1.recibo),null);
+   assert.equal(leitor.consultarTerminalTreino(dono,id,1,q1.recibo),null);
+  }
+  assert.deepEqual(foto(),antes);
+  const re=db2.terminarAtividadeTreino(dono,id,0,q1.recibo,'ra-resp','resposta',121,
+    avaliador('compromisso-ra',false,121));
+  assert.equal(re.situacao,'repetida');assert.deepEqual(re.treino,depois.treino);
+  assert.deepEqual(foto(),antes);
+  const q2=db.abrirAtividadeTreino(dono,id,1,'ra-q2',130);
+  assert.deepEqual(db2.consultarRetomadaTreino(dono),{treino:q2.treino,ultimoTerminal:desc});
+  assert.equal(db2.consultarTerminalTreino(dono,id,1,q2.recibo),null);
+  const fim=db2.terminarAtividadeTreino(dono,id,1,q2.recibo,'ra-pulo','pulo',140);
+  const final=foto();assert.equal(final.etapas.length,2);assert.equal(final.tentativas.length,2);
+  assert.equal(final.tentativas.filter(t=>t.digest!==null).length,1);
+  assert.equal(db.consultarRetomadaTreino(dono),null);
+  const pulo=descTerminal(q2,1,'pulo');
+  assert.deepEqual(db.consultarRetomadaTreino(dono,id),{treino:fim.treino,ultimoTerminal:pulo});
+  assert.deepEqual(db.consultarTerminalTreino(dono,id,1,q2.recibo),{treinoId:id,lote,...pulo,correcao:null});
+  conferirVisao(fim.treino,2,1140,{...zero,respondidas:1,puladas:1,erros:1});
+  assert.deepEqual(foto(),final);
+ }finally{if(raw)raw.close();if(db2)db2.fechar();if(db)db.fechar();rmSync(dir,{recursive:true,force:true})}
 });

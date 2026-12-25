@@ -229,6 +229,15 @@ function abrir(caminho, efemero, treino) {
       cursor:r.cursor,total:r.total,segundosRestantes:plano.segundos-consumidos,resumo,
       atual:r.cursor===r.total ? null : {...ordem[r.cursor],recibo:atualRecibo}};
   }
+  // Usar somente após validar visao(r), dentro da mesma fotografia SQLite.
+  function descritorTerminal(r,e) {
+    invariante(e && e.treino===r.treino && e.posicao<r.cursor &&
+      (e.terminal==='resposta' || e.terminal==='pulo'));
+    const t=peloRecibo.get(r.dono,e.recibo);
+    invariante(t && t.lote===r.lote && mesmoItem(t,JSON.parse(r.ordem)[e.posicao]));
+    return {posicao:e.posicao,recibo:e.recibo,tipo:e.terminal,
+      item:{id:t.item,versao:t.versao,ocorrencia:t.ocorrencia}};
+  }
   const retorno=(situacao,r,recibo=null)=>({situacao,treino:visao(r),recibo});
 
   return {
@@ -270,6 +279,38 @@ function abrir(caminho, efemero, treino) {
       },
       consultarTreino(dono, treinoId) {
         return leitura(()=>visao(treinoPorId.get(dono,treinoId)));
+      },
+      // Leitura interna: o dono já foi validado pelo chamador. Sem operação nova.
+      // Não retornar resultado individual ou conteúdo na descoberta da retomada.
+      consultarRetomadaTreino(dono, treinoId=null) {
+        exigir(texto(dono) && (treinoId===null || texto(treinoId)));
+        return leitura(()=>{
+          const r=treinoId===null ? treinoAtivo.get(dono) : treinoPorId.get(dono,treinoId);
+          if (!r) return null;
+          const vista=visao(r);
+          const ultimoTerminal=r.cursor===0 ? null :
+            descritorTerminal(r,etapaPorPosicao.get(r.treino,r.cursor-1));
+          return {treino:vista,ultimoTerminal};
+        });
+      },
+      // O chamador ainda precisa validar lote e política de uso VIGENTES
+      // antes de expor o resultado. Não devolve alternativa, texto ou evento.
+      consultarTerminalTreino(dono, treinoId, posicao, recibo) {
+        exigir([dono,treinoId,recibo].every(v=>texto(v)) && inteiro(posicao,0,19));
+        return leitura(()=>{
+          const r=treinoPorId.get(dono,treinoId);
+          if (!r || posicao>=r.cursor) return null;
+          const e=etapaPorPosicao.get(r.treino,posicao);
+          if (!e || e.recibo!==recibo || e.terminal===null) return null;
+          visao(r); // verificar todo o vínculo e a semântica canônica da correção
+          const d=descritorTerminal(r,e);
+          let correcao=null;
+          if (d.tipo==='resposta') {
+            const c=JSON.parse(peloRecibo.get(dono,recibo).resultado);
+            correcao={estado:c.estado,acertou:c.acertou};
+          }
+          return {treinoId:r.treino,lote:r.lote,...d,correcao};
+        });
       },
       abrirAtividadeTreino(dono, treinoId, posicao, operacao, agora) {
         exigir([dono,treinoId,operacao].every(v=>texto(v)) &&
