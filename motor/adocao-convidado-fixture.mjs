@@ -83,6 +83,21 @@ function normalizarConta(c,fonte){
 }
 const conflito=estado=>congelar({estado,proposta:null,registroAdocao:null});
 const registro=a=>({operacaoId:a.operacaoId,revisao:a.revisao});
+function normalizarPedido(pedido,fonte,origemAutorizada){
+  exigir(uuid(origemAutorizada));
+  campos(pedido,['operacaoId','revisaoEsperada','plano','marcacoes']);
+  exigir(uuid(pedido.operacaoId) && inteiro(pedido.revisaoEsperada));
+  const desejado={plano:plano(pedido.plano),marcacoes:marcacoes(pedido.marcacoes,fonte)};
+  return {desejado,preimagemSha256:hash({origemAutorizada,revisaoEsperada:pedido.revisaoEsperada,...desejado})};
+}
+// Selo interno da MESMA preimagem, inclusive quando o estado da conta impede
+// a proposta. Não autentica ou emite concessão, nem expõe marcações/plano.
+export function selarPreimagemAdocaoFixture(entrada){
+  campos(entrada,['fonteFixture','origemAutorizada','pedido']);
+  const {fonteFixture,origemAutorizada,pedido}=entrada;
+  const {preimagemSha256}=normalizarPedido(pedido,normalizarFonte(fonteFixture),origemAutorizada);
+  return congelar({operacaoId:pedido.operacaoId,preimagemSha256});
+}
 
 /**
  * Estado/autoridade são entradas internas, não JSON de endpoint. O pedido
@@ -98,11 +113,7 @@ export function proporAdocaoConvidadoFixture(entrada){
   const {fonteFixture,contaConfirmada,origemAutorizada,pedido}=entrada;
   const fonte=normalizarFonte(fonteFixture);
   const conta=normalizarConta(contaConfirmada,fonte);
-  exigir(uuid(origemAutorizada));
-  campos(pedido,['operacaoId','revisaoEsperada','plano','marcacoes']);
-  exigir(uuid(pedido.operacaoId) && inteiro(pedido.revisaoEsperada));
-  const desejado={plano:plano(pedido.plano),marcacoes:marcacoes(pedido.marcacoes,fonte)};
-  const preimagemSha256=hash({origemAutorizada,revisaoEsperada:pedido.revisaoEsperada,...desejado});
+  const {desejado,preimagemSha256}=normalizarPedido(pedido,fonte,origemAutorizada);
   const anterior=conta.adocoes.find(a=>a.operacaoId===pedido.operacaoId);
   if(anterior){
     if(anterior.origemAutorizada!==origemAutorizada || anterior.preimagemSha256!==preimagemSha256)

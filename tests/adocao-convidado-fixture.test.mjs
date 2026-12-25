@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {proporAdocaoConvidadoFixture as propor} from '../motor/adocao-convidado-fixture.mjs';
+import {proporAdocaoConvidadoFixture as propor,selarPreimagemAdocaoFixture as selar} from '../motor/adocao-convidado-fixture.mjs';
 import {DIAS_PLANO} from '../prepara/plano-semanal.js';
 
 const u=n=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0');
@@ -176,4 +176,19 @@ test('prova de titular e consumo global são gates explícitos do chamador',()=>
   assert.equal(chamar('fx-B',B,p,id),null);
   assert.equal(chamar('fx-A',A,p,id).estado,'proposta');
   assert.deepEqual(B,vazio());
+});
+
+test('selo puro e proposta usam a mesma normalização, sem conta ou conteúdo na saída',()=>{
+  const p=pedido();p.marcacoes.push(marca(102,'fx-2'));
+  const origemAutorizada=u(201);
+  const selo=selar({fonteFixture,origemAutorizada,pedido:p});
+  const r=propor(entrada(vazio(),p,origemAutorizada));
+  assert.deepEqual(selo,{operacaoId:p.operacaoId,preimagemSha256:r.proposta.adocoes[0].preimagemSha256});
+  const q=copiar(p);q.marcacoes.reverse();q.plano.semana.reverse();
+  assert.deepEqual(selar({fonteFixture,origemAutorizada,pedido:q}),selo);
+  q.plano=null;q.marcacoes=[];
+  assert.notEqual(selar({fonteFixture,origemAutorizada,pedido:q}).preimagemSha256,selo.preimagemSha256);
+  assert.throws(()=>selar({fonteFixture,origemAutorizada,pedido:p,dono:u(301)}),TypeError);
+  q.dono=u(301);
+  assert.throws(()=>selar({fonteFixture,origemAutorizada,pedido:q}),TypeError);
 });

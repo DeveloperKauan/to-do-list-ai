@@ -77,13 +77,13 @@ def rodar(browser, repo, largura, altura):
         if not linha: raise RuntimeError("Fixture interrompida (verificar blobs/porta)")
         f=json.loads(linha)
         base=f"http://127.0.0.1:{porta}"
-        assert f["url"]==base and f["pinos"]==27
+        assert f["url"]==base and f["pinos"]==28
         token=f["token"]
         reqs,externos,erros=[],[],[]
         recursos=set()
         controle={"segurar":False,"retido":None}
         def etapa(nome): print(f"QA {largura}x{altura}: {nome}",flush=True)
-        etapa("fixture/27 blobs aceitos, app.js real")
+        etapa("fixture/28 blobs aceitos, app.js real")
         ctx=browser.new_context(viewport={"width":largura,"height":altura})
         try:
             ctx.add_init_script(INIT)
