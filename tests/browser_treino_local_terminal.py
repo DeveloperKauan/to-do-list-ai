@@ -19,7 +19,7 @@ from playwright.sync_api import sync_playwright
 PINS = {
     "tests/treino-local-fixture.mjs": "9f984d0082f1743bf3946baa7233a455ce9cc157",
     "tests/treino-api-local.test.mjs": "099e8a40c8df5ec72100fdd7ab77e27a4a5404ba",
-    "servidor/tentativas.mjs": "4a11db35e0e78ad5e517ddd4ec463eb7e22f5dbd",
+    "servidor/tentativas.mjs": "601f30d83b6c0f32a72bc28e6b5a3a825baaed37",
     "servidor/api.mjs": "9e3cc78c1a3276dff34b779416f55e093283645f",
     "motor/integracao.mjs": "0b10a6c4bf4b9c270bc6ac3d90ca2872e01c36c7",
     "motor/simulado.mjs": "f3e17f444f6336e086e89bdd12f05358b1268796",

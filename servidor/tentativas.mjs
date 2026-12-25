@@ -2,6 +2,23 @@ import {constants, openSync, fstatSync, closeSync} from 'node:fs';
 import {randomUUID} from 'node:crypto';
 import {DatabaseSync} from 'node:sqlite';
 
+const motivoPuloNaoEstudei = 'nao-estudei-conteudo';
+const regraMotivoPulo = "CHECK (motivo_pulo IS NULL OR (motivo_pulo = 'nao-estudei-conteudo' AND terminal IS NOT NULL AND terminal = 'pulo' AND terminou IS NOT NULL AND operacao_terminal IS NOT NULL))";
+// Uma única DDL canônica, sem aceitar trechos em comentário, string, nome
+// de constraint ou outra tabela artesanal. SQLite guarda CREATE TABLE sem
+// IF NOT EXISTS e sem ponto e vírgula. Divergência desabilita a capacidade.
+const ddlTreinoEtapasComMotivo = `CREATE TABLE treino_etapas (
+        treino TEXT NOT NULL, posicao INTEGER NOT NULL, recibo TEXT NOT NULL UNIQUE,
+        operacao_abertura TEXT NOT NULL, terminal TEXT, operacao_terminal TEXT,
+        terminou INTEGER,
+        motivo_pulo TEXT ${regraMotivoPulo},
+        PRIMARY KEY (treino, posicao), UNIQUE (treino, operacao_terminal),
+        CHECK (posicao >= 0),
+        CHECK ((terminal IS NULL AND operacao_terminal IS NULL AND terminou IS NULL)
+            OR (terminal IN ('resposta','pulo') AND operacao_terminal IS NOT NULL
+                AND terminou IS NOT NULL))
+      ) STRICT`;
+
 // Somente um arquivo local, em diretório privado do processo. Sem replicação.
 export function abrirTentativas(caminho) {
   return abrir(caminho,false,false);
@@ -36,6 +53,7 @@ function verificarArquivo(caminho) {
 function abrir(caminho, efemero, treino) {
   if (!efemero) verificarArquivo(caminho);
   const db = new DatabaseSync(caminho);
+  let motivoPuloDisponivel = false;
 
   try {
     db.exec(`
@@ -66,18 +84,19 @@ function abrir(caminho, efemero, treino) {
       ) STRICT;
       CREATE UNIQUE INDEX IF NOT EXISTS treino_ativo_por_dono
         ON treino_sessoes (dono) WHERE estado = 'ativo';
-      CREATE TABLE IF NOT EXISTS treino_etapas (
-        treino TEXT NOT NULL, posicao INTEGER NOT NULL, recibo TEXT NOT NULL UNIQUE,
-        operacao_abertura TEXT NOT NULL, terminal TEXT, operacao_terminal TEXT,
-        terminou INTEGER,
-        PRIMARY KEY (treino, posicao), UNIQUE (treino, operacao_terminal),
-        CHECK (posicao >= 0),
-        CHECK ((terminal IS NULL AND operacao_terminal IS NULL AND terminou IS NULL)
-            OR (terminal IN ('resposta','pulo') AND operacao_terminal IS NOT NULL
-                AND terminou IS NOT NULL))
-      ) STRICT;
+      ${ddlTreinoEtapasComMotivo.replace('CREATE TABLE ', 'CREATE TABLE IF NOT EXISTS ')};
       COMMIT;
     `);
+    // Não migrar automaticamente arquivos de treino preexistentes. A coluna
+    // só nasce na criação da tabela; sem o formato esperado, os métodos de
+    // motivo ficam ausentes e todos os leitores/transições anteriores seguem.
+    if (treino) {
+      const col=db.prepare("PRAGMA table_info('treino_etapas')").all().find(c=>c.name==='motivo_pulo');
+      const ddl=db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='treino_etapas'").get()?.sql;
+      motivoPuloDisponivel=!!(col && col.type==='TEXT' && col.notnull===0 &&
+        col.dflt_value===null && col.pk===0 && typeof ddl==='string' &&
+        ddl===ddlTreinoEtapasComMotivo);
+    }
   } catch (e) {
     db.close();
     throw e;
@@ -118,6 +137,15 @@ function abrir(caminho, efemero, treino) {
     SELECT 1 FROM treino_etapas e JOIN tentativas t ON t.recibo=e.recibo
     WHERE t.aberta < ? LIMIT 1`) : null;
   const treinoAntes = treino ? db.prepare('SELECT 1 FROM treino_sessoes WHERE criada < ? LIMIT 1') : null;
+  const marcarMotivoPulo = motivoPuloDisponivel ? db.prepare(`
+    UPDATE treino_etapas SET motivo_pulo=?
+    WHERE treino=? AND posicao=? AND recibo=? AND terminal='pulo'
+      AND terminou IS NOT NULL AND operacao_terminal IS NOT NULL AND motivo_pulo IS NULL
+      AND EXISTS (SELECT 1 FROM treino_sessoes s WHERE s.treino=treino_etapas.treino
+        AND s.dono=? AND s.cursor>treino_etapas.posicao)
+      AND EXISTS (SELECT 1 FROM tentativas t WHERE t.recibo=treino_etapas.recibo
+        AND t.dono=? AND t.digest IS NULL AND t.resultado IS NULL
+        AND t.evento IS NULL AND t.respondida IS NULL)`) : null;
   function transacao(inicio,acao) {
     db.exec(inicio);
     try {
@@ -237,6 +265,28 @@ function abrir(caminho, efemero, treino) {
     invariante(t && t.lote===r.lote && mesmoItem(t,JSON.parse(r.ordem)[e.posicao]));
     return {posicao:e.posicao,recibo:e.recibo,tipo:e.terminal,
       item:{id:t.item,versao:t.versao,ocorrencia:t.ocorrencia}};
+  }
+  // Mesma fotografia/autoridade: o terminal precisa já estar confirmado,
+  // pertencer à sessão, posição e recibo exatos e não ter resposta. Nunca
+  // transformar falta de registro do motivo em evidência histórica de null.
+  function alvoMotivoPulo(dono,treinoId,posicao,recibo) {
+    const r=treinoPorId.get(dono,treinoId);
+    if (!r || posicao>=r.cursor) return null;
+    const e=etapaPorPosicao.get(r.treino,posicao);
+    if (!e || e.recibo!==recibo || e.terminal!=='pulo') return null;
+    visao(r);
+    const t=peloRecibo.get(dono,recibo);
+    invariante(t && t.digest===null && t.resultado===null && t.evento===null && t.respondida===null &&
+      inteiro(e.terminou,0,Number.MAX_SAFE_INTEGER) && e.terminou>=t.aberta && texto(e.operacao_terminal) &&
+      (e.motivo_pulo===null || e.motivo_pulo===motivoPuloNaoEstudei));
+    return {r,e};
+  }
+  function motivoConfirmado(situacao,alvo) {
+    invariante(alvo && alvo.e.motivo_pulo===motivoPuloNaoEstudei);
+    // Só a evidência positiva, privada, de UM terminal. Não é histórico
+    // integral da sessão, nem DTO dos leitores existentes ou evento de nota.
+    return {situacao,terminal:descritorTerminal(alvo.r,alvo.e),
+      terminou:alvo.e.terminou,motivo:alvo.e.motivo_pulo};
   }
   const retorno=(situacao,r,recibo=null)=>({situacao,treino:visao(r),recibo});
 
@@ -367,6 +417,34 @@ function abrir(caminho, efemero, treino) {
           invariante(avancarTreino.run(dono,treinoId,posicao).changes===1);
           // Qualquer falha na leitura do estado faz rollback de toda a transição.
           return retorno('confirmada',treinoPorId.get(dono,treinoId),recibo);
+        });
+      }
+    } : {}),
+    // Capacidade privada e opcional da tabela nova. Sem uma autoridade de
+    // chamada integrada, não conectar estes métodos a HTTP, UI ou análise.
+    ...(motivoPuloDisponivel ? {
+      registrarMotivoPuloTreino(dono,treinoId,posicao,recibo,motivo,agora) {
+        exigir([dono,treinoId,recibo].every(v=>texto(v)) && inteiro(posicao,0,19) &&
+          motivo===motivoPuloNaoEstudei && inteiro(agora,0,Number.MAX_SAFE_INTEGER));
+        return atomico(()=>{
+          const alvo=alvoMotivoPulo(dono,treinoId,posicao,recibo);
+          if (!alvo) return {situacao:'indisponivel'};
+          if (agora<alvo.e.terminou) return {situacao:'conflito'};
+          if (alvo.e.motivo_pulo===motivoPuloNaoEstudei)
+            return motivoConfirmado('repetida',alvo);
+          // Idempotência pela própria célula do terminal pulo. Não emitir
+          // novo recibo, operação terminal, resposta ou evento; não avançar.
+          invariante(marcarMotivoPulo.run(motivo,treinoId,posicao,recibo,dono,dono).changes===1);
+          return motivoConfirmado('registrada',alvoMotivoPulo(dono,treinoId,posicao,recibo));
+        });
+      },
+      consultarMotivoPuloTreino(dono,treinoId,posicao,recibo) {
+        exigir([dono,treinoId,recibo].every(v=>texto(v)) && inteiro(posicao,0,19));
+        return leitura(()=>{
+          const alvo=alvoMotivoPulo(dono,treinoId,posicao,recibo);
+          if (!alvo) return {situacao:'indisponivel'};
+          if (alvo.e.motivo_pulo===null) return {situacao:'sem_registro_de_motivo'};
+          return motivoConfirmado('confirmado',alvo);
         });
       }
     } : {}),
