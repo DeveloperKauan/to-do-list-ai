@@ -18,7 +18,7 @@ export const tutorButton = () => action('tutor', 'Perguntar ao Miolo', 'sparkles
 export const kicker = (title, i = 'sparkles') => `<div class="kicker">${icon(i)} ${title}</div>`;
 const links = [
   ['painel', 'Painel', 'house'],
-  ['aulas', 'Aulas', 'book-open'],
+  ['planejar', 'Planejar', 'list-checks'],
   ['questoes', 'Questões', 'layers'],
   ['redacao', 'Redação', 'notebook-pen'],
   ['progresso', 'Progresso', 'chart-no-axes-column'],
