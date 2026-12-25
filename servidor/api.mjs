@@ -172,8 +172,12 @@ export function criarApi({
       if (req.method !== 'POST' || searchParams.size ||
           (!local && !['/v1/tentativas','/v1/tentativas/responder','/v1/tentativas/consultar'].includes(pathname)))
         negar(404,'rota_indisponivel');
-      const dono = await privado(req);
+      // Revalidar após receber o corpo: a credencial pode ter sido revogada
+      // ou remapeada durante a leitura. Não trocar o titular do pedido.
+      const donoInicial = await privado(req);
       const corpo = await ler(req);
+      const dono = await privado(req);
+      if (dono !== donoInicial) negar(401,'sessao_necessaria');
       const ms = agora();
       if (!Number.isSafeInteger(ms) || ms<0) throw new Error('Relógio inválido');
       if (local) return enviar(200,laboratorio.agir(pathname,dono,corpo,ms));
