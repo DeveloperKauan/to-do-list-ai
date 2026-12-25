@@ -19,12 +19,11 @@ const stats = () => {
     .join('')}</div>`;
 };
 const focusList = (list) =>
-  list
-    .map(
-      (l) =>
-        `<a class="item" href="#aula/${l.id}">${square(l.icon)}<div><small>${l.subject}</small><strong>${l.title}</strong></div>${tag(l)}${icon('chevron-right')}</a>`,
-    )
-    .join('');
+  list.map((l) => {
+    const q = l.sample;
+    const acao = praticaEmAndamento(q) ? 'Retomar exemplo' : l.last ? 'Refazer exemplo' : 'Resolver exemplo';
+    return `<a class="item" href="#questao/${q.id}" aria-label="${safe(acao + ' · ' + l.title + ' · ' + l.subject + ' · ' + l.label)}">${square(l.icon)}<div><small>${l.subject}</small><strong>${l.title}</strong><small>${acao}</small></div>${tag(l)}${icon('chevron-right')}</a>`;
+  }).join('');
 // Abrir a primeira questão cria um draft vazio; só uma escolha ou ajuda real indica retomada.
 export function hasFirstDiagnosticDraft() {
   if (state.run.length || state.pending) return false;
@@ -86,7 +85,7 @@ export function dashboard(result = false) {
  ${
    result
      ? report()
-     : `<section class="panel"><div class="between"><h3>${any ? 'Por onde seguir' : 'Conheça as aulas'}</h3>${link('aulas', 'Ver todas', 'arrow-right', 'plain small')}</div>
+     : `<section class="panel"><div class="between"><h3>${any ? 'Por onde seguir' : 'Outros exemplos para praticar'}</h3>${link('exemplos', 'Ver todos os exemplos', 'arrow-right', 'plain small')}</div>
  ${focusList(list.filter((l) => showDiagnostic || l !== main).slice(0, 3))}</section>`
  }
  </div>
@@ -176,7 +175,7 @@ export function progress() {
   const count = list.filter((l) => correct(l.last)).length;
   const notes = Object.entries(state.notes).filter(([id, n]) => topics[id] && n.trim());
   return `${title('Desempenho', 'Seu progresso', 'Veja sua última tentativa em cada assunto e escolha o que retomar.', 'chart-no-axes-column')}
- <div class="layout"><div class="stack"><section class="panel"><h3>Mapa de habilidades</h3>
+ <div class="layout"><div class="stack"><section class="panel"><h3>Assuntos praticados</h3>
  ${list.length ? `<p>${count} acertos nos ${list.length} assuntos praticados</p><progress value="${count}" max="${list.length}" aria-label="Assuntos com acerto"></progress>${focusList(list)}` : `<div class="empty">${mascot}<p>Responda ao diagnóstico para ver suas primeiras pistas.</p>${link('diagnostico', 'Começar')}</div>`}</section>
  ${notes.length ? `<section class="panel"><h3>Meu caderno</h3>${notes.map(([id, n]) => `<a class="item" href="#aula/${id}"><div><b>${topics[id].title}</b><p>${safe(n)}</p></div>${icon('arrow-up-right')}</a>`).join('')}</section>` : ''}
  </div><aside class="stack"><section class="panel">${kicker('Histórico', 'clock')}${stats()}${state.answers
