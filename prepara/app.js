@@ -1,5 +1,5 @@
 import { questions, topics } from './demo.js';
-import { state, fresh, save, load, persistent, diagnostic, record, overview } from './state.js';
+import { state, fresh, save, load, persistent, diagnostic, record, overview, tentativaHistorica } from './state.js';
 import { $, safe, frame, home, action } from './ui.js';
 import { dashboard, hasFirstDiagnosticDraft, catalog, matches, lesson, progress, writing, words, filters } from './workspace.js';
 import { practice, tutorContent } from './practice.js';
@@ -36,6 +36,7 @@ function etapaDaRodada() {
 function render() {
   acervo?.sair();
   const [route, id, ...subrota] = location.hash.slice(1).split('/');
+  const retornoHistorico = page === 'historico' && route === 'progresso' ? context.attempt?.historicoId : null;
 
   if (dialog.open) dialog.close();
   context = {};
@@ -51,6 +52,7 @@ function render() {
     diagnostico: 'Diagnóstico',
     resultado: 'Resultado',
     progresso: 'Progresso',
+    historico: 'Histórico de respostas',
     redacao: 'Redação',
   };
   page = has(titles, route) ? route : 'inicio';
@@ -70,6 +72,10 @@ function render() {
   }
   if (page === 'redacao') context.writing = true;
   if (['questao', 'diagnostico'].includes(page)) context = questionContext(page === 'diagnostico', id);
+  if (page === 'historico' && !subrota.length) {
+    const attempt = tentativaHistorica(id);
+    if (attempt) context = { q: questions[attempt.id], exam: false, attempt, historico: true };
+  }
   if (['aulas', 'exemplos'].includes(page) && filters.page !== page)
     Object.assign(filters, { subject: '', status: '', search: '', page });
   const content = {
@@ -86,10 +92,15 @@ function render() {
     questao: () => practice(context),
     diagnostico: () => practice(context),
     progresso: progress,
+    historico: () => context.attempt ? practice(context) : '<div class="narrow"><h1>Tentativa indisponível</h1><p role="alert">Este registro não está disponível nesta versão da demonstração. Nenhuma nova tentativa foi registrada.</p><a class="btn outline" href="#progresso">Voltar ao histórico</a></div>',
     redacao: writing,
   };
   document.title = (page === 'aula' ? context.l.title : titles[page]) + ' · Prepara';
-  frame({ aula: 'aulas', diagnostico: 'painel', resultado: 'painel' }[page] || page);
+  frame({ aula: 'aulas', diagnostico: 'painel', resultado: 'painel', historico: 'progresso' }[page] || page);
+  if (page === 'historico') {
+    $('header [data-act="tutor"]')?.remove();
+    $('footer span').textContent = 'Histórico de exemplos · Só leitura';
+  }
   if (page === 'planejar') {
     $('header [data-act="tutor"]')?.remove();
     $('footer span').textContent = 'Plano semanal · Preferência local';
@@ -128,6 +139,21 @@ function render() {
   }
   main.innerHTML =
     page === 'inicio' ? content[page]() : `<div class="wrap workspace">${content[page]()}</div>`;
+  if (page === 'historico') {
+    const h = main.querySelector('h1');
+    h.tabIndex = -1;
+    window.scrollTo(0, 0);
+    h.focus({ preventScroll: true });
+    return;
+  }
+  if (page === 'progresso' && retornoHistorico) {
+    const alvo = [...main.querySelectorAll('a[href]')].find(a => a.getAttribute('href') === '#historico/' + retornoHistorico);
+    if (alvo) {
+      alvo.focus({ preventScroll: true });
+      alvo.scrollIntoView({ block: 'nearest' });
+      return;
+    }
+  }
   main.focus({ preventScroll: true });
   if (route === 'metodo') $('#metodo').scrollIntoView();
   else window.scrollTo(0, 0);

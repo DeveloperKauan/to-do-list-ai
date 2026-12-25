@@ -11,12 +11,12 @@ import {criarLaboratorioTreinoFixture} from './treino-local-fixture.mjs';
 
 const pins=Object.freeze({
  'prepara/index.html':'ad21a8d2a3c1cded047ce1dd22483d53d62db0e4',
- 'prepara/app.js':'9fdf6534a62b66be38836f8e2ff7dda0aff9b623',
+ 'prepara/app.js':'23397da20617924071ac52f55dc3d6b9a3f861b1',
  'prepara/boot.js':'f05c0b5425dcd0ac9143e308ca019baa3b87f263',
  'prepara/demo.js':'270eeb5abbdc553359a6ff9236cb6c050ea14c9b',
- 'prepara/state.js':'8cd5da6fa6dcc7fb478ea6bf2d21e37e8bfec06b',
- 'prepara/workspace.js':'569844b6a922dbb63ccd121928f58f5ceee5c98c',
- 'prepara/practice.js':'9bb7534b2e812caabcac98ddf6349afaaa6a32a5',
+ 'prepara/state.js':'b4a2102db957b13aee06434ccba49550c5c27433',
+ 'prepara/workspace.js':'1984d79f5c30c8b10fe49fa3ee94f079c3dd60d4',
+ 'prepara/practice.js':'466a003dc65add69ee0f471a0dc11348801b35e9',
  'prepara/report.js':'865c0124b595f04d4562ecd1b51f8b2ba87d5313',
  'prepara/ui.js':'fc9b06416f0fb16b6d8487527bee227d66d0f263',
  'prepara/style.css':'cb53b8e3dc29d5cc8e65eb9cd2369fba44f2c9ab',

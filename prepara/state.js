@@ -13,6 +13,10 @@ export const fresh = () => ({
   checks: [],
 });
 const key = 'prepara:preview:1';
+// Pin do conteúdo autoral efetivamente usado nesta demonstração (blob Git).
+// Atualizá-lo se demo.js mudar; eventos sem o pin atual não ganham correção histórica.
+export const REVISAO_DEMO = '270eeb5abbdc553359a6ff9236cb6c050ea14c9b';
+const uuid = v => typeof v === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(v);
 export const state = fresh();
 export let persistent = false;
 function valid(snapshot) {
@@ -62,8 +66,28 @@ export function save(remember = persistent) {
   }
 }
 export const correct = (a) => !!a && a.choice === questions[a.id].correct;
+// A identidade nasce com o gesto de responder. Não migrar snapshots antigos
+// durante leitura nem bloquear uma resposta se randomUUID não estiver disponível.
+function novoHistoricoId() {
+  try {
+    const id = globalThis.crypto?.randomUUID();
+    if (uuid(id) && !state.answers.some(a => a.historicoId === id)) return id;
+  } catch {}
+  return null;
+}
+export function tentativaHistorica(id) {
+  if (!uuid(id)) return null;
+  const encontradas = state.answers.filter(a => a.historicoId === id);
+  if (encontradas.length !== 1) return null;
+  const a = encontradas[0], q = questions[a.id];
+  return a.demoRevisao === REVISAO_DEMO && Object.hasOwn(questions, a.id) &&
+    Number.isInteger(a.choice) && a.choice >= 0 && a.choice < q.choices.length &&
+    Number.isFinite(a.time) ? a : null;
+}
 export function record(q, choice, hint, exam) {
   const answer = { id: q.id, choice, hint, time: Date.now() };
+  const historicoId = novoHistoricoId();
+  if (historicoId) Object.assign(answer, { historicoId, demoRevisao: REVISAO_DEMO });
   state.answers.push(answer);
   if (exam) state.run.push(answer);
   return answer;
