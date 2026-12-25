@@ -1,6 +1,6 @@
 import { report } from './report.js';
 import { subjects, topics, bank, questions, essayTopic } from './demo.js';
-import { state, diagnostic, overview, persistent, correct } from './state.js';
+import { state, diagnostic, overview, persistent, correct, tentativaHistorica } from './state.js';
 import { action, link, icon, mascot, safe, kicker, tutorButton } from './ui.js';
 const title = (tag, t, desc, i) => `<div class="intro">${kicker(tag, i)}<h1>${t}</h1><p>${desc}</p></div>`;
 const date = (t) => new Date(t).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' });
@@ -139,6 +139,14 @@ export function lesson(l) {
 }
 export const remember = () =>
   `<label class="remember"><input id="remember" type="checkbox" ${persistent ? 'checked' : ''}><span><b>Salvar neste navegador</b><small>${persistent ? 'Seu progresso e seus textos ficam neste aparelho. Desmarque para manter só nesta aba.' : 'Por enquanto, o progresso e os textos da demonstração ficam só nesta aba. Ative em um aparelho pessoal para voltar depois.'}</small></span></label>`;
+function linhaHistorico(a, n) {
+  // Um registro antigo, duplicado ou de outra revisão não é uma nova prática
+  // disfarçada de histórico; tampouco inferir sua correção pela chave atual.
+  if (tentativaHistorica(a.historicoId) !== a)
+    return `<div class="item">${icon('clock')}<div><b>Registro de exemplo</b><small>Correção histórica indisponível</small></div><small>${date(a.time)}</small></div>`;
+  const titulo = topics[questions[a.id].topic].title, resultado = correct(a) ? 'Acerto' : 'Erro';
+  return `<a class="item" href="#historico/${a.historicoId}" aria-label="Ver correção anterior · ${safe(titulo)} · Resposta ${n} · ${resultado}">${icon(correct(a) ? 'circle-check' : 'rotate-ccw')}<div>${safe(titulo)}<small>${resultado} · Resposta ${n}</small></div><small>${date(a.time)}</small></a>`;
+}
 export function progress() {
   const list = overview().filter((l) => l.last);
   const count = list.filter((l) => correct(l.last)).length;
@@ -148,12 +156,10 @@ export function progress() {
  ${list.length ? `<p>${count} acertos nos ${list.length} assuntos praticados</p><progress value="${count}" max="${list.length}" aria-label="Assuntos com acerto"></progress>${focusList(list)}` : `<div class="empty">${mascot}<p>Responda ao diagnóstico para ver suas primeiras pistas.</p>${link('diagnostico', 'Começar')}</div>`}</section>
  ${notes.length ? `<section class="panel"><h3>Meu caderno</h3>${notes.map(([id, n]) => `<a class="item" href="#aula/${id}"><div><b>${topics[id].title}</b><p>${safe(n)}</p></div>${icon('arrow-up-right')}</a>`).join('')}</section>` : ''}
  </div><aside class="stack"><section class="panel">${kicker('Histórico', 'clock')}${stats()}${state.answers
+   .map((a, i) => ({ a, n: i + 1 }))
    .slice(-5)
    .reverse()
-   .map(
-     (a) =>
-       `<a class="item" href="#questao/${a.id}">${icon(correct(a) ? 'circle-check' : 'rotate-ccw')}<div>${topics[questions[a.id].topic].title}</div><small>${date(a.time)}</small></a>`,
-   )
+   .map(({ a, n }) => linhaHistorico(a, n))
    .join('')}${link('exemplos', 'Abrir questões de exemplo', 'arrow-right', 'plain')}</section>
  <section class="panel"><h3>Meus dados</h3>${remember()}${action('reset', 'Apagar progresso da demonstração', 'trash-2', 'plain')}</section></aside></div>`;
 }

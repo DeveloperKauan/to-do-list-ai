@@ -3,20 +3,23 @@ import { state, diagnostic, correct } from './state.js';
 import { action, link, icon, mascot, safe, kicker, tutorButton } from './ui.js';
 import { bookmark } from './workspace.js';
 export const letter = (i) => 'ABCD'[i];
-export function practice({ q, exam, attempt, draft }) {
+export function practice({ q, exam, attempt, draft, historico = false }) {
   const l = topics[q.topic];
   const index = state.run.length - (attempt ? 1 : 0);
   const last = index === diagnostic.length - 1;
   const right = correct(attempt);
-  const picked = attempt?.choice ?? draft.choice;
+  const picked = attempt?.choice ?? draft?.choice;
+  const outroRascunho = historico ? state.drafts['practice:' + q.id] : null;
+  const rascunhoAtivo = outroRascunho && (outroRascunho.hint === true ||
+    (Number.isInteger(outroRascunho.choice) && outroRascunho.choice >= 0 && outroRascunho.choice < q.choices.length));
   return `<div class="narrow">
- <div class="between"><a class="btn plain" href="#${exam ? 'painel' : 'exemplos'}">${icon('arrow-left')}${exam ? 'Pausar e sair' : 'Questões'}</a><span class="fine">${exam ? 'Diagnóstico · ' + (index + 1) + ' de ' + diagnostic.length : 'Prática livre'} · Prévia</span></div>
+ <div class="between"><a class="btn plain" href="#${historico ? 'progresso' : exam ? 'painel' : 'exemplos'}">${icon('arrow-left')}${historico ? 'Voltar ao histórico' : exam ? 'Pausar e sair' : 'Questões'}</a><span class="fine">${historico ? 'Histórico · Questão de exemplo' : exam ? 'Diagnóstico · ' + (index + 1) + ' de ' + diagnostic.length : 'Prática livre'} · Prévia</span></div>
  ${exam ? `<div class="track" role="progressbar" aria-valuenow="${state.run.length}" aria-valuemax="${diagnostic.length}" aria-label="Progresso do diagnóstico">${diagnostic.map((_, i) => `<span class="${i < state.run.length ? 'complete' : i === index ? 'now' : ''}"></span>`).join('')}</div>` : ''}
  <article class="panel question">
- <div class="between">${kicker(l.subject + ' · ' + l.title, l.icon)}${bookmark(q)}</div>
+ <div class="between">${kicker(l.subject + ' · ' + l.title, l.icon)}${historico ? '' : bookmark(q)}</div>
  <h1>${q.text}</h1>
- <form id="answer">
- <fieldset ${attempt ? 'disabled' : ''}><legend class="sr">Escolha uma alternativa</legend>
+ ${historico ? `<p>Correção da resposta anterior: ${right ? 'acerto' : 'erro'}. Sua alternativa registrada foi ${letter(picked)}. Nenhuma nova tentativa é registrada aqui.</p><p>${attempt.hint === true ? 'Dica registrada nesta tentativa' : attempt.hint === false ? 'Nenhuma dica registrada' : 'Registro de dica indisponível'}.</p><div>` : '<form id="answer">'}
+ <fieldset ${attempt ? 'disabled' : ''}><legend class="sr">${historico ? 'Alternativa registrada, somente leitura' : 'Escolha uma alternativa'}</legend>
  ${q.choices.map(({ text }, i) => `<label class="option ${attempt ? (i === q.correct ? 'good' : picked === i ? 'bad' : '') : ''}"><input type="radio" name="choice" value="${i}" ${picked === i ? 'checked' : ''}><span>${letter(i)}</span>${text}${attempt && (i === picked || i === q.correct) ? icon(i === q.correct ? 'circle-check' : 'x') : ''}</label>`).join('')}
  </fieldset>
  ${
@@ -25,13 +28,15 @@ export function practice({ q, exam, attempt, draft }) {
  <div class="talk ${right ? '' : 'review'}">${mascot}<div><h3>${right ? 'Acertou!' : 'Vamos rever?'}</h3>
  ${right ? '' : `<p>${q.choices[picked].reason}</p>`}<b>${letter(q.correct)} · ${q.choices[q.correct].text}</b><p>${q.solution}</p></div></div>
  <details><summary>Entender as outras alternativas</summary>${q.choices.map((c, i) => (i === q.correct || i === picked ? '' : `<p><b>${letter(i)}.</b> ${c.reason}</p>`)).join('')}</details>
- <div class="row">${exam ? action('next', last ? 'Ver meu resultado' : 'Próxima questão', 'arrow-right', 'primary') : link('painel', 'Voltar ao painel', 'house')}${tutorButton()}${exam ? '' : link('exemplos', 'Mais exemplos', 'arrow-right', 'plain')}</div></section>`
+ <div class="row">${historico ? link('questao/' + q.id, rascunhoAtivo ? 'Retomar rascunho do exemplo' : 'Refazer exemplo') :
+   (exam ? action('next', last ? 'Ver meu resultado' : 'Próxima questão', 'arrow-right', 'primary') : link('painel', 'Voltar ao painel', 'house')) + tutorButton() +
+   (exam ? '' : link('exemplos', 'Mais exemplos', 'arrow-right', 'plain'))}</div></section>`
      : `
  <div class="row">${action('starthelp', 'Como começar', 'compass', 'outline small')}</div>
  <div class="talk" id="hint" role="status" ${draft.showHint ? '' : 'hidden'}>${mascot}<div>${q.hint}</div></div>
  <div class="between actions">${action('hint', draft.showHint ? 'Ocultar dica' : 'Pedir uma dica', 'lightbulb', 'plain')}<button class="btn primary" ${picked == null ? 'disabled' : ''}>Conferir ${icon('check')}</button></div>`
  }
- </form></article></div>`;
+ ${historico ? '</div>' : '</form>'}</article></div>`;
 }
 
 export function tutorContent({ q, l, attempt, writing, recommendation }) {
