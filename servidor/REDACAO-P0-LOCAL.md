@@ -56,3 +56,51 @@ perfis fictícios como identidades, não abrir upload/recebimento real para
 "testar". A antiga UI/overlay A4/A5 possui outro contrato e ainda exige
 reconciliação, não há migração automática. Nenhuma ação externa ou
 publicação foi feita.
+
+## Leituras mínimas em duas camadas (somente fixture)
+
+O servidor loopback isolado oferece GET `/api/redacao/resumo` e
+`/api/redacao/ultima-devolutiva` para aluno admitido pelo cookie de teste,
+com no-store e sem receber titular/geração do corpo, query ou header.
+A Home futura não deve usar o GET /status legado, que contém itens de
+redação da própria conta. A projeção de resumo só executa SELECT EXISTS
+sobre o estado privado e retorna `{redacao:{estado}}`: `sem_envio`,
+`aguardando_revisao`, `devolutiva_disponivel` (publicada prevalece sobre
+pendência). Ausência de autoridade, falha de leitura ou DTO inconclusivo
+é `indisponivel`, não prova de que não há envio. Não há marca de leitura
+nem contagem, data, recibo, texto, arquivo ou lançamento de atividade.
+
+A consulta explícita da última devolutiva seleciona apenas
+`criterio,comentario` de uma publicação do titular, por instante e
+desempate interno estável; sem id/timestamp no DTO ou promessa de "nova".
+Sem publicação, devolve somente `{estado}`. Não lê arquivo original.
+Revisor recebe 404 nessas duas rotas, outro perfil/sessão não recebe dados.
+As consultas não mudam recibos, fila, histórico ou status. O servidor
+continua rejeitando query arbitrária e o módulo não monta UI/site real.
+
+O adaptador puro `motor/redacao-p0-leitura.mjs` exige
+`modo:'somente-fixture-leitura-redacao-p0-v1'`, transporte de leitura
+do fixture e callback confiável de contexto sintético atual
+`{perfil:'aluno',titular:'alunoA'|'alunoB',geracao:UUID-v4}`. A geração
+deve ser nova a cada admissão, troca e relogin; o adaptador não autentica,
+não emite/recupera tokens nem lê cookies ou storage. Não criar esse
+contexto com valores vindos de usuário/body/query. O transporte só recebe
+o seletor da leitura (não a identidade ou geração), usa a sessão de
+homologação de sua montagem e não recorre a /status. Cada resposta é
+validada por whitelist de campos e copiada sem dados adicionais.
+
+As saídas internas são `{situacao:'ok'|'indisponivel',dados:DTO}` para
+leitura atual, ou `{situacao:'descartada',dados:null}` para geração
+substituída ou consulta anterior à mais recente da mesma camada. O
+consumidor futuro deve simplesmente ignorar a saída descartada, sem
+sobrepor a visão da nova conta; independente disso, a interface limpa
+dados renderizados da conta anterior ao trocar de contexto. Resumo e
+devolutiva têm ordens independentes. Comentário é texto opaco, nunca
+HTML. O adaptador é testado também com HTTP fixture real e atraso
+controlado de resposta já recebida de A após troca para B; isso não
+constitui prova de integração na UI, login ou host reais.
+
+Sem importação por app.js/index, sem alteração de Planner/Evolução,
+V20 ou identidade do piloto, sem migração do texto do visitante.
+Prova executável: `node --test tests/redacao-p0-leitura.test.mjs`
+(cinco novos testes), além dos 14 anteriores do servidor.

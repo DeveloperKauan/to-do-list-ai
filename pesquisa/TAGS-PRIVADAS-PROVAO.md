@@ -10,7 +10,7 @@ O chamador editorial fornece o JSON de catálogo estático confiável, obtido e 
 
 ```js
 const manifesto = {
-  schema: 'prepara.tags-provao-privadas/1',
+  schema: 'prepara.tags-provao-privadas/2',
   modo: 'projecao_privada_declarada',
   estado: 'quarentena',
   indiceSha256: selarArtefatoEditorial(indicePublico),
@@ -34,25 +34,26 @@ Códigos precisam existir no vocabulário V1 e ser compatíveis com a disciplina
 
 ## Revisão declarada não é autorização
 
-Uma declaração de revisão editorial é apenas um metadado privado. O estado `revisao_editorial_declarada` exige:
+O contrato de manifestação e selo V2 substitui V1: V1 é recusada, não migrada automaticamente. O vocabulário V1 permanece idêntico. Uma declaração de revisão editorial é apenas um metadado privado. O estado `revisao_editorial_declarada` exige:
 
 ```js
 revisao: {
-  registro: 'rev-' + aliasHexOpaco, // 16–64 dígitos hex, único no lote, não nome/token
+  registro: aliasRegistro, // 'rev-' + 16–64 dígitos hex, único no lote, não nome/token
   tipo: 'editorial_declarada_sem_verificacao',
   seloVinculo: selarArtefatoEditorial({
-    schema: 'prepara.vinculo-assunto-provao/1',
+    schema: 'prepara.vinculo-assunto-provao/2',
     modo: manifesto.modo,
     indiceSha256: manifesto.indiceSha256,
     vocabulario: manifesto.vocabulario,
     versaoLote: manifesto.versaoLote,
     referencia,                  // exata e validada
-    codigos: [...codigos].sort() // conjunto canônico
+    codigos: [...codigos].sort(), // conjunto canônico
+    revisao: {registro: aliasRegistro, tipo: 'editorial_declarada_sem_verificacao'}
   })
 }
 ```
 
-O selo identifica a preimagem documental e recusa reutilização da declaração após mudança de referência, códigos, modo, versão de lote, catálogo ou vocabulário. Não é assinatura, licença, identidade do revisor, verificação de autenticidade nem QA humana. A política de acesso, o registro durável e o controle monotônico dos lotes são responsabilidade da operação editorial; um snapshot isolado não substitui ledger, custódia ou revogação. O hash do catálogo inteiro pode exigir recotejo ao regenerar o índice (conservador). O selo não é retornado pelo DTO.
+O selo identifica a preimagem documental e recusa reutilização da declaração após mudança de referência, códigos, modo, versão de lote, catálogo, vocabulário, alias de registro ou tipo declarado. Não é assinatura, licença, identidade do revisor, verificação de autenticidade nem QA humana. A política de acesso, o registro durável e o controle monotônico dos lotes são responsabilidade da operação editorial; um snapshot isolado não substitui ledger, custódia ou revogação. O hash do catálogo inteiro pode exigir recotejo ao regenerar o índice (conservador). O selo não é retornado pelo DTO.
 
 `resumo` conta registros, pendentes, revisões declaradas, reservas e ausência. `consultar(id)` devolve apenas metadados sugeridos, códigos/rótulos do vocabulário, estado e gates falsos. Não devolve revisão interna, hash, alias, URL, texto ou dados pessoais. A revisão declarada não torna a etiqueta publicável e nunca habilita questão, correção ou score.
 

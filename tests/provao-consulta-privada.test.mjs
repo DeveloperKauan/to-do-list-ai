@@ -5,6 +5,8 @@ import {createHash} from 'node:crypto';
 import {DatabaseSync} from 'node:sqlite';
 import {criarConsultaPrivadaProvao} from '../pesquisa/provao-consulta-privada.mjs';
 import {abrirIndiceProvao} from '../prepara/acervo-provao-indice.js';
+import {selarArtefatoEditorial} from '../motor/conteudo.mjs';
+import {pinoVocabularioTagsProvaoV1} from '../pesquisa/provao-tags-privadas.mjs';
 
 const indice=JSON.parse(readFileSync(new URL('../prepara/acervo-provao.json',import.meta.url),'utf8'));
 const original=abrirIndiceProvao(indice);
@@ -195,4 +197,147 @@ test('SQLite sintético: a seleção fechada conecta a ponte sem selecionar payl
     assert.throws(()=>db.exec('UPDATE questao SET publicado=1'),/readonly/i);
     assert.equal(db.prepare('SELECT resposta_provisoria FROM questao LIMIT 1').get().resposta_provisoria,'E'); // controle sintético, nunca parte do DTO
   }finally{db.close();}
+});
+
+function fixtureTags(a,b){
+  const refer=id=>original.itens.find(x=>x.id===id);
+  const refDe=r=>({id:r.id,cadernoId:r.cadernoId,numero:r.numero,paginaPdf:r.pagina,
+    disciplina:r.disciplina,idiomaDocumentado:r.idiomaDocumentado});
+  const row=(id,codigos,estado='sugerida_pendente',motivoRetencao=null)=>({
+    referencia:refDe(refer(id)),codigos,estado,motivoRetencao,revisao:null});
+  const fora=original.itens.find(x=>x.edicao===2024&&x.disciplina==='Matemática'&&
+    ![a.caderno_id,b.caderno_id].includes(x.cadernoId));
+  const m={schema:'prepara.tags-provao-privadas/2',modo:'fixture_sintetica_sem_efeito',
+    estado:'quarentena',indiceSha256:selarArtefatoEditorial(indice),
+    vocabulario:{...pinoVocabularioTagsProvaoV1},versaoLote:1,vinculos:[
+      row(a.questoes[0].id,['mat.geometria-medidas','mat.algebra-funcoes']),
+      row(a.questoes[1].id,['mat.geometria-medidas']),
+      row(a.questoes[2].id,[],'retida','reserva_editorial'),
+      row(b.questoes[0].id,['mat.numeros-proporcionalidade']),
+      row(b.questoes[1].id,['mat.algebra-funcoes']),
+      row(a.caderno_id+'-q04',['mat.geometria-medidas']), // reserva privada; não expor
+      row(fora.id,['mat.geometria-medidas']) // sem projeção; não expor
+    ]};
+  const r=m.vinculos[1],registro='rev-123456789abcdef0',tipo='editorial_declarada_sem_verificacao';
+  r.estado='revisao_editorial_declarada';
+  r.revisao={registro,tipo,seloVinculo:selarArtefatoEditorial({
+    schema:'prepara.vinculo-assunto-provao/2',modo:m.modo,indiceSha256:m.indiceSha256,
+    vocabulario:m.vocabulario,versaoLote:m.versaoLote,referencia:r.referencia,
+    codigos:[...r.codigos].sort(),revisao:{registro,tipo}})};
+  return m;
+}
+const preparoTags=()=>{
+  const a=fixture(2026,'151'),b=fixture(2025,'151');
+  const m=fixtureTags(a,b);
+  const arg={indicePublico:indice,modo,projecoes:[a,b],manifestoTags:m};
+  return {a,b,m,arg,r:criarConsultaPrivadaProvao(arg)};
+};
+test('tags opt-in: estado e contagem de revisão, sem substituir assunto público nem promover recebimento',()=>{
+  const {a,b,m,r}=preparoTags(), f1=r.previsualizar(a.questoes[0].id).ficha,
+    f2=r.previsualizar(a.questoes[1].id).ficha,f3=r.previsualizar(a.questoes[2].id).ficha;
+  const e=r.resumo.etiquetas;
+  assert.equal(e.registrosManifesto,7);assert.equal(e.registrosCandidatas,5);
+  assert.equal(e.candidatasPendentes,3);assert.equal(e.candidatasRevisaoDeclarada,1);
+  assert.equal(e.candidatasRetidas,1);assert.equal(e.candidatasSemRegistro,1);
+  assert.equal(e.registrosForaCandidatas,2);assert.equal(e.vinculosAssuntoCandidatas,5);
+  assert.equal(e.revisoesVerificadas,0);assert.equal(e.publicaveis,0);assert.equal(e.pontuaveis,0);
+  assert.equal(f1.estado,'candidata_privada_retida');
+  assert.equal(f1.etiquetas.estado,'sugerida_pendente');
+  assert.deepEqual(f1.etiquetas.assuntos.map(x=>x.codigo),['mat.algebra-funcoes','mat.geometria-medidas']);
+  assert.equal(f2.etiquetas.estado,'revisao_editorial_declarada');
+  assert.equal(f2.etiquetas.revisaoEditorialDeclarada,true);
+  assert.equal(f2.etiquetas.revisaoVerificada,false);
+  assert.equal(f2.etiquetas.vocabularioVersao,1);assert.equal(f2.etiquetas.qaHumana,false);
+  assert.equal(f3.etiquetas.estado,'retida');assert.deepEqual(f3.etiquetas.assuntos,[]);
+  const antiga=r.previsualizar(b.questoes[0].id).ficha;
+  assert.equal(antiga.assunto,null);assert.equal(antiga.habilidade,null);
+  assert.equal(antiga.etiquetas.assuntos[0].codigo,'mat.numeros-proporcionalidade');
+  const ref=original.itens.find(x=>x.id===a.questoes[0].id);
+  assert.equal(f1.assunto,ref.assunto??null);assert.equal(f1.habilidade,ref.habilidade??null);
+  const ausente=r.previsualizar(b.questoes[2].id).ficha;
+  assert.equal(ausente.etiquetas.estado,'sem_registro');assert.deepEqual(ausente.etiquetas.assuntos,[]);
+  assert.ok([f1,f2,f3,antiga,ausente].every(semGates));
+  assert.ok([f1,f2,f3,antiga,ausente].every(f=>!f.etiquetas.publicavel&&!f.etiquetas.treinoAtivo&&!f.etiquetas.pontuavel));
+  const rs=r.previsualizar(a.caderno_id+'-q04').ficha;
+  const fora=r.previsualizar(m.vinculos.at(-1).referencia.id).ficha;
+  for(const f of [rs,fora]){
+    assert.equal(f.etiquetas.estado,'nao_aplicada_neste_recorte');
+    assert.deepEqual(f.etiquetas.assuntos,[]);assert.equal(f.etiquetas.classificacao,null);
+    assert.equal(f.etiquetas.revisaoEditorialDeclarada,false);
+  }
+  assert.equal(rs.estado,'reserva_privada');assert.equal(fora.estado,'consulta_sem_projecao');
+});
+
+test('multi etiqueta: OR deduplica posição, AND com filtros; faceta ignora somente própria seleção',()=>{
+  const {a,b,r}=preparoTags();
+  const q={filtros:{codigoAssunto:['mat.geometria-medidas','mat.algebra-funcoes']}};
+  const s=r.buscar(q);
+  assert.equal(s.total,3);
+  assert.deepEqual(s.itens.map(f=>f.id),[a.questoes[0].id,a.questoes[1].id,b.questoes[1].id]);
+  assert.deepEqual(Object.fromEntries(s.facetas.codigoAssunto.map(x=>[x.valor,x.total])),{
+    'mat.numeros-proporcionalidade':1,'mat.algebra-funcoes':2,'mat.geometria-medidas':2});
+  const t=r.buscar({filtros:{...q.filtros,edicao:['2026']}});
+  assert.equal(t.total,2);
+  assert.deepEqual(Object.fromEntries(t.facetas.codigoAssunto.map(x=>[x.valor,x.total])),{
+    'mat.algebra-funcoes':1,'mat.geometria-medidas':2});
+  const u=r.buscar({filtros:{codigoAssunto:['mat.geometria-medidas'],estadoEtiqueta:['revisao_editorial_declarada']}});
+  assert.equal(u.total,1);assert.equal(u.itens[0].id,a.questoes[1].id);
+  assert.equal(u.facetas.estadoEtiqueta.find(x=>x.valor==='sugerida_pendente').total,1);
+  assert.deepEqual(u.facetas.codigoAssunto.map(x=>[x.valor,x.total]),[['mat.geometria-medidas',1]]);
+  const v=r.buscar({filtros:{codigoAssunto:['bio.ecologia'],edicao:['2026']}});
+  assert.equal(v.total,0);
+  assert.equal(v.facetas.codigoAssunto.find(x=>x.valor==='bio.ecologia').total,0);
+  assert.equal(r.buscar({filtros:{codigoAssunto:['mat.geometria-medidas'],estado:['reserva_privada']}}).total,0);
+  assert.equal(r.buscar({filtros:{codigoAssunto:['mat.geometria-medidas'],estado:['consulta_sem_projecao']}}).total,0);
+  const w=r.buscar({termo:'Geometria e medidas',filtros:{codigoAssunto:['mat.geometria-medidas']}});
+  assert.equal(w.total,2);assert.ok(w.itens.every(semGates));
+});
+
+test('tags desligadas por omissão; recusa null, manifesto V1, modo cruzado e código livre',()=>{
+  const {a,m,arg,r}=preparoTags(), antigo=abrir([a]);
+  assert.equal(Object.hasOwn(antigo.resumo,'etiquetas'),false);
+  assert.equal(Object.hasOwn(antigo.previsualizar(a.questoes[0].id).ficha,'etiquetas'),false);
+  assert.equal(Object.hasOwn(antigo.buscar().facetas,'codigoAssunto'),false);
+  captura(()=>antigo.buscar({filtros:{codigoAssunto:['mat.geometria-medidas']}}));
+  captura(()=>antigo.buscar({filtros:{estadoEtiqueta:['sugerida_pendente']}}));
+  captura(()=>r.buscar({filtros:{codigoAssunto:['mat.geometria-medidas','mat.geometria-medidas']}}));
+  captura(()=>r.buscar({filtros:{codigoAssunto:['qualquer texto']}}));
+  captura(()=>r.buscar({filtros:{codigoAssunto:['MAT.GEOMETRIA-MEDIDAS']}}));
+  captura(()=>r.buscar({filtros:{estadoEtiqueta:['publicada']}}));
+  captura(()=>criarConsultaPrivadaProvao({...arg,manifestoTags:null}));
+  const velho=structuredClone(m);velho.schema='prepara.tags-provao-privadas/1';
+  captura(()=>criarConsultaPrivadaProvao({...arg,manifestoTags:velho}));
+  const cruzado=structuredClone(m);cruzado.modo='projecao_privada_declarada';
+  cruzado.vinculos=cruzado.vinculos.filter(x=>!x.revisao); // válida, sem selo dependente do modo
+  captura(()=>criarConsultaPrivadaProvao({...arg,manifestoTags:cruzado}));
+  const excluida=structuredClone(m);excluida.vinculos[0].referencia.id='provao-sp-2025-seed2503-serie2-principal-v1-d2-c251-q05';
+  assert.throws(()=>criarConsultaPrivadaProvao({...arg,manifestoTags:excluida}),/Vínculo privado de assunto inválido/);
+});
+
+test('modo declarado compatível com projeção sintética de forma: sem revisão verificada',()=>{
+  const {a,b,m}=preparoTags();
+  const mode='recebimento_privado_declarado';a.modo=b.modo=mode;
+  m.modo='projecao_privada_declarada';
+  const v=m.vinculos[1],{registro,tipo}=v.revisao;
+  v.revisao.seloVinculo=selarArtefatoEditorial({schema:'prepara.vinculo-assunto-provao/2',
+    modo:m.modo,indiceSha256:m.indiceSha256,vocabulario:m.vocabulario,versaoLote:m.versaoLote,
+    referencia:v.referencia,codigos:[...v.codigos].sort(),revisao:{registro,tipo}});
+  const r=criarConsultaPrivadaProvao({indicePublico:indice,modo:mode,projecoes:[a,b],manifestoTags:m});
+  const f=r.previsualizar(a.questoes[1].id).ficha;
+  assert.equal(f.modo,mode);assert.equal(f.etiquetas.modo,m.modo);
+  assert.equal(f.etiquetas.revisaoEditorialDeclarada,true);assert.equal(f.etiquetas.revisaoVerificada,false);
+  assert.ok(semGates(f));assert.equal(r.resumo.etiquetas.qaHumanaVerificada,0);
+});
+
+test('snapshot de tags imutável e DTO não revela nomes de documento, aliases, selo, hashes ou conteúdo',()=>{
+  const {a,m,r}=preparoTags(), q={filtros:{codigoAssunto:['mat.geometria-medidas']}};
+  const antes=r.buscar(q), f=r.previsualizar(a.questoes[1].id).ficha;
+  const out=JSON.stringify({f,resumo:r.resumo,antes});
+  for(const t of ['rev-123456789abcdef0','seloVinculo','indiceSha256','sha256','https:',
+    m.vinculos[1].revisao.seloVinculo,pinoVocabularioTagsProvaoV1.sha256,
+    'resposta_provisoria','resolucao','SENTINELA']) assert.ok(!out.includes(t),t);
+  m.vinculos[0].codigos=[];m.vinculos[1].revisao.registro='rev-9999999999999999';
+  assert.deepEqual(r.buscar(q),antes);
+  assert.ok([f.etiquetas,f.etiquetas.assuntos,f.etiquetas.assuntos[0],r.resumo.etiquetas,
+    antes.facetas.codigoAssunto,antes.facetas.codigoAssunto[0]].every(Object.isFrozen));
 });

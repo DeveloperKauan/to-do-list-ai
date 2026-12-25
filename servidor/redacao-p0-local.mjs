@@ -74,6 +74,17 @@ function abrirRegistro() {
   const porDono=db.prepare('SELECT * FROM redacao WHERE titular=? AND recibo=?');
   const porRecibo=db.prepare('SELECT * FROM redacao WHERE recibo=?');
   const listaDono=db.prepare('SELECT * FROM redacao WHERE titular=? ORDER BY criada DESC, recibo');
+  // Home conhece apenas estado; não faz SELECT de comentário, recibo,
+  // original ou metadados da redação. Publicada prevalece sobre pendente.
+  const resumoDono=db.prepare(`SELECT CASE
+    WHEN EXISTS (SELECT 1 FROM redacao WHERE titular=? AND publicada IS NOT NULL)
+      THEN 'devolutiva_disponivel'
+    WHEN EXISTS (SELECT 1 FROM redacao WHERE titular=? AND publicada IS NULL)
+      THEN 'aguardando_revisao'
+    ELSE 'sem_envio' END AS estado`);
+  const ultimaPublicada=db.prepare(`SELECT criterio,comentario FROM redacao
+    WHERE titular=? AND publicada IS NOT NULL ORDER BY publicada DESC,recibo DESC LIMIT 1`);
+  const resumo=titular=>resumoDono.get(titular,titular).estado;
   const fila=db.prepare('SELECT * FROM redacao WHERE publicada IS NULL ORDER BY criada, recibo');
   const historico=db.prepare('SELECT * FROM redacao WHERE publicada IS NOT NULL ORDER BY publicada DESC, recibo');
   const porCorrecao=db.prepare('SELECT recibo FROM redacao WHERE corretor=? AND correcao=?');
@@ -120,7 +131,14 @@ function abrirRegistro() {
       });
     },
     porOp:(...p)=>porOp.get(...p), porDono:(...p)=>porDono.get(...p), porRecibo:(...p)=>porRecibo.get(...p),
-    lista:(...p)=>listaDono.all(...p), fila:()=>fila.all(), historico:()=>historico.all(), fechar:()=>db.close(),
+    lista:(...p)=>listaDono.all(...p), fila:()=>fila.all(), historico:()=>historico.all(),
+    resumo(titular) {return {redacao:{estado:resumo(titular)}};},
+    ultimaDevolutiva(titular) {
+      const ultima=ultimaPublicada.get(titular);
+      return ultima ? {estado:'devolutiva_disponivel',criterio:ultima.criterio,comentario:ultima.comentario}
+        : {estado:resumo(titular)};
+    },
+    fechar:()=>db.close(),
   };
 }
 export async function iniciarRedacaoP0Local({modo}={}) {
@@ -170,6 +188,13 @@ export async function iniciarRedacaoP0Local({modo}={}) {
         revalidar();
         if (rota==='/status' && req.method==='GET') return entregar(res,200,{perfil:conta.perfil,
           itens:conta.perfil==='aluno' ? registro.lista(conta.id).map(vista) : []});
+        // Duas projeções de leitura exclusivas da bancada. Não montar no
+        // entrypoint real; o chamador não fornece titular ou geração.
+        if (req.method==='GET' && (rota==='/resumo' || rota==='/ultima-devolutiva')) {
+          if (conta.perfil!=='aluno') inalterada();
+          const dados=rota==='/resumo'?registro.resumo(conta.id):registro.ultimaDevolutiva(conta.id);
+          return entregar(res,200,dados);
+        }
         if (rota==='/envio' && req.method==='POST') {
           if (conta.perfil!=='aluno') inalterada();
           const op=req.headers['x-operacao'];

@@ -30,7 +30,7 @@ const pins=Object.freeze({
  'tests/treino-local-fixture.mjs':'d27d5e09283254acc99c73115686d31c0c1378e1',
  'tests/treino-green-client.js':'59ba0f6a2299ac1335e26d89e333dd6dc457212b',
  'servidor/tentativas.mjs':'601f30d83b6c0f32a72bc28e6b5a3a825baaed37',
- 'servidor/api.mjs':'9e3cc78c1a3276dff34b779416f55e093283645f',
+ 'servidor/api.mjs':'f1dc326dbf465ccb75a3c0c0bfeef515597bb271',
  'motor/integracao.mjs':'0b10a6c4bf4b9c270bc6ac3d90ca2872e01c36c7',
  'motor/simulado.mjs':'f3e17f444f6336e086e89bdd12f05358b1268796',
  'motor/aprendizado.mjs':'d7e9dfcd2986b0d3a960d44f70c3e44687f80f1f',

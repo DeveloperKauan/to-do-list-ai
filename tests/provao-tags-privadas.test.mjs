@@ -17,15 +17,17 @@ const en=refs.find(r=>r.idiomaDocumentado==='en');
 const b=refs.find(r=>r.edicao===2026&&r.disciplina==='Biologia');
 const row=(r,codigos,estado='sugerida_pendente',motivoRetencao=null,revisao=null)=>
   ({referencia:refDe(r),codigos,estado,motivoRetencao,revisao});
-const selo=(m,r)=>selarArtefatoEditorial({schema:'prepara.vinculo-assunto-provao/1',
+const selo=(m,r)=>selarArtefatoEditorial({schema:'prepara.vinculo-assunto-provao/2',
   modo:m.modo,indiceSha256:m.indiceSha256,vocabulario:m.vocabulario,
-  versaoLote:m.versaoLote,referencia:r.referencia,codigos:[...r.codigos].sort()});
+  versaoLote:m.versaoLote,referencia:r.referencia,codigos:[...r.codigos].sort(),
+  revisao:{registro:r.revisao.registro,tipo:r.revisao.tipo}});
 function declarar(m,r,registro='rev-abcdef0123456789'){
   r.estado='revisao_editorial_declarada';
-  r.revisao={registro,tipo:'editorial_declarada_sem_verificacao',seloVinculo:selo(m,r)};
+  r.revisao={registro,tipo:'editorial_declarada_sem_verificacao',seloVinculo:null};
+  r.revisao.seloVinculo=selo(m,r);
 }
 function fixture(){
-  const m={schema:'prepara.tags-provao-privadas/1',modo,estado:'quarentena',
+  const m={schema:'prepara.tags-provao-privadas/2',modo,estado:'quarentena',
     indiceSha256:selarArtefatoEditorial(indice),vocabulario:{...pino},versaoLote:1,vinculos:[
       row(m1,['mat.geometria-medidas','mat.numeros-proporcionalidade']),
       row(m2,['mat.algebra-funcoes']),
@@ -137,6 +139,7 @@ test('revisão não é autoridade: exige declaração própria exata e sem alias
     x=>x.vinculos[1].revisao=null,
     x=>x.vinculos[1].revisao.tipo='humana_verificada',
     x=>x.vinculos[1].revisao.registro='nome-livre',
+    x=>x.vinculos[1].revisao.registro='rev-2222222222222222', // válido, selo antigo
     x=>x.vinculos[1].revisao.seloVinculo='0'.repeat(64),
     x=>x.vinculos[1].revisao.aprovada=true,
     x=>x.vinculos[0].revisao=structuredClone(x.vinculos[1].revisao),
@@ -144,6 +147,16 @@ test('revisão não é autoridade: exige declaração própria exata e sem alias
     x=>x.vinculos[3].revisao=structuredClone(x.vinculos[1].revisao),
     x=>x.vinculos[1].estado='aprovada'
   ]){const x=fixture();alterar(x);invalido(()=>abrir(x));}
+  const aliasNovo=fixture();
+  declarar(aliasNovo,aliasNovo.vinculos[1],'rev-2222222222222222');
+  assert.equal(abrir(aliasNovo).resumo.revisoesDeclaradas,1); // declaração nova, ainda não verificada
+  const antiga=fixture();antiga.schema='prepara.tags-provao-privadas/1';
+  invalido(()=>abrir(antiga)); // V1 não é silenciosamente lida
+  const seloAntigo=fixture(), rv=seloAntigo.vinculos[1];
+  rv.revisao.seloVinculo=selarArtefatoEditorial({schema:'prepara.vinculo-assunto-provao/1',
+    modo:seloAntigo.modo,indiceSha256:seloAntigo.indiceSha256,vocabulario:seloAntigo.vocabulario,
+    versaoLote:seloAntigo.versaoLote,referencia:rv.referencia,codigos:[...rv.codigos].sort()});
+  invalido(()=>abrir(seloAntigo)); // V1 seal cannot be copied into V2
   const real=fixture();real.modo='projecao_privada_declarada';declarar(real,real.vinculos[1]);
   const r=abrir(real);
   assert.equal(r.consultar(m2.id).modo,real.modo);

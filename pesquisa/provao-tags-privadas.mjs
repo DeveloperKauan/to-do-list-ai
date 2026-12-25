@@ -85,12 +85,14 @@ function validarPino(p){
   campos(p,['id','versao','sha256']);
   exigir(Object.keys(pinoVocabularioTagsProvaoV1).every(k=>p[k]===pinoVocabularioTagsProvaoV1[k]));
 }
-function seloVinculo(m,ref,codigos){
-  // Selo declarativo vincula a revisão aos metadados exatos e ao modo,
-  // sem inventar prova de autoria, competência ou revisão humana.
-  return selarArtefatoEditorial({schema:'prepara.vinculo-assunto-provao/1',
+function seloVinculo(m,ref,codigos,revisao){
+  // Selo V2 vincula revisão declarada, alias/tipo, metadados exatos e modo.
+  // V1 sem alias/tipo na preimagem é recusada, não migrada automaticamente.
+  // Não inventa prova de autoria, competência ou revisão humana.
+  return selarArtefatoEditorial({schema:'prepara.vinculo-assunto-provao/2',
     modo:m.modo,indiceSha256:m.indiceSha256,vocabulario:m.vocabulario,
-    versaoLote:m.versaoLote,referencia:ref,codigos:[...codigos].sort()});
+    versaoLote:m.versaoLote,referencia:ref,codigos:[...codigos].sort(),
+    revisao:{registro:revisao.registro,tipo:revisao.tipo}});
 }
 function ficha(r,modo){
   const codigos=Object.freeze(r.codigos.map(c=>{
@@ -112,7 +114,7 @@ export function criarTagsPrivadasProvao(arg){
   campos(arg,['indicePublico','manifesto']);
   const {indicePublico,manifesto}=arg;
   campos(manifesto,['schema','modo','estado','indiceSha256','vocabulario','versaoLote','vinculos']);
-  exigir(manifesto.schema==='prepara.tags-provao-privadas/1'&&modos.includes(manifesto.modo)&&
+  exigir(manifesto.schema==='prepara.tags-provao-privadas/2'&&modos.includes(manifesto.modo)&&
     manifesto.estado==='quarentena'&&hash(manifesto.indiceSha256)&&
     Number.isSafeInteger(manifesto.versaoLote)&&manifesto.versaoLote>0&&
     manifesto.indiceSha256===selarArtefatoEditorial(indicePublico));
@@ -139,7 +141,7 @@ export function criarTagsPrivadasProvao(arg){
         campos(v.revisao,['registro','tipo','seloVinculo']);
         exigir(registroOk(v.revisao.registro)&&!registros.has(v.revisao.registro)&&
           v.revisao.tipo==='editorial_declarada_sem_verificacao'&&hash(v.revisao.seloVinculo)&&
-          v.revisao.seloVinculo===seloVinculo(manifesto,ref,codigos));
+          v.revisao.seloVinculo===seloVinculo(manifesto,ref,codigos,v.revisao));
         registros.add(v.revisao.registro);
       }
     }
