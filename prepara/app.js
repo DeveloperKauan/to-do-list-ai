@@ -1,7 +1,7 @@
 import { questions, topics } from './demo.js';
 import { state, fresh, save, load, persistent, diagnostic, record, overview } from './state.js';
 import { $, safe, frame, home, action } from './ui.js';
-import { dashboard, catalog, matches, lesson, progress, writing, words, filters } from './workspace.js';
+import { dashboard, hasFirstDiagnosticDraft, catalog, matches, lesson, progress, writing, words, filters } from './workspace.js';
 import { practice, tutorContent } from './practice.js';
 
 const main = $('main');
@@ -66,7 +66,7 @@ function render() {
   if (['aulas', 'exemplos'].includes(page) && filters.page !== page)
     Object.assign(filters, { subject: '', status: '', search: '', page });
   const content = {
-    inicio: () => home(state.answers.length || state.read.length),
+    inicio: () => home(state.answers.length || state.read.length, hasFirstDiagnosticDraft()),
     painel: () => dashboard(),
     resultado: () => dashboard(true),
     aulas: () => catalog(false),
@@ -78,7 +78,7 @@ function render() {
     redacao: writing,
   };
   document.title = (page === 'aula' ? context.l.title : titles[page]) + ' · Prepara';
-  frame({ aula: 'aulas', questao: 'questoes', exemplos: 'questoes', diagnostico: 'painel', resultado: 'painel' }[page] || page);
+  frame({ aula: 'aulas', diagnostico: 'painel', resultado: 'painel' }[page] || page);
   if (page === 'questoes') {
     $('header [data-act="tutor"]')?.remove();
     $('footer span').textContent = 'Questões de provas oficiais · Consulta';
@@ -115,6 +115,18 @@ function showPractice() {
     main.focus({ preventScroll: true });
     window.scrollTo(0, 0);
   }
+}
+function revealPrompt(index) {
+  if (context.q && !context.attempt && context.draft) {
+    context.draft.hint = true;
+    persist();
+  }
+  const [prompt, answer] = options[index];
+  $('#chat').insertAdjacentHTML(
+    'beforeend',
+    `<div class="bubble mine">${safe(prompt)}</div><div class="bubble">${safe(answer)}</div>`,
+  );
+  $('.dialogBody').scrollTop = $('.dialogBody').scrollHeight;
 }
 function refresh() {
   $('#results').innerHTML = matches(page === 'exemplos');
@@ -202,29 +214,22 @@ document.addEventListener('click', (event) => {
         100: 'Você somou R$ 20. Como é um desconto, o preço precisa diminuir.',
       }[arg];
       return;
-    case 'tutor': {
+    case 'tutor':
+    case 'starthelp': {
+      if (name === 'starthelp' && (!context.q || context.attempt || !context.draft)) return;
       const content = tutorContent(context);
       options = content.options;
       dialog.innerHTML = content.html;
       dialog.showModal();
+      if (name === 'starthelp') revealPrompt(0);
       return;
     }
     case 'close':
       dialog.close();
       return;
-    case 'prompt': {
-      if (context.q && !context.attempt && context.draft) {
-        context.draft.hint = true;
-        persist();
-      }
-      const [prompt, answer] = options[Number(arg)];
-      $('#chat').insertAdjacentHTML(
-        'beforeend',
-        `<div class="bubble mine">${safe(prompt)}</div><div class="bubble">${safe(answer)}</div>`,
-      );
-      $('.dialogBody').scrollTop = $('.dialogBody').scrollHeight;
+    case 'prompt':
+      revealPrompt(Number(arg));
       return;
-    }
     case 'clear':
       Object.assign(filters, { search: '', status: '', subject: '' });
       render();

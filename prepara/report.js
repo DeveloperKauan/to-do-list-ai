@@ -16,10 +16,10 @@ export function report() {
     ['acerto', 'Sem ajuda', 'circle-check'],
   ];
   return `<section class="panel report">
- ${kicker('Raio X do diagnóstico', 'chart-no-axes-column')}
+ ${kicker('Respostas da rodada', 'chart-no-axes-column')}
  <div class="segments" aria-hidden="true">${results.map(({ code }) => `<span class="${code}"></span>`).join('')}</div>
  <div class="legend">${groups.map(([code, label]) => `<div><b class="${code}">${results.filter((r) => r.code === code).length}</b>${label}</div>`).join('')}</div>
- <p class="fine">Uma questão por disciplina. Abra cada resposta para ver a correção desta rodada.</p>
+ <p class="fine">Uma questão de exemplo por disciplina. Este registro não muda quando você refaz os exemplos fora da rodada. Abra cada resposta para ver a correção.</p>
  ${results
    .map(({ a, q, lesson, code }) => {
      const [, label, symbol] = groups.find((g) => g[0] === code);

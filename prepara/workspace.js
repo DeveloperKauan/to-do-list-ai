@@ -25,22 +25,40 @@ const focusList = (list) =>
         `<a class="item" href="#aula/${l.id}">${square(l.icon)}<div><small>${l.subject}</small><strong>${l.title}</strong></div>${tag(l)}${icon('chevron-right')}</a>`,
     )
     .join('');
+// Abrir a primeira questão cria um draft vazio; só uma escolha ou ajuda real indica retomada.
+export function hasFirstDiagnosticDraft() {
+  if (state.run.length || state.pending) return false;
+  const q = diagnostic[0];
+  const draft = state.drafts['exam:' + q.id];
+  return !!draft && (draft.hint === true || (Number.isInteger(draft.choice) && draft.choice >= 0 && draft.choice < q.choices.length));
+}
 export function dashboard(result = false) {
   const list = overview();
   const main = list[0];
-  const started = state.run.length > 0;
+  const firstDraft = hasFirstDiagnosticDraft();
+  const started = state.run.length > 0 || firstDraft;
   const any = state.answers.length > 0;
   const showDiagnostic = (!done() && (started || !any)) || (!result && !!state.pending);
   const n = state.run.filter(correct).length;
-  return `<div class="between lead"><div>${kicker(result ? 'Seu diagnóstico' : 'Meu cursinho', 'graduation-cap')}<h1>${result ? 'Você acertou ' + n + ' de ' + diagnostic.length + '.' : 'Bora estudar?'}</h1></div>
+  const reviewAll = main.stage === 'acerto';
+  const practiceRoute = reviewAll ? 'exemplos' : 'questao/' + main.sample.id;
+  const practiceLabel = reviewAll ? 'Escolher exemplo para rever' : main.stage === 'novo' ? 'Resolver exemplo' : 'Refazer exemplo';
+  const practiceReason = {
+    novo: 'Você ainda não respondeu este exemplo.',
+    rever: 'Sua última resposta a este exemplo ficou para rever. Você pode tentar outra vez.',
+    dica: 'A última tentativa teve acerto e uma dica registrada. Você pode tentar de novo.',
+    acerto: 'Os exemplos desta prévia já foram acertados na última tentativa. Escolha um para rever.',
+  }[main.stage];
+  return `<div class="between lead"><div>${kicker(result ? 'Rodada de exemplo' : 'Meu cursinho', 'graduation-cap')}<h1>${result ? 'Você acertou ' + n + ' de ' + diagnostic.length + ' exemplos.' : 'Bora estudar?'}</h1></div>
  ${result ? link('painel', 'Meu painel', 'arrow-up-right', 'outline small') : `<label class="goal">Objetivo<select id="goal">${['Vestibulares', 'ENEM', 'Provão Paulista', 'Fuvest', 'Unicamp', 'Unesp'].map((s) => `<option ${s === state.goal ? 'selected' : ''}>${s}</option>`).join('')}</select></label>`}</div>
  <div class="layout">
  <div class="stack">
  <section class="focus panel">
- <div>${kicker(showDiagnostic ? (started ? 'Em andamento' : 'Comece aqui') : main.stage === 'rever' ? 'Sua prioridade' : 'Próximo passo', 'target')}
- <h2>${showDiagnostic ? (started ? 'Retome de onde parou.' : 'Encontre seu foco.') : main.title}</h2>
- <p>${showDiagnostic ? (state.pending ? 'Sua correção está aberta. Continue para ver o próximo passo.' : started ? state.run.length + ' de 8 questões respondidas. Seu próximo assunto é ' + topics[diagnostic[state.run.length].topic].title + '.' : 'Teste oito disciplinas e veja o que vale revisar primeiro.') : main.reason}</p>
- ${showDiagnostic ? link('diagnostico', started ? 'Continuar diagnóstico' : 'Fazer diagnóstico') : link('aula/' + main.id, main.stage === 'rever' ? 'Revisar agora' : 'Abrir aula')}</div>${mascot}</section>
+ <div>${kicker(showDiagnostic ? (started ? 'Em andamento' : 'Comece aqui') : 'Sugestão de prática', 'target')}
+ <h2>${showDiagnostic ? (started ? 'Retome de onde parou.' : 'Experimente a rodada.') : reviewAll ? 'Escolha o que rever.' : main.title}</h2>
+ <p>${showDiagnostic ? (state.pending ? 'Sua correção está aberta. Continue para ver o próximo passo.' : firstDraft ? 'Sua primeira questão está em andamento. Nenhuma resposta da rodada foi conferida ainda.' : started ? state.run.length + ' de ' + diagnostic.length + ' exemplos respondidos. Seu próximo assunto é ' + topics[diagnostic[state.run.length].topic].title + '.' : 'Responda um exemplo por disciplina e acompanhe as correções.') : practiceReason}</p>
+ ${showDiagnostic ? '' : '<p class="fine">A sugestão considera exemplos ainda não respondidos e a última resposta dos demais, inclusive fora da rodada. Não mede domínio.</p>'}
+ ${showDiagnostic ? link('diagnostico', firstDraft ? 'Retomar primeira questão' : started ? 'Continuar diagnóstico' : 'Fazer diagnóstico') : link(practiceRoute, practiceLabel)}</div>${mascot}</section>
  ${
    result
      ? report()
@@ -49,11 +67,11 @@ export function dashboard(result = false) {
  }
  </div>
  <aside class="stack">
- <section class="panel">${kicker('Seu ritmo', 'chart-no-axes-column')}${stats()}${done() && !result ? link('resultado', 'Raio X do diagnóstico', 'chart-no-axes-column', 'soft full') : ''}${link('progresso', 'Ver meu progresso', 'arrow-right', 'outline full')}</section>
+ <section class="panel">${kicker('Seu ritmo', 'chart-no-axes-column')}${stats()}${done() && !result ? link('resultado', 'Resultado da rodada', 'chart-no-axes-column', 'soft full') : ''}${link('progresso', 'Ver meu progresso', 'arrow-right', 'outline full')}</section>
  <section class="panel peach">${kicker('Miolo · Tutor de IA', 'sparkles')}<h3>Ficou com dúvida?</h3><p>${any ? 'Explore a sugestão de ' + main.title + ' com o Miolo.' : 'Veja como usar o cursinho e tirar dúvidas durante a prática.'}</p>${tutorButton()}</section>
  </aside>
  </div>
- <div class="between note"><span>Prévia · As sugestões mostram primeiro o que você errou e depois o que acertou com dica.</span>
+ <div class="between note"><span>Prévia · Nas sugestões, aparecem primeiro os exemplos errados e depois os acertados com dica.</span>
  ${result ? action('restart', 'Refazer diagnóstico', 'rotate-ccw', 'plain') : link(done() ? 'resultado' : 'diagnostico', done() ? 'Ver diagnóstico' : 'Ir ao diagnóstico', 'arrow-right', 'plain')}</div>
  ${remember()}`;
 }

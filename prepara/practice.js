@@ -25,8 +25,9 @@ export function practice({ q, exam, attempt, draft }) {
  <div class="talk ${right ? '' : 'review'}">${mascot}<div><h3>${right ? 'Acertou!' : 'Vamos rever?'}</h3>
  ${right ? '' : `<p>${q.choices[picked].reason}</p>`}<b>${letter(q.correct)} · ${q.choices[q.correct].text}</b><p>${q.solution}</p></div></div>
  <details><summary>Entender as outras alternativas</summary>${q.choices.map((c, i) => (i === q.correct || i === picked ? '' : `<p><b>${letter(i)}.</b> ${c.reason}</p>`)).join('')}</details>
- <div class="row">${exam ? action('next', last ? 'Ver meu resultado' : 'Próxima questão', 'arrow-right', 'primary') : link('aula/' + l.id, 'Revisar aula', 'book-open')}${tutorButton()}${exam ? '' : link('exemplos', 'Mais exemplos', 'arrow-right', 'plain')}</div></section>`
+ <div class="row">${exam ? action('next', last ? 'Ver meu resultado' : 'Próxima questão', 'arrow-right', 'primary') : link('painel', 'Voltar ao painel', 'house')}${tutorButton()}${exam ? '' : link('exemplos', 'Mais exemplos', 'arrow-right', 'plain')}</div></section>`
      : `
+ <div class="row">${action('starthelp', 'Como começar', 'compass', 'outline small')}</div>
  <div class="talk" id="hint" role="status" ${draft.showHint ? '' : 'hidden'}>${mascot}<div>${q.hint}</div></div>
  <div class="between actions">${action('hint', draft.showHint ? 'Ocultar dica' : 'Pedir uma dica', 'lightbulb', 'plain')}<button class="btn primary" ${picked == null ? 'disabled' : ''}>Conferir ${icon('check')}</button></div>`
  }
@@ -51,11 +52,8 @@ export function tutorContent({ q, l, attempt, writing, recommendation }) {
       ]
     : q && !attempt
       ? [
-          ['Primeira pista', q.hint],
-          [
-            'Como pensar?',
-            l.lead + ' Tente eliminar uma alternativa e explique para si por que ela não serve.',
-          ],
+          ['Como começar?', q.start],
+          ['Pedir dica', q.hint],
         ]
       : l
         ? [
@@ -74,7 +72,7 @@ export function tutorContent({ q, l, attempt, writing, recommendation }) {
         : [
             [
               'Por onde começar?',
-              'Abra o diagnóstico. São oito perguntas com correção na hora. A primeira sugestão vem dos assuntos que você precisa rever.',
+              'Abra a rodada de oito questões de exemplo, com correção na hora. As sugestões consideram suas respostas e os exemplos ainda não respondidos. Elas não medem domínio.',
             ],
             [
               'Como tirar dúvidas?',
@@ -90,6 +88,6 @@ export function tutorContent({ q, l, attempt, writing, recommendation }) {
     html: `<div class="between"><div class="row">${mascot}<div><h2 id="tutor-title">Miolo</h2><small>${writing ? 'Redação' : l ? safe(l.subject) + ' · ' + safe(l.title) : 'Guia do cursinho'}</small></div></div><button class="save" aria-label="Fechar" data-act="close">${icon('x')}</button></div>
  <div class="dialogBody"><div class="bubble">${recommendation ? 'Vamos olhar para ' + l.title + '? Escolha uma dúvida abaixo.' : writing ? 'Em que parte da redação você está?' : q && !attempt ? 'Vou te dar uma pista sem entregar a resposta.' : attempt ? 'Vamos entender o raciocínio desta questão?' : 'O que você quer entender agora?'}</div><div id="chat" role="log" aria-live="polite"></div>
  </div><div class="prompts">${options.map(([label], i) => action('prompt-' + i, label, '', 'outline small')).join('')}</div><small>Prévia do tutor de IA · Respostas de exemplo, sem envio de dados.</small>
- ${recommendation ? link('aula/' + l.id, 'Estudar ' + l.title, 'book-open', 'primary full') : !q && !l && !writing ? link('diagnostico', 'Abrir diagnóstico', 'arrow-right', 'primary full') : ''}`,
+ ${recommendation ? link('aula/' + l.id, 'Estudar ' + l.title, 'book-open', 'primary full') : !q && !l && !writing ? link('diagnostico', 'Abrir rodada de exemplos', 'arrow-right', 'primary full') : ''}`,
   };
 }

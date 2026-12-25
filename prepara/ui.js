@@ -29,40 +29,40 @@ export function frame(page) {
   $('header').innerHTML = `<div class="wrap bar">${brand}
  ${
    landing
-     ? `<nav id="menu"><a href="#metodo">Como funciona</a><a href="#aulas">Aulas</a><a href="#questoes">Questões</a><a href="#redacao">Redação</a></nav>
+     ? `<nav id="menu"><a href="#metodo">Como funciona</a><a href="#exemplos">Treinar</a><a href="#questoes">Consultar provas</a><a href="#redacao">Redação</a></nav>
  <div class="row">${link('painel', 'Meu painel', 'arrow-up-right', 'outline small')}<button class="menu" aria-label="Menu" aria-controls="menu" aria-expanded="false" data-act="menu">${icon('menu')}</button></div>`
      : `<nav aria-label="Cursinho">${links.map(([url, title, i]) => `<a ${page === url ? 'aria-current="page"' : ''} href="#${url}">${icon(i)}${title}</a>`).join('')}</nav>${action('tutor', 'Miolo', 'sparkles', 'mint small')}`
  }</div>`;
   $('footer').innerHTML =
-    `<div class="wrap foot">${brand}<span>Prévia do cursinho · Conteúdo de demonstração</span><div><a href="#aulas">Aulas</a><a href="#questoes">Questões</a><a href="#progresso">Meus dados</a></div></div>`;
+    `<div class="wrap foot">${brand}<span>Prévia do cursinho · Conteúdo de demonstração</span><div>${landing ? '<a href="#exemplos">Treinar</a><a href="#questoes">Consultar provas</a>' : '<a href="#aulas">Aulas</a><a href="#questoes">Questões</a>'}<a href="#progresso">Meus dados</a></div></div>`;
 }
-export function home(resume) {
+export function home(resume, firstDraft = false) {
   return `<div class="wrap hero">
  <div class="copy">
  ${kicker('Cursinho para o vestibular', 'graduation-cap')}
  <h1>Descubra onde<br><em>focar</em> agora.</h1>
- <p>Descubra o que revisar com questões comentadas. Teste a prévia do Miolo, seu tutor de IA, e vá direto à aula que pode ajudar.</p>
- <div class="row">${resume ? link('painel', 'Continuar estudando') : link('diagnostico', 'Fazer diagnóstico grátis')}${link('aulas', 'Explorar aulas', 'book-open', 'plain')}</div>
- <div class="fine">${icon('clock')} Prévia interativa · 8 perguntas · Sem cadastro</div>
+ <p>Questões de exemplo, correção comentada e pistas do Miolo para descobrir o que vale revisar.</p>
+ <div class="row">${firstDraft ? link('diagnostico', 'Retomar primeira questão') : resume ? link('painel', 'Continuar estudando') : link('diagnostico', 'Experimentar agora')}${link('exemplos', 'Treinar por assunto', 'layers', 'plain')}</div>
+ <div class="fine">${icon('clock')} Prévia interativa · 8 questões de exemplo · Sem cadastro</div>
  </div>
  <div class="illustration" aria-hidden="true"><img src="assets/studio.svg" alt=""><img class="miolo" src="assets/miolo.svg" alt=""><span class="sticker">${icon('sparkles')} Oi, sou o Miolo!</span></div>
  </div>
  <div class="strip"><div class="wrap features">
  ${[
-   ['Questões de vestibular', 'layers'],
-   ['Aulas rápidas', 'book-open'],
-   ['Diagnóstico por habilidade', 'target'],
+   ['Consultar provas oficiais', 'layers'],
+   ['Questões de exemplo', 'calculator'],
+   ['Rodada de demonstração', 'target'],
  ]
    .map(
      ([t, i]) =>
-       `<a href="#${i === 'layers' ? 'questoes' : i === 'target' ? 'diagnostico' : 'aulas'}">${icon(i)}${t}</a>`,
+       `<a href="#${i === 'layers' ? 'questoes' : i === 'target' ? 'diagnostico' : 'exemplos'}">${icon(i)}${t}</a>`,
    )
    .join('')}</div></div>
  <section class="wrap method" id="metodo">
  <div>${kicker('Como funciona', 'compass')}<h2>O erro vira <em>pista.</em></h2>
  <p>A mesma questão pode mostrar dificuldades diferentes. Teste aqui e veja como sua escolha muda a explicação.</p>
- <ol><li>Responda uma questão por disciplina.</li><li>Veja quais assuntos pedem mais atenção.</li><li>Estude com um exemplo e teste de novo.</li></ol>
- ${link('diagnostico', 'Descobrir meu foco')}</div>
+ <ol><li>Responda uma questão de exemplo por disciplina.</li><li>Entenda o raciocínio de cada resposta.</li><li>Escolha outro exemplo para praticar.</li></ol>
+ ${link('diagnostico', 'Experimentar a rodada')}</div>
  <article class="panel demo">${kicker('Experimente · Matemática', 'calculator')}<h3>Um livro de R$ 80 está com 25% de desconto. Quanto você paga?</h3>
  <div class="row">${['20', '55', '60', '100'].map((n) => action('demo-' + n, 'R$ ' + n, '', 'outline')).join('')}</div>
  <div class="talk">${mascot}<div aria-live="polite" id="explain">Escolha um valor e eu mostro o raciocínio.</div></div>
@@ -70,15 +70,15 @@ export function home(resume) {
  <section class="deep"><div class="wrap"><div>${kicker('Aqui dentro', 'sparkles')}<h2>Um cursinho no seu ritmo.</h2></div>
  <div class="grid">${[
    [
-     'aulas',
-     'book-open',
-     'Vá direto à dúvida',
-     'Aulas curtas com exemplos resolvidos e as pegadinhas de cada assunto.',
+     'exemplos',
+     'calculator',
+     'Treine por assunto',
+     'Escolha uma questão de exemplo e entenda sua resposta.',
    ],
    [
      'questoes',
      'layers',
-     'Encontre questões do Enem',
+     'Consulte as provas do Enem',
      'Filtre por ano, assunto ou habilidade e abra o caderno oficial na página certa.',
    ],
    [
@@ -93,5 +93,5 @@ export function home(resume) {
        `<a class="tile" href="#${url}"><span class="square">${icon(i)}</span><h3>${t}</h3><p>${d}</p>${icon('arrow-up-right')}</a>`,
    )
    .join('')}</div></div></section>
- <section class="wrap end">${mascot}<h2>Por onde começar?</h2><p>Em oito questões, você já tem uma primeira direção.</p>${link('diagnostico', 'Começar grátis')}</section>`;
+ <section class="wrap end">${mascot}<h2>Por onde começar?</h2><p>Experimente a rodada de oito questões de exemplo.</p>${link('diagnostico', 'Começar grátis')}</section>`;
 }
