@@ -50,7 +50,7 @@ export function dashboard(result = false) {
     acerto: 'Os exemplos desta prévia já foram acertados na última tentativa. Escolha um para rever.',
   }[main.stage];
   return `<div class="between lead"><div>${kicker(result ? 'Rodada de exemplo' : 'Meu cursinho', 'graduation-cap')}<h1>${result ? 'Você acertou ' + n + ' de ' + diagnostic.length + ' exemplos.' : 'Bora estudar?'}</h1></div>
- ${result ? link('painel', 'Meu painel', 'arrow-up-right', 'outline small') : `<label class="goal">Objetivo<select id="goal">${['Vestibulares', 'ENEM', 'Provão Paulista', 'Fuvest', 'Unicamp', 'Unesp'].map((s) => `<option ${s === state.goal ? 'selected' : ''}>${s}</option>`).join('')}</select></label>`}</div>
+ ${result ? link('painel', 'Meu painel', 'arrow-up-right', 'outline small') : link('planejar', 'Planejar minha semana', 'list-checks', 'outline small')}</div>
  <div class="layout">
  <div class="stack">
  <section class="focus panel">
@@ -138,7 +138,7 @@ export function lesson(l) {
  </aside></div>`;
 }
 export const remember = () =>
-  `<label class="remember"><input id="remember" type="checkbox" ${persistent ? 'checked' : ''}><span><b>Salvar neste navegador</b><small>${persistent ? 'Seu progresso e seus textos ficam neste aparelho. Desmarque para manter só nesta aba.' : 'Por enquanto, tudo fica só nesta aba. Ative em um aparelho pessoal para voltar depois.'}</small></span></label>`;
+  `<label class="remember"><input id="remember" type="checkbox" ${persistent ? 'checked' : ''}><span><b>Salvar neste navegador</b><small>${persistent ? 'Seu progresso e seus textos ficam neste aparelho. Desmarque para manter só nesta aba.' : 'Por enquanto, o progresso e os textos da demonstração ficam só nesta aba. Ative em um aparelho pessoal para voltar depois.'}</small></span></label>`;
 export function progress() {
   const list = overview().filter((l) => l.last);
   const count = list.filter((l) => correct(l.last)).length;
@@ -155,7 +155,7 @@ export function progress() {
        `<a class="item" href="#questao/${a.id}">${icon(correct(a) ? 'circle-check' : 'rotate-ccw')}<div>${topics[questions[a.id].topic].title}</div><small>${date(a.time)}</small></a>`,
    )
    .join('')}${link('exemplos', 'Abrir questões de exemplo', 'arrow-right', 'plain')}</section>
- <section class="panel"><h3>Meus dados</h3>${remember()}${action('reset', 'Apagar meus dados', 'trash-2', 'plain')}</section></aside></div>`;
+ <section class="panel"><h3>Meus dados</h3>${remember()}${action('reset', 'Apagar progresso da demonstração', 'trash-2', 'plain')}</section></aside></div>`;
 }
 export function writing() {
   return `${title('Laboratório de escrita', 'Redação', 'Escreva no seu ritmo e use o roteiro do Miolo para revisar.', 'notebook-pen')}

@@ -37,6 +37,7 @@ function render() {
   const titles = {
     inicio: 'Cursinho para o vestibular',
     painel: 'Meu painel',
+    planejar: 'Meu plano semanal',
     aulas: 'Aulas',
     aula: 'Aula',
     questoes: id === 'provao' ? 'Referências do Provão Paulista' : 'Referências do Enem',
@@ -80,6 +81,25 @@ function render() {
   };
   document.title = (page === 'aula' ? context.l.title : titles[page]) + ' · Prepara';
   frame({ aula: 'aulas', diagnostico: 'painel', resultado: 'painel' }[page] || page);
+  if (page === 'planejar') {
+    $('header [data-act="tutor"]')?.remove();
+    $('footer span').textContent = 'Plano semanal · Preferência local';
+    main.innerHTML = '<div class="wrap workspace planejar"><p role="status">Abrindo plano semanal…</p></div>';
+    const cont = main.firstElementChild;
+    const objetivoLegado = state.goal;
+    const rodadaEmCurso = !!state.pending || hasFirstDiagnosticDraft() ||
+      (state.run.length > 0 && state.run.length < diagnostic.length);
+    main.focus({ preventScroll: true });
+    import('./plano-ui.js').then(({ montarPlanejar }) => {
+      if (cont.isConnected) montarPlanejar(cont, { objetivoLegado, rodadaEmCurso });
+    }).catch(() => {
+      if (cont.isConnected) {
+        cont.innerHTML = '<h1>Plano indisponível</h1><p role="alert">Não foi possível abrir o plano semanal. Recarregue ou volte ao painel.</p><a class="btn outline" href="#painel">Voltar ao painel</a>';
+        main.focus();
+      }
+    });
+    return;
+  }
   if (page === 'questoes') {
     $('header [data-act="tutor"]')?.remove();
     $('footer span').textContent = titles.questoes + ' · Só consulta';
@@ -163,7 +183,7 @@ document.addEventListener('change', ({ target: t }) => {
     t.checked = persistent;
     t.nextElementSibling.querySelector('small').textContent = persistent
       ? 'Seu progresso e seus textos ficam neste aparelho.'
-      : 'Os dados ficam só nesta aba.';
+      : 'O progresso e os textos da demonstração ficam só nesta aba.';
     return;
   }
   if (t.id === 'goal') state.goal = t.value;
@@ -286,7 +306,7 @@ document.addEventListener('click', (event) => {
       go('diagnostico');
       return;
     case 'reset':
-      dialog.innerHTML = `<h2 id="tutor-title">Apagar meus dados?</h2><p>Isso apaga suas respostas, salvas, anotações e redação do Prepara neste navegador.</p>${action('close', 'Cancelar')}${action('confirm', 'Apagar tudo', 'trash-2', 'outline')}`;
+      dialog.innerHTML = `<h2 id="tutor-title">Apagar progresso da demonstração?</h2><p>Isso apaga suas respostas, questões salvas, anotações e redação da demonstração neste navegador. O plano semanal é uma preferência separada e não será apagado.</p>${action('close', 'Cancelar')}${action('confirm', 'Apagar progresso', 'trash-2', 'outline')}`;
       dialog.showModal();
       return;
     case 'confirm':
