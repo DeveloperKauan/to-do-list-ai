@@ -1,0 +1,169 @@
+// Somente QA local. Fixture criada neste arquivo, não é prova de uma banca.
+// A API de teste usa a casca HTTP real e o SQLite opt-in. Não exportar para prepara/.
+import {createHmac,randomBytes,randomUUID} from 'node:crypto';
+import {once} from 'node:events';
+import {criarApi} from '../servidor/api.mjs';
+import {abrirTentativasComTreinoEfemeras} from '../servidor/tentativas.mjs';
+import {prepararLote} from '../motor/integracao.mjs';
+import {fonte} from './fonte-ficticia.mjs';
+
+const versaoLote='fixture-treino-local-v1';
+const trilha=Object.freeze({disciplina:'Matemática',assunto:'Operações de exemplo',habilidade:'Calcular'});
+const planos=Object.freeze({
+ A:Object.freeze({prova:'FIXTURE-A',edicao:2026,trilha,segundos:1500}),
+ B:Object.freeze({prova:'FIXTURE-B',edicao:2026,trilha,segundos:2400})
+});
+const questoes=Object.freeze([
+ {id:'fixture-treino-1',prova:'FIXTURE-A',segundos:300,enunciado:'Qual é a soma de 4 e 3?',opcoes:['5','7','8','12'],correta:'B'},
+ {id:'fixture-treino-2',prova:'FIXTURE-A',segundos:420,enunciado:'Qual é o dobro de 9?',opcoes:['11','16','18','27'],correta:'C'},
+ {id:'fixture-treino-3',prova:'FIXTURE-A',segundos:360,enunciado:'Qual é a diferença entre 12 e 5?',opcoes:['7','8','12','17'],correta:'A'},
+ {id:'fixture-treino-4',prova:'FIXTURE-B',segundos:300,enunciado:'Qual é o produto de 3 por 4?',opcoes:['7','10','12','16'],correta:'C'}
+].map(q=>Object.freeze({...q,opcoes:Object.freeze(q.opcoes),versao:'v1',ocorrencia:q.id+'-oc'})));
+const chave=({id,versao,ocorrencia})=>JSON.stringify([id,versao,ocorrencia]);
+const porRef=new Map(questoes.map(q=>[chave(q),q]));
+// "oficial" é APENAS o enum interno do contrato em teste. Não é
+// homologação de conteúdo real, nem licença ou gabarito de uma banca.
+const registros=questoes.map(q=>({id:q.id,ocorrencia:q.ocorrencia,versao:q.versao,
+ numero:q.id.at(-1),caderno:'FIXTURE',dia:1,prova:q.prova,edicao:2026,anoAplicacao:2026,
+ tipo:'objetiva',origem:'FIXTURE',permissao:'metadados',publicado:true,
+ classificacao:'revisada',trilhas:[trilha],correcao:'oficial',gabarito:q.correta,
+ fonteCorrecao:'https://example.invalid/fixture',resolucao:'revisada',
+ solucao:'Explicação sintética não entregue neste recorte',segundos:q.segundos}));
+const prefixo='/v1/local/treino/';
+const rotas=Object.freeze(['iniciar','consultar','abrir','terminar'].map(r=>prefixo+r));
+const uuid=x=>typeof x==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(x);
+const pos=x=>Number.isSafeInteger(x)&&x>=0&&x<20;
+class FalhaFixture extends Error{
+ constructor(status,codigo){super(codigo);this.status=status}
+}
+const negar=(status,codigo)=>{throw new FalhaFixture(status,codigo)};
+const validar=ok=>{if(!ok)negar(400,'pedido_invalido')};
+const apenas=(b,cs)=>validar(b&&Object.getPrototypeOf(b)===Object.prototype&&
+ Object.keys(b).length===cs.length&&cs.every(c=>Object.hasOwn(b,c)));
+const mesmaTrilha=t=>['disciplina','assunto','habilidade'].every(k=>t[k]===trilha[k]);
+
+// O colaborador recebe dono derivado pela criarApi e um único writer.
+// Os Maps aqui são somente índices IMUTÁVEIS da fixture, nunca progresso.
+export function criarLaboratorioTreinoFixture({tentativas,chavePrivada}){
+ if(!Buffer.isBuffer(chavePrivada)||chavePrivada.length<32||
+  !['iniciarTreino','consultarTreino','abrirAtividadeTreino','terminarAtividadeTreino']
+   .every(k=>typeof tentativas?.[k]==='function'))throw new TypeError('Fixture exige writer opt-in');
+ const segredo=Buffer.from(chavePrivada);
+ const lote=prepararLote(registros,fonte);
+ const selecao=lote.itensDaSessao().flatMap(grupo=>grupo.ocorrencias.map(o=>({...o,segundos:grupo.segundos})));
+ const elegiveis=new Map(selecao.filter(o=>o.tipo==='objetiva'&&o.correcao==='oficial'&&
+  o.classificacao==='revisada'&&o.resolucao==='revisada'&&o.trilhas.length===1&&
+  mesmaTrilha(o.trilhas[0])&&porRef.has(chave(o))&&Number.isSafeInteger(o.segundos)&&o.segundos>0)
+  .map(o=>[chave(o),o]));
+ function ordem(plano){
+  // Plano fixo e seleção privada por edição/prova/trilha; ordem congelada pelo writer.
+  // Não usar motor/sessao ainda, que exige histórico e decisão adaptativa.
+  return [...elegiveis.values()].filter(o=>o.prova===plano.prova&&o.edicao===plano.edicao)
+   .map(({id,versao,ocorrencia,segundos})=>({id,versao,ocorrencia,segundos}));
+ }
+ function consultar(dono,id){
+  const t=tentativas.consultarTreino(dono,id);
+  if(!t||t.lote!==versaoLote)negar(404,'treino_indisponivel');
+  return t;
+ }
+ function atividade(t){
+  const r=t.atual;
+  if(!r?.recibo)return null;
+  const q=porRef.get(chave(r)),o=elegiveis.get(chave(r));
+  if(!q||!o||o.prova!==t.plano.prova||o.edicao!==t.plano.edicao)
+    negar(409,'atividade_indisponivel');
+  return {id:r.id,versao:r.versao,ocorrencia:r.ocorrencia,recibo:r.recibo,
+    enunciado:q.enunciado,opcoes:q.opcoes.map((texto,i)=>({id:'ABCD'[i],texto}))};
+ }
+ const projetar=(situacao,treino,mostrar=false)=>({fixture:true,situacao,treino,
+   atividade:mostrar?atividade(treino):null});
+ const compromisso=(dono,r,alternativa,chute)=>createHmac('sha256',segredo)
+   .update(JSON.stringify(['resposta',dono,r.recibo,alternativa,chute])).digest('hex');
+ return Object.freeze({
+  rotas,erro:e=>e instanceof FalhaFixture,bloqueia:()=>false,
+  agir(rota,dono,b,ms){
+   if(!rotas.includes(rota))negar(404,'rota_indisponivel');
+   const acao=rota.slice(prefixo.length);
+   if(acao==='iniciar'){
+    apenas(b,['operacao','plano']);validar(uuid(b.operacao)&&typeof b.plano==='string'&&Object.hasOwn(planos,b.plano));
+    const p=planos[b.plano],fila=ordem(p);
+    if(!fila.length)negar(409,'sem_atividade_elegivel');
+    const r=tentativas.iniciarTreino(dono,b.operacao,versaoLote,p,fila,ms);
+    if(r.treino?.lote!==versaoLote)negar(409,'treino_outro_lote');
+    return projetar(r.situacao,r.treino);
+   }
+   if(acao==='consultar'){
+    apenas(b,['treinoId']);validar(uuid(b.treinoId));
+    return projetar('consultada',consultar(dono,b.treinoId),true);
+   }
+   if(acao==='abrir'){
+    apenas(b,['treinoId','posicao','operacao']);
+    validar(uuid(b.treinoId)&&pos(b.posicao)&&uuid(b.operacao));
+    const t=consultar(dono,b.treinoId);
+    if(t.estado!=='ativo'||t.cursor!==b.posicao)return projetar('conflito',t);
+    if(!elegiveis.has(chave(t.atual)))negar(409,'atividade_indisponivel');
+    const r=tentativas.abrirAtividadeTreino(dono,b.treinoId,b.posicao,b.operacao,ms);
+    return projetar(r.situacao,r.treino,r.treino?.cursor===b.posicao&&
+      ['aberta','repetida','atividade_existente'].includes(r.situacao));
+   }
+   validar(b?.tipo==='resposta'||b?.tipo==='pulo');
+   const campos=['treinoId','posicao','recibo','operacao','tipo'];
+   apenas(b,b.tipo==='pulo'?campos:[...campos,'alternativa','chute']);
+   validar(uuid(b.treinoId)&&pos(b.posicao)&&uuid(b.recibo)&&uuid(b.operacao));
+   consultar(dono,b.treinoId);
+   const avaliar=b.tipo==='pulo'?undefined:row=>{
+    if(!row||row.lote!==versaoLote)negar(404,'atividade_indisponivel');
+    const ref={id:row.item,versao:row.versao,ocorrencia:row.ocorrencia};
+    const q=porRef.get(chave(ref));
+    if(!q||!elegiveis.has(chave(ref)))negar(409,'atividade_indisponivel');
+    validar(typeof b.alternativa==='string'&&q.opcoes.some((_,i)=>'ABCD'[i]===b.alternativa)&&
+      typeof b.chute==='boolean');
+    const digest=compromisso(dono,row,b.alternativa,b.chute);
+    if(row.digest!==null){
+      if(row.digest!==digest)negar(409,'resposta_ja_registrada');
+      return null;
+    }
+    // Não há rota de ajuda nesta fixture. Captura completa por construção;
+    // não aceitar "dica:false" do cliente e não afirmar autonomia no DTO.
+    const {evento,correcao}=lote.corrigir({...ref,tentativaId:row.recibo,
+      ambiente:'treino',em:new Date(ms).toISOString(),dica:false,chute:b.chute},b.alternativa);
+    // Correção individual e explicação não são projetadas neste recorte.
+    return {evento,correcao:{estado:correcao.estado,acertou:correcao.acertou,explicacao:null},digest,agora:ms};
+   };
+   const r=tentativas.terminarAtividadeTreino(dono,b.treinoId,b.posicao,b.recibo,b.operacao,b.tipo,ms,avaliar);
+   return projetar(r.situacao,r.treino);
+  }
+ });
+}
+
+// Fábrica efêmera de TESTE, sem emissão de credenciais por HTTP.
+// Não serve assets, não participa do lançamento, nunca carrega acervo real.
+export async function iniciarTreinoFixtureLocal({agora=Date.now,porta=0}={}){
+ if(!Number.isSafeInteger(porta)||porta<0||porta>65535||(porta>0&&porta<1024))
+  throw new TypeError('Porta de QA inválida');
+ const origem=porta?'http://127.0.0.1:'+porta:'http://127.0.0.1';
+ const segredo=randomBytes(32),tentativas=abrirTentativasComTreinoEfemeras();
+ const laboratorio=criarLaboratorioTreinoFixture({tentativas,chavePrivada:segredo});
+ const credenciais=[{token:randomBytes(32).toString('base64url'),id:randomUUID()},
+  {token:randomBytes(32).toString('base64url'),id:randomUUID()}];
+ let server,fechado=false;
+ try{
+  const indisponivel=()=>negar(404,'rota_indisponivel');
+  // Catálogo da API está VAZIO: não anunciar a fixture como prova oficial.
+  // Tentativas avulsas intencionalmente indisponíveis neste laboratório.
+  server=criarApi({registros:[],fonte,versaoLote,agora,laboratorio,origem,
+    tentativas:{emitir:indisponivel,olhar:indisponivel,responder:indisponivel},
+    chavePrivada:segredo,
+    autenticar:token=>fechado?null:credenciais.find(c=>c.token===token)?.id??null});
+  server.listen(porta,'127.0.0.1');await once(server,'listening');
+ }catch(e){if(server?.listening)server.close();tentativas.fechar();throw e}
+ return Object.freeze({
+   url:'http://127.0.0.1:'+server.address().port,
+   credencialDeTeste:i=>{if(fechado||!(i===0||i===1))throw new TypeError('Perfil sintético inválido');return credenciais[i].token},
+   async fechar(){
+    if(fechado)return;fechado=true;
+    try{await new Promise((ok,falha)=>server.close(e=>e?falha(e):ok()))}
+    finally{tentativas.fechar()}
+   }
+ });
+}
