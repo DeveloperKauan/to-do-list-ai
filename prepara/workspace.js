@@ -58,6 +58,11 @@ export function dashboard(result = false) {
   const rodadaEmCurso = !!state.pending || (!done() && started);
   const praticas = result ? [] : praticasEmAndamento();
   const blocoPraticas = praticas.length ? `<section class="panel" aria-label="Práticas em andamento">${retomarPraticas(praticas, rodadaEmCurso)}</section>` : '';
+  // O mesmo controle local, antes enterrado no fim do painel, fica ao
+  // lado da retomada real; não cria conta, persistência ou progresso.
+  const guardarPerto = started || any || praticas.length > 0;
+  const praticaPrimeiro = !rodadaEmCurso && praticas.length > 0;
+  const retencao = () => `<div data-remember-continuacao>${remember()}</div>`;
   const showDiagnostic = (!done() && (started || !any)) || (!result && !!state.pending);
   const n = state.run.filter(correct).length;
   const reviewAll = main.stage === 'acerto';
@@ -75,12 +80,14 @@ export function dashboard(result = false) {
  <div class="layout">
  <div class="stack">
  ${rodadaEmCurso ? '' : blocoPraticas}
+ ${guardarPerto && praticaPrimeiro ? retencao() : ''}
  <section class="focus panel">
  <div>${kicker(showDiagnostic ? (started ? 'Em andamento' : 'Comece aqui') : 'Sugestão de prática', 'target')}
  <h2>${showDiagnostic ? (started ? 'Retome de onde parou.' : 'Experimente a rodada.') : reviewAll ? 'Escolha o que rever.' : main.title}</h2>
  <p>${showDiagnostic ? (state.pending ? 'Sua correção está aberta. Continue para ver o próximo passo.' : firstDraft ? 'Sua primeira questão está em andamento. Nenhuma resposta da rodada foi conferida ainda.' : started ? state.run.length + ' de ' + diagnostic.length + ' exemplos respondidos. Seu próximo assunto é ' + topics[diagnostic[state.run.length].topic].title + '.' : 'Responda um exemplo por disciplina e acompanhe as correções.') : practiceReason}</p>
  ${showDiagnostic ? '' : '<p class="fine">A sugestão considera exemplos ainda não respondidos e a última resposta dos demais, inclusive fora da rodada. Não mede domínio.</p>'}
  ${showDiagnostic ? link('diagnostico', firstDraft ? 'Retomar primeira questão' : started ? 'Continuar diagnóstico' : 'Fazer diagnóstico') : link(practiceRoute, practiceLabel)}</div>${mascot}</section>
+ ${guardarPerto && !praticaPrimeiro ? retencao() : ''}
  ${rodadaEmCurso ? blocoPraticas : ''}
  ${
    result
@@ -96,7 +103,7 @@ export function dashboard(result = false) {
  </div>
  <div class="between note"><span>Prévia · Nas sugestões, aparecem primeiro os exemplos errados e depois os acertados com dica.</span>
  ${result ? action('restart', 'Refazer diagnóstico', 'rotate-ccw', 'plain') : link(done() ? 'resultado' : 'diagnostico', done() ? 'Ver diagnóstico' : 'Ir ao diagnóstico', 'arrow-right', 'plain')}</div>
- ${remember()}`;
+ ${guardarPerto ? '' : remember()}`;
 }
 export const filters = { subject: '', status: '', search: '' };
 const norm = (s) =>

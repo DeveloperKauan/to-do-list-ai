@@ -3,11 +3,13 @@ import { state, fresh, save, load, persistent, diagnostic, record, overview, ten
 import { $, safe, frame, home, action } from './ui.js';
 import { dashboard, hasFirstDiagnosticDraft, praticasEmAndamento, catalog, matches, lesson, progress, writing, words, filters } from './workspace.js';
 import { practice, tutorContent } from './practice.js';
-import { montarTreinoFixture } from './boot.js';
+import * as boot from './boot.js';
+const { montarTreinoFixture } = boot;
 
 const main = $('main');
 const dialog = $('#tutor');
 let page, context, options, toastTimer, acervo;
+let redacaoFixture = null;
 const has = (dict, key) => Object.hasOwn(dict, key);
 function toast(text) {
   clearTimeout(toastTimer);
@@ -55,6 +57,7 @@ function etapaDaRodada() {
 }
 function render() {
   acervo?.sair();
+  redacaoFixture?.sair();
   const [route, id, ...subrota] = location.hash.slice(1).split('/');
   const retornoHistorico = page === 'historico' && route === 'progresso' ? context.attempt?.historicoId : null;
 
@@ -160,6 +163,7 @@ function render() {
   }
   main.innerHTML =
     page === 'inicio' ? content[page]() : `<div class="wrap workspace">${content[page]()}</div>`;
+  if (redacaoFixture && (page === 'painel' || page === 'redacao')) redacaoFixture.montar({ pagina: page, raiz: main });
   if (page === 'historico') {
     const h = main.querySelector('h1');
     h.tabIndex = -1;
@@ -396,6 +400,16 @@ load();
 window.addEventListener('hashchange', render);
 render();
 }
-if (montarTreinoFixture === null) iniciarDemonstracao();
+if (montarTreinoFixture === null) {
+  // O boot estático e os boots antigos não exportam esse hook. A montagem
+  // de Redação existe somente na bancada; não muda o estado da demonstração.
+  if (boot.montarRedacaoFixture !== undefined && boot.montarRedacaoFixture !== null) {
+    if (typeof boot.montarRedacaoFixture !== 'function') throw new TypeError('Fixture de Redação inválida');
+    redacaoFixture = boot.montarRedacaoFixture();
+    if (!redacaoFixture || typeof redacaoFixture.montar !== 'function' || typeof redacaoFixture.sair !== 'function')
+      throw new TypeError('Fixture de Redação inválida');
+  }
+  iniciarDemonstracao();
+}
 else if (typeof montarTreinoFixture === 'function') montarTreinoFixture();
 else throw new TypeError('Inicialização inválida');
