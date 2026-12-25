@@ -19,13 +19,15 @@ export const REVISAO_DEMO = '270eeb5abbdc553359a6ff9236cb6c050ea14c9b';
 const uuid = v => typeof v === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(v);
 export const state = fresh();
 export let persistent = false;
+// Valor escolhido, não a mera presença de choice, é o que habilita a conferência.
+export const escolhaValida = (q, escolha) => Array.isArray(q?.choices) &&
+  Number.isInteger(escolha) && escolha >= 0 && escolha < q.choices.length;
+export const rascunhoObjeto = d => d !== null && typeof d === 'object' && !Array.isArray(d);
 function valid(snapshot) {
   const attempt = (a) =>
     a &&
     Object.hasOwn(questions, a.id) &&
-    Number.isInteger(a.choice) &&
-    a.choice >= 0 &&
-    a.choice < questions[a.id].choices.length &&
+    escolhaValida(questions[a.id], a.choice) &&
     Number.isFinite(a.time);
   return (
     snapshot &&
@@ -81,7 +83,7 @@ export function tentativaHistorica(id) {
   if (encontradas.length !== 1) return null;
   const a = encontradas[0], q = questions[a.id];
   return a.demoRevisao === REVISAO_DEMO && Object.hasOwn(questions, a.id) &&
-    Number.isInteger(a.choice) && a.choice >= 0 && a.choice < q.choices.length &&
+    escolhaValida(q, a.choice) &&
     Number.isFinite(a.time) ? a : null;
 }
 export function record(q, choice, hint, exam) {

@@ -1,17 +1,17 @@
 import { topics } from './demo.js';
-import { state, diagnostic, correct } from './state.js';
+import { state, diagnostic, correct, escolhaValida, rascunhoObjeto } from './state.js';
 import { action, link, icon, mascot, safe, kicker, tutorButton } from './ui.js';
-import { bookmark } from './workspace.js';
+import { bookmark, praticaEmAndamento } from './workspace.js';
 export const letter = (i) => 'ABCD'[i];
 export function practice({ q, exam, attempt, draft, historico = false }) {
   const l = topics[q.topic];
   const index = state.run.length - (attempt ? 1 : 0);
   const last = index === diagnostic.length - 1;
   const right = correct(attempt);
-  const picked = attempt?.choice ?? draft?.choice;
-  const outroRascunho = historico ? state.drafts['practice:' + q.id] : null;
-  const rascunhoAtivo = outroRascunho && (outroRascunho.hint === true ||
-    (Number.isInteger(outroRascunho.choice) && outroRascunho.choice >= 0 && outroRascunho.choice < q.choices.length));
+  const escolhido = rascunhoObjeto(draft) && escolhaValida(q, draft.choice) ? draft.choice : undefined;
+  const picked = attempt ? attempt.choice : escolhido;
+  const dicaAberta = rascunhoObjeto(draft) && draft.showHint === true;
+  const rascunhoAtivo = historico && praticaEmAndamento(q);
   return `<div class="narrow">
  <div class="between"><a class="btn plain" href="#${historico ? 'progresso' : exam ? 'painel' : 'exemplos'}">${icon('arrow-left')}${historico ? 'Voltar ao histórico' : exam ? 'Pausar e sair' : 'Questões'}</a><span class="fine">${historico ? 'Histórico · Questão de exemplo' : exam ? 'Diagnóstico · ' + (index + 1) + ' de ' + diagnostic.length : 'Prática livre'} · Prévia</span></div>
  ${exam ? `<div class="track" role="progressbar" aria-valuenow="${state.run.length}" aria-valuemax="${diagnostic.length}" aria-label="Progresso do diagnóstico">${diagnostic.map((_, i) => `<span class="${i < state.run.length ? 'complete' : i === index ? 'now' : ''}"></span>`).join('')}</div>` : ''}
@@ -33,8 +33,8 @@ export function practice({ q, exam, attempt, draft, historico = false }) {
    (exam ? '' : link('exemplos', 'Mais exemplos', 'arrow-right', 'plain'))}</div></section>`
      : `
  <div class="row">${action('starthelp', 'Como começar', 'compass', 'outline small')}</div>
- <div class="talk" id="hint" role="status" ${draft.showHint ? '' : 'hidden'}>${mascot}<div>${q.hint}</div></div>
- <div class="between actions">${action('hint', draft.showHint ? 'Ocultar dica' : 'Pedir uma dica', 'lightbulb', 'plain')}<button class="btn primary" ${picked == null ? 'disabled' : ''}>Conferir ${icon('check')}</button></div>`
+ <div class="talk" id="hint" role="status" ${dicaAberta ? '' : 'hidden'}>${mascot}<div>${q.hint}</div></div>
+ <div class="between actions">${action('hint', dicaAberta ? 'Ocultar dica' : 'Pedir uma dica', 'lightbulb', 'plain')}<button class="btn primary" ${picked == null ? 'disabled' : ''}>Conferir ${icon('check')}</button></div>`
  }
  ${historico ? '</div>' : '</form>'}</article></div>`;
 }

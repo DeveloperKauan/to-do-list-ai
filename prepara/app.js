@@ -1,7 +1,7 @@
 import { questions, topics } from './demo.js';
-import { state, fresh, save, load, persistent, diagnostic, record, overview, tentativaHistorica } from './state.js';
+import { state, fresh, save, load, persistent, diagnostic, record, overview, tentativaHistorica, escolhaValida, rascunhoObjeto } from './state.js';
 import { $, safe, frame, home, action } from './ui.js';
-import { dashboard, hasFirstDiagnosticDraft, catalog, matches, lesson, progress, writing, words, filters } from './workspace.js';
+import { dashboard, hasFirstDiagnosticDraft, praticasEmAndamento, catalog, matches, lesson, progress, writing, words, filters } from './workspace.js';
 import { practice, tutorContent } from './practice.js';
 import { montarTreinoFixture } from './boot.js';
 
@@ -25,8 +25,28 @@ function questionContext(exam, id) {
   const saved = exam ? state.pending : null;
   const q = exam ? diagnostic[state.run.length - (saved ? 1 : 0)] : questions[id];
   const key = (exam ? 'exam:' : 'practice:') + q.id;
-  const draft = (state.drafts[key] ??= {});
+  const guardado = state.drafts[key];
+  // Leitura não substitui rascunhos legados nem materializa um novo vazio.
+  const draft = rascunhoObjeto(guardado) ? guardado : {};
   return { exam, q, l: topics[q.topic], key, draft, attempt: saved };
+}
+// Só o gesto explícito de escolher ou pedir ajuda materializa o rascunho.
+// Formatos antigos inválidos não fornecem escolha ou evidência de ajuda.
+function prepararRascunho() {
+  if (!rascunhoObjeto(context.draft)) context.draft = {};
+  state.drafts[context.key] = context.draft;
+  return context.draft;
+}
+function radioMarcado(form) {
+  if (!form || form !== $('#answer')) return null;
+  const marcados = form.querySelectorAll('input[type="radio"][name="choice"]:checked');
+  const radio = marcados.length === 1 ? marcados[0] : null;
+  return radio instanceof HTMLInputElement && radio.form === form && radio.checked ? radio : null;
+}
+function valorMarcado(radio, q) {
+  if (!radio) return null;
+  const escolha = Number(radio.value);
+  return String(escolha) === radio.value && escolhaValida(q, escolha) ? escolha : null;
 }
 function etapaDaRodada() {
   if (state.pending || hasFirstDiagnosticDraft() || (state.run.length > 0 && state.run.length < diagnostic.length))
@@ -82,7 +102,7 @@ function render() {
     inicio: () => {
       const etapa = etapaDaRodada();
       return home(state.answers.length || state.read.length || etapa === 'concluida',
-        hasFirstDiagnosticDraft(), etapa === 'em-andamento');
+        hasFirstDiagnosticDraft(), etapa === 'em-andamento', praticasEmAndamento());
     },
     painel: () => dashboard(),
     resultado: () => dashboard(true),
@@ -109,9 +129,10 @@ function render() {
     const objetivoLegado = state.goal;
     const etapa = etapaDaRodada();
     const rodadaEmCurso = etapa === 'em-andamento', rodadaConcluida = etapa === 'concluida';
+    const praticas = praticasEmAndamento();
     main.focus({ preventScroll: true });
     import('./plano-ui.js').then(({ montarPlanejar }) => {
-      if (cont.isConnected) montarPlanejar(cont, { objetivoLegado, rodadaEmCurso, rodadaConcluida });
+      if (cont.isConnected) montarPlanejar(cont, { objetivoLegado, rodadaEmCurso, rodadaConcluida, praticas });
     }).catch(() => {
       if (cont.isConnected) {
         cont.innerHTML = '<h1>Plano indisponível</h1><p role="alert">Não foi possível abrir o plano semanal. Recarregue ou volte ao painel.</p><a class="btn outline" href="#painel">Voltar ao painel</a>';
@@ -174,7 +195,7 @@ function showPractice() {
 }
 function revealPrompt(index) {
   if (context.q && !context.attempt && context.draft) {
-    context.draft.hint = true;
+    prepararRascunho().hint = true;
     persist();
   }
   const [prompt, answer] = options[index];
@@ -223,8 +244,11 @@ document.addEventListener('change', ({ target: t }) => {
   }
   if (t.id === 'goal') state.goal = t.value;
   else if (t.name === 'choice') {
-    context.draft.choice = Number(t.value);
-    $('#answer button.primary').disabled = false;
+    const form = $('#answer'), radio = radioMarcado(form);
+    const escolha = valorMarcado(radio, context.q);
+    if (context.attempt || !context.draft || radio !== t || escolha === null) return;
+    prepararRascunho().choice = escolha;
+    form.querySelector('button.primary').disabled = false;
   } else if (t.hasAttribute('data-check')) toggle(state.checks, Number(t.dataset.check));
   else return;
   persist();
@@ -233,7 +257,8 @@ document.addEventListener('submit', (e) => {
   if (e.target.id !== 'answer') return;
   e.preventDefault();
   const { q, attempt, draft, key, exam } = context;
-  if (attempt || draft.choice == null) return;
+  if (attempt || !rascunhoObjeto(draft) || state.drafts[key] !== draft ||
+    !escolhaValida(q, draft.choice) || valorMarcado(radioMarcado(e.target), q) !== draft.choice) return;
   context.attempt = record(q, draft.choice, !!draft.hint, exam);
   if (exam) state.pending = context.attempt;
   delete state.drafts[key];
@@ -308,8 +333,9 @@ document.addEventListener('click', (event) => {
     case 'hint': {
       const hint = $('#hint');
       hint.hidden = !hint.hidden;
-      context.draft.hint = true;
-      context.draft.showHint = !hint.hidden;
+      const draft = prepararRascunho();
+      draft.hint = true;
+      draft.showHint = !hint.hidden;
       b.firstChild.textContent = hint.hidden ? 'Ver dica' : 'Ocultar dica';
       break;
     }

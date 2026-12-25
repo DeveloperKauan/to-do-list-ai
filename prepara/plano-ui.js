@@ -1,4 +1,4 @@
-import { icon, kicker, link } from './ui.js';
+import { icon, kicker, link, retomarPraticas } from './ui.js';
 import { OBJETIVOS_PLANO, DIAS_PLANO, validarPlanoSemanal, lerPlano, salvarPlano } from './plano-semanal.js';
 
 const nomes = Object.freeze(['Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado', 'Domingo']);
@@ -13,7 +13,9 @@ const obterStorage = () => { try { return window.localStorage; } catch { return 
 
 // A view só conhece a preferência local. Não importa nem escreve o estado de
 // demonstração, tentativas, conta ou sessão. Ao sair desta rota, o rascunho acaba.
-export function montarPlanejar(raiz, { objetivoLegado, rodadaEmCurso, rodadaConcluida }) {
+export function montarPlanejar(raiz, { objetivoLegado, rodadaEmCurso, rodadaConcluida, praticas = [] }) {
+  // Projeção informativa da entrada, sem ler ou alterar o treino.
+  const blocoPraticas = retomarPraticas(praticas, rodadaEmCurso);
   raiz.innerHTML = link('painel', 'Voltar ao painel', 'arrow-left', 'back plain') + `
     <div class="intro">${kicker('Meu ritmo', 'list-checks')}
       <h1>Planeje sua semana.</h1>
@@ -54,9 +56,11 @@ export function montarPlanejar(raiz, { objetivoLegado, rodadaEmCurso, rodadaConc
           ${kicker('Demonstração', 'target')}
           <h3>${rodadaEmCurso ? 'Sua rodada continua como estava.' : rodadaConcluida ? 'Você concluiu a rodada de exemplos.' : 'Pratique no seu ritmo.'}</h3>
           <p>A demonstração usa oito exemplos fixos. Alterar o plano não muda as questões, o ponto de retomada ou as respostas.</p>
+          ${rodadaEmCurso ? '' : blocoPraticas}
           ${rodadaEmCurso ? link('diagnostico', 'Retomar demonstração', 'arrow-right', 'outline full') :
             rodadaConcluida ? link('exemplos', 'Escolher outro exemplo', 'arrow-right', 'outline full') :
               link('diagnostico', 'Experimentar rodada de exemplos', 'arrow-right', 'outline full')}
+          ${rodadaEmCurso ? blocoPraticas : ''}
         </section>
       </aside>
     </div>`;
