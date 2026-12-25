@@ -1,0 +1,98 @@
+// Bancada local do contrato de treino usando os assets reais pinados do green.
+// Não modifica prepara/, não usa servidor de produção, não é V20.
+import {readFileSync} from 'node:fs';
+import {resolve,isAbsolute} from 'node:path';
+import {createHash,randomBytes,randomUUID} from 'node:crypto';
+import {once} from 'node:events';
+import {criarApi} from '../servidor/api.mjs';
+import {abrirTentativasComTreinoEfemeras} from '../servidor/tentativas.mjs';
+import {fonte} from './fonte-ficticia.mjs';
+import {criarLaboratorioTreinoFixture} from './treino-local-fixture.mjs';
+
+const pins=Object.freeze({
+ 'prepara/index.html':'ad21a8d2a3c1cded047ce1dd22483d53d62db0e4',
+ 'prepara/app.js':'9d313c262a94b01d6df91f5e2adafd235e1611d7',
+ 'prepara/ui.js':'1c5cddbc98b3eb746ec70eca471fb87138a4a83b',
+ 'prepara/style.css':'95fd93535d4ea7e6169ff60aee82abcec49ec806',
+ 'prepara/motion.css':'760310c5d91869688d1575f3f56dd251ba0da1ff',
+ 'prepara/acervo.css':'0219bc637f547c6a1ad94d9a50a3625ca0c13edd',
+ 'prepara/assets/icons.svg':'4f4512786f5181b8fe878b7dec35f3afe96a9955',
+ 'prepara/assets/miolo.svg':'29915671b97766ad84fe1593225945b4a3ab9876',
+ 'prepara/assets/studio.svg':'46ea17da6ee6af6822c21f9a5c0e93a8e7fdd2ba',
+ 'prepara/assets/inter.woff2':'58255ad0e6248b24619ed9b4cd37a2643f2020e1',
+ 'prepara/assets/plus-jakarta-sans.woff2':'133a785937f8333448efcc836946983a320f0c8a',
+ 'tests/treino-local-fixture.mjs':'9f984d0082f1743bf3946baa7233a455ce9cc157',
+ 'servidor/tentativas.mjs':'4a11db35e0e78ad5e517ddd4ec463eb7e22f5dbd',
+ 'servidor/api.mjs':'9e3cc78c1a3276dff34b779416f55e093283645f',
+ 'motor/integracao.mjs':'0b10a6c4bf4b9c270bc6ac3d90ca2872e01c36c7',
+ 'motor/simulado.mjs':'f3e17f444f6336e086e89bdd12f05358b1268796',
+ 'motor/aprendizado.mjs':'d7e9dfcd2986b0d3a960d44f70c3e44687f80f1f',
+ 'motor/caderno.mjs':'731aeabc165bae077cb42f2afd1f210c35740d8f',
+ 'motor/rubrica.mjs':'b47e063b4ac0fa729b4b996c1e03a3ae4f506b97',
+ 'tests/fonte-ficticia.mjs':'fd6b50808217ff7bc6bdc20c49a61271e8e3243b'
+});
+const hash=b=>createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
+const tipo=p=>p.endsWith('.html')?'text/html; charset=utf-8':p.endsWith('.js')?'text/javascript; charset=utf-8':
+ p.endsWith('.css')?'text/css; charset=utf-8':p.endsWith('.svg')?'image/svg+xml':'font/woff2';
+function assets(repo){
+ if(typeof repo!=='string'||!isAbsolute(repo))throw new TypeError('Raiz da bancada inválida');
+ const mapa=new Map();
+ for(const [p,sha] of Object.entries(pins)){
+  const dados=readFileSync(resolve(repo,p));
+  if(hash(dados)!==sha)throw new TypeError('Blob divergente: '+p);
+  if(p.startsWith('prepara/')&&p!=='prepara/app.js'){
+   const rota='/'+p.slice('prepara/'.length);
+   mapa.set(rota,{dados,mime:tipo(p)});
+  }
+ }
+ mapa.set('/',mapa.get('/index.html'));
+ // Overlay servido APENAS nesta fábrica: o próprio app.js green está
+ // verificado acima, mas não executa o ledger legado nesta bancada.
+ const cliente=readFileSync(resolve(repo,'tests/treino-green-client.js'));
+ mapa.set('/app.js',{dados:cliente,mime:'text/javascript; charset=utf-8'});
+ return mapa;
+}
+export async function iniciarGreenFixtureLocal({repo,porta,agora=Date.now}){
+ if(!Number.isSafeInteger(porta)||porta<1024||porta>65535)throw new TypeError('Porta de QA explícita');
+ const mapa=assets(repo),origem='http://127.0.0.1:'+porta;
+ const segredo=randomBytes(32),tentativas=abrirTentativasComTreinoEfemeras();
+ const lab=criarLaboratorioTreinoFixture({tentativas,chavePrivada:segredo});
+ // A prova exige que o primeiro terminal resposta seja confirmado e
+ // só então falhe a entrega. Estado da injeção não contém progresso.
+ let falhar=true,fechado=false,server;
+ const laboratorio=Object.freeze({...lab,agir(rota,dono,b,ms){
+  const r=lab.agir(rota,dono,b,ms);
+  if(falhar&&rota==='/v1/local/treino/terminar'&&b.tipo==='resposta'&&r.situacao==='confirmada'){
+   falhar=false;throw new Error('Falha de entrega da fixture');
+  }
+  return r;
+ }});
+ const perfis=[{token:randomBytes(32).toString('base64url'),id:randomUUID()},
+  {token:randomBytes(32).toString('base64url'),id:randomUUID()}];
+ try{
+  const indisponivel=()=>{throw new TypeError('Avulsa fora da bancada')};
+  server=criarApi({registros:[],fonte,versaoLote:'fixture-treino-local-v1',tentativas:{
+    emitir:indisponivel,olhar:indisponivel,responder:indisponivel},
+    laboratorio,origem,agora,chavePrivada:segredo,
+    autenticar:token=>fechado?null:perfis.find(p=>p.token===token)?.id??null});
+  // Mesma instância/timeout/header limit do servidor de API. Somente
+  // GETs exatos do allowlist respondem como arquivo; API mantém handler.
+  const handlers=server.listeners('request');
+  if(handlers.length!==1)throw new TypeError('Dispatcher não pinado');
+  const api=handlers[0];server.removeListener('request',api);
+  server.on('request',(req,res)=>{
+   const a=req.method==='GET'?mapa.get(req.url):null;
+   if(!a)return api(req,res);
+   res.writeHead(200,{'Content-Type':a.mime,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});
+   res.end(a.dados);
+  });
+  server.listen(porta,'127.0.0.1');await once(server,'listening');
+ }catch(e){if(server?.listening)server.close();tentativas.fechar();throw e}
+ return Object.freeze({url:origem,pinos:Object.keys(pins).length,credencialDeTeste:i=>{
+   if(fechado||!(i===0||i===1))throw new TypeError('Perfil de QA');return perfis[i].token},
+   async fechar(){
+    if(fechado)return;fechado=true;
+    try{await new Promise((ok,falha)=>server.close(e=>e?falha(e):ok()))}
+    finally{tentativas.fechar()}
+   }});
+}
