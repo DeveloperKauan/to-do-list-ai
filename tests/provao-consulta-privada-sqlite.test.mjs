@@ -4,6 +4,9 @@ import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {DatabaseSync,constants} from 'node:sqlite';
 import {criarConsultaPrivadaProvaoSQLite} from '../pesquisa/provao-consulta-privada-sqlite.mjs';
+import {abrirIndiceProvao} from '../prepara/acervo-provao-indice.js';
+import {selarArtefatoEditorial} from '../motor/conteudo.mjs';
+import {pinoVocabularioTagsProvaoV1} from '../pesquisa/provao-tags-privadas.mjs';
 
 const indicePublico=JSON.parse(readFileSync(new URL('../prepara/acervo-provao.json',import.meta.url),'utf8'));
 const modo='fixture_sintetica_sem_recebimento',versaoRecebimento=1;
@@ -191,5 +194,127 @@ test('qualquer promoção de gate aborta; falta de uma coluna falha sem detalhe 
     verificarFalha(db);db.exec('PRAGMA query_only=OFF; DROP VIEW fonte; ALTER TABLE fonte_backing RENAME TO fonte');
     db.exec('ALTER TABLE fonte RENAME COLUMN fonte_id TO fonte_id_errado; PRAGMA query_only=ON');
     verificarFalha(db);
+  }finally{db.close();}
+});
+
+const math=indicePublico.edicoes.find(e=>e.edicao===2025).cadernos.find(c=>c.codigo==='151');
+const mathRef=abrirIndiceProvao(indicePublico).itens.filter(r=>r.cadernoId===math.id);
+function fixtureTags(modoTags='fixture_sintetica_sem_efeito'){
+  const ref=n=>{
+    const r=mathRef.find(x=>x.numero===n);
+    assert.equal(r.disciplina,'Matemática');
+    return {id:r.id,cadernoId:r.cadernoId,numero:r.numero,paginaPdf:r.pagina,
+      disciplina:r.disciplina,idiomaDocumentado:r.idiomaDocumentado};
+  };
+  const row=(n,codigos)=>({referencia:ref(n),codigos,estado:'sugerida_pendente',motivoRetencao:null,revisao:null});
+  const m={schema:'prepara.tags-provao-privadas/2',modo:modoTags,estado:'quarentena',
+    indiceSha256:selarArtefatoEditorial(indicePublico),vocabulario:{...pinoVocabularioTagsProvaoV1},versaoLote:1,
+    vinculos:[row(1,['mat.geometria-medidas','mat.algebra-funcoes']),row(2,['mat.geometria-medidas']),
+      row(3,['mat.geometria-medidas'])]}; // Q3 é reserva da fixture SQLite
+  const r=m.vinculos[1],registro='rev-123456789abcdef0',tipo='editorial_declarada_sem_verificacao';
+  r.estado='revisao_editorial_declarada';
+  r.revisao={registro,tipo,seloVinculo:selarArtefatoEditorial({
+    schema:'prepara.vinculo-assunto-provao/2',modo:m.modo,indiceSha256:m.indiceSha256,
+    vocabulario:m.vocabulario,versaoLote:m.versaoLote,referencia:r.referencia,
+    codigos:[...r.codigos].sort(),revisao:{registro,tipo}})};
+  return m;
+}
+const abrirTags=(db,manifestoTags,m=modo)=>criarConsultaPrivadaProvaoSQLite({
+  db,indicePublico,modo:m,versaoRecebimento,manifestoTags});
+test('opt-in V2 na mesma leitura SQLite: etiquetas controladas, reserva preservada, nenhum SQL extra ou payload',()=>{
+  const db=fixture(),m=fixtureTags();
+  try{
+    db.exec('PRAGMA query_only=ON');
+    const auditor=leiturasPermitidas(db);
+    const original=abrir(db),antes=auditor();
+    const x=abrirTags(db,m),depois=auditor();
+    assert.equal(depois.denied,0);
+    assert.equal(depois.reads-antes.reads,antes.reads);
+    assert.equal(depois.lengthCalls-antes.lengthCalls,antes.lengthCalls);
+    assert.equal(db.isTransaction,false);
+    const {etiquetas,...base}=x.resumo;
+    assert.deepEqual(base,original.resumo);
+    assert.equal(etiquetas.registrosManifesto,3);assert.equal(etiquetas.registrosCandidatas,2);
+    assert.equal(etiquetas.candidatasPendentes,1);assert.equal(etiquetas.candidatasRevisaoDeclarada,1);
+    assert.equal(etiquetas.candidatasSemRegistro,92);assert.equal(etiquetas.registrosForaCandidatas,1);
+    assert.equal(etiquetas.vinculosAssuntoCandidatas,3);
+    for(const k of ['revisoesVerificadas','qaHumanaVerificada','publicaveis','pontuaveis']) assert.equal(etiquetas[k],0);
+    const a=x.previsualizar(qid(math.id,1)).ficha,b=x.previsualizar(qid(math.id,2)).ficha,
+      reserva=x.previsualizar(qid(math.id,3)).ficha;
+    assert.equal(a.etiquetas.estado,'sugerida_pendente');
+    assert.equal(b.etiquetas.estado,'revisao_editorial_declarada');
+    assert.equal(b.etiquetas.revisaoVerificada,false);
+    assert.equal(a.assunto,null);assert.equal(a.habilidade,null);
+    assert.equal(reserva.estado,'reserva_privada');
+    assert.equal(reserva.etiquetas.estado,'nao_aplicada_neste_recorte');
+    assert.deepEqual(reserva.etiquetas.assuntos,[]);
+    assert.ok([a,b,reserva].every(f=>gates.every(k=>f[k]===false)&&!f.etiquetas.pontuavel&&!f.etiquetas.publicavel));
+    const s=x.buscar({filtros:{codigoAssunto:['mat.geometria-medidas','mat.algebra-funcoes']}});
+    assert.deepEqual(s.itens.map(f=>f.id),[a.id,b.id]);
+    assert.equal(s.total,2);assert.equal(s.facetas.codigoAssunto.find(f=>f.valor==='mat.algebra-funcoes').total,1);
+    assert.equal(x.buscar({filtros:{estado:['reserva_privada']}}).total,2013);
+    assert.equal(x.buscar({termo:'SENTINELA TAG'}).total,0);
+    const out=JSON.stringify({resumo:x.resumo,a,b,reserva,busca:s});
+    for(const secreto of ['SENTINELA','rev-123456789abcdef0','seloVinculo','indiceSha256','sha256',
+      m.vinculos[1].revisao.seloVinculo,pinoVocabularioTagsProvaoV1.sha256,'resposta_provisoria','https:'])
+      assert.ok(!out.includes(secreto),secreto);
+    assert.equal(Object.hasOwn(original.resumo,'etiquetas'),false);
+    assert.equal(Object.hasOwn(original.previsualizar(a.id).ficha,'etiquetas'),false);
+    assert.equal(Object.hasOwn(original.buscar().facetas,'codigoAssunto'),false);
+    m.vinculos[0].codigos.length=0;db.close();
+    assert.deepEqual(x.buscar({filtros:{codigoAssunto:['mat.geometria-medidas','mat.algebra-funcoes']}}),s);
+  }finally{if(db.isOpen)db.close();}
+});
+
+test('manifesto explícito inválido não vira omissão; rollback próprio, erro sanitizado e ausência preservada',()=>{
+  const db=fixture();
+  try{
+    db.exec('PRAGMA query_only=ON');let chamadas=0;
+    const arg={db,indicePublico,modo,versaoRecebimento};
+    const getter=Object.defineProperty({...arg},'manifestoTags',{enumerable:true,get(){chamadas++;return fixtureTags()}});
+    const hidden=Object.defineProperty({...arg},'manifestoTags',{value:fixtureTags()});
+    const antigo=fixtureTags();antigo.schema='prepara.tags-provao-privadas/1';
+    const alias=fixtureTags();alias.vinculos[1].revisao.registro='rev-2222222222222222';
+    const modoErrado=fixtureTags('projecao_privada_declarada');
+    const cruza=fixtureTags();cruza.vinculos[0].referencia.id=qid(math.id,42);
+    const raw=fixtureTags();raw.vinculos[0].texto='SENTINELA';
+    for(const a of [getter,hidden,{...arg,manifestoTags:undefined},{...arg,manifestoTags:null},
+      {...arg,manifestoTags:antigo},{...arg,manifestoTags:alias},{...arg,manifestoTags:modoErrado},
+      {...arg,manifestoTags:cruza},{...arg,manifestoTags:raw},{...arg,manifestoTags:fixtureTags(),tags:'SENTINELA'}]){
+      assert.throws(()=>criarConsultaPrivadaProvaoSQLite(a),{name:'TypeError',message:invalida});
+      assert.equal(db.isTransaction,false);
+      assert.equal(db.prepare('PRAGMA query_only').get().query_only,1);
+    }
+    assert.equal(chamadas,0);
+    db.exec('BEGIN DEFERRED');
+    assert.throws(()=>abrirTags(db,fixtureTags()),{name:'TypeError',message:invalida});
+    assert.equal(db.isTransaction,true);db.exec('ROLLBACK');
+    const original=abrir(db);
+    assert.equal(original.resumo.candidatasPrivadas,94);
+    assert.equal(Object.hasOwn(original.resumo,'etiquetas'),false);
+    assert.equal(db.prepare('SELECT count(*) n FROM questao WHERE publicado!=0 OR treino_ativo!=0 OR pontuavel!=0 OR folha_definitiva!=0').get().n,0);
+  }finally{db.close();}
+});
+
+test('manifesto vazio e modo declarado sintético não inferem tags de assunto_sugerido nem revisão humana',()=>{
+  const db=fixture();
+  try{
+    db.exec('PRAGMA query_only=ON');
+    const vazio=fixtureTags();vazio.vinculos=[];
+    const x=abrirTags(db,vazio);
+    assert.equal(x.resumo.etiquetas.registrosManifesto,0);
+    assert.equal(x.resumo.etiquetas.candidatasSemRegistro,94);
+    assert.equal(x.previsualizar(qid(math.id,1)).ficha.etiquetas.estado,'sem_registro');
+    assert.deepEqual(x.buscar().facetas.codigoAssunto,[]);
+    assert.equal(x.buscar({termo:'SENTINELA TAG'}).total,0);
+    const m=fixtureTags('projecao_privada_declarada');
+    const y=abrirTags(db,m,'recebimento_privado_declarado');
+    const f=y.previsualizar(qid(math.id,2)).ficha;
+    assert.equal(f.modo,'recebimento_privado_declarado');
+    assert.equal(f.etiquetas.modo,'projecao_privada_declarada');
+    assert.equal(f.etiquetas.revisaoEditorialDeclarada,true);
+    assert.equal(f.etiquetas.revisaoVerificada,false);
+    assert.ok(gates.every(k=>f[k]===false));
+    assert.equal(db.isTransaction,false);
   }finally{db.close();}
 });

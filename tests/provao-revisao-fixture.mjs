@@ -5,12 +5,16 @@ import {once} from 'node:events';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {criarConsultaPrivadaProvao} from '../pesquisa/provao-consulta-privada.mjs';
+import {pinoVocabularioTagsProvaoV1} from '../pesquisa/provao-tags-privadas.mjs';
+import {abrirIndiceProvao} from '../prepara/acervo-provao-indice.js';
+import {selarArtefatoEditorial} from '../motor/conteudo.mjs';
 
 const raiz=new URL('../',import.meta.url);
 const modo='fixture_sintetica_sem_recebimento';
 const pinos=Object.freeze({
  'prepara/acervo-provao.json':'002e044b5f9f948c1d937aca0e123e80229a8438',
  'pesquisa/provao-consulta-privada.mjs':'162d185ec300da192aff819c1beb91ac77e51ae5',
+ 'pesquisa/provao-tags-privadas.mjs':'638153997f1d4aed8fc8d0428db642a9cceb89e5',
  'pesquisa/provao-rascunho-metadados.mjs':'b7110bfdfd96b2809f91f60c237ccca68da0ffc4',
  'prepara/acervo-provao-indice.js':'545df2f59011b229d24c784e9d48e4501c020528',
  'prepara/acervo-indice.js':'feb3c3743760761d4b84127562c5062e472bfb51',
@@ -48,11 +52,41 @@ function projetarFixture(indice,ano,codigo) {
   return {schema:'prepara.provao-rascunho-metadados/1',modo,caderno_id:cid,anoAplicacao:ano,versaoRecebimento:1,
     fontes:[fonte('prova',c.paginas_pdf??Math.max(...c.itens.map(x=>x[1]))),fonte('gabarito',1)],questoes,imagens,reservas};
 }
-export function criarRevisaoFixture(){
+function projetarEtiquetasFixture(indice,a,b){
+  // Dados fictícios, mesmo índice público e mesmas projeções; a declaração
+  // de revisão é inventada para QA, nunca um fato editorial real.
+  const refs=abrirIndiceProvao(indice).itens;
+  const refDe=r=>({id:r.id,cadernoId:r.cadernoId,numero:r.numero,paginaPdf:r.pagina,
+    disciplina:r.disciplina,idiomaDocumentado:r.idiomaDocumentado});
+  const linha=(id,codigos,estado='sugerida_pendente',motivoRetencao=null)=>({
+    referencia:refDe(refs.find(r=>r.id===id)),codigos,estado,motivoRetencao,revisao:null});
+  const fora=refs.find(r=>r.edicao===2024&&r.disciplina==='Língua Portuguesa');
+  const m={schema:'prepara.tags-provao-privadas/2',modo:'fixture_sintetica_sem_efeito',
+    estado:'quarentena',indiceSha256:selarArtefatoEditorial(indice),
+    vocabulario:{...pinoVocabularioTagsProvaoV1},versaoLote:1,vinculos:[
+      linha(a.questoes[0].id,['lp.compreensao-textual','lp.generos-discursivos']),
+      linha(a.questoes[1].id,['lit.analise-literaria']),
+      linha(a.questoes[2].id,[],'retida','reserva_editorial'),
+      linha(b.questoes[0].id,['lp.compreensao-textual']),
+      linha(b.questoes[1].id,['lit.historia-literaria']),
+      linha(b.caderno_id+'-q04',['lit.analise-literaria']), // reserva: suprimida
+      linha(fora.id,['lp.compreensao-textual']) // sem projeção: suprimida
+    ]};
+  const v=m.vinculos[1],registro='rev-f1c7a00100200304',tipo='editorial_declarada_sem_verificacao';
+  v.estado='revisao_editorial_declarada';
+  v.revisao={registro,tipo,seloVinculo:selarArtefatoEditorial({
+    schema:'prepara.vinculo-assunto-provao/2',modo:m.modo,indiceSha256:m.indiceSha256,
+    vocabulario:m.vocabulario,versaoLote:m.versaoLote,referencia:v.referencia,
+    codigos:[...v.codigos].sort(),revisao:{registro,tipo}})};
+  return m;
+}
+export function criarRevisaoFixture(comEtiquetas=false){
+  if(typeof comEtiquetas!=='boolean')throw new TypeError('Opt-in sintético inválido');
   for(const [p,h] of Object.entries(pinos)) if(blob(ler(p))!==h) throw new TypeError('Dependência da fixture divergente: '+p);
   const indicePublico=JSON.parse(ler('prepara/acervo-provao.json'));
-  return criarConsultaPrivadaProvao({indicePublico,modo,
-    projecoes:[projetarFixture(indicePublico,2026,'101'),projetarFixture(indicePublico,2023,'011')]});
+  const a=projetarFixture(indicePublico,2026,'101'),b=projetarFixture(indicePublico,2023,'011');
+  return criarConsultaPrivadaProvao({indicePublico,modo,projecoes:[a,b],
+    ...(comEtiquetas?{manifestoTags:projetarEtiquetasFixture(indicePublico,a,b)}:{})});
 }
 const cabecalhos={
  'Cache-Control':'no-store','X-Content-Type-Options':'nosniff',
@@ -63,18 +97,19 @@ function resposta(res,status,mime,body){
   res.writeHead(status,{...cabecalhos,'Content-Type':mime});res.end(body);
 }
 function json(res,status,body){resposta(res,status,'application/json; charset=utf-8',JSON.stringify(body));}
-function lerConsulta(p){
-  if([...p.keys()].some(k=>!['q','cursor',...campos].includes(k))||p.getAll('q').length>1||p.getAll('cursor').length>1)
+function lerConsulta(p,camposAtivos){
+  if([...p.keys()].some(k=>!['q','cursor',...camposAtivos].includes(k))||p.getAll('q').length>1||p.getAll('cursor').length>1)
     throw new TypeError('Filtro inválido');
   const cursor=p.get('cursor')??'0';
   if(!/^(0|[1-9]\d*)$/.test(cursor))throw new TypeError('Cursor inválido');
   return {termo:p.get('q')??'',cursor:Number(cursor),
-    filtros:Object.fromEntries(campos.filter(k=>p.has(k)).map(k=>[k,p.getAll(k)]))};
+    filtros:Object.fromEntries(camposAtivos.filter(k=>p.has(k)).map(k=>[k,p.getAll(k)]))};
 }
 // Nenhum parâmetro seleciona outro modo ou fonte. Somente loopback, porta
 // efêmera, recursos fixos e consultas GET à memória sintética.
-export async function iniciarRevisaoFixture(){
-  const consulta=criarRevisaoFixture();
+export async function iniciarRevisaoFixture(comEtiquetas=false){
+  const consulta=criarRevisaoFixture(comEtiquetas);
+  const camposAtivos=comEtiquetas?[...campos,'codigoAssunto','estadoEtiqueta']:campos;
   const estaticos=new Map([
     ['/',['tests/provao-revisao-fixture.html','text/html; charset=utf-8']],
     ['/review.js',['tests/provao-revisao-fixture.js','text/javascript; charset=utf-8']],
@@ -91,7 +126,7 @@ export async function iniciarRevisaoFixture(){
         throw new TypeError('Consulta inválida');
       const u=new URL(req.url,'http://127.0.0.1');
       if(u.pathname==='/fixture/resumo'&&!u.search){json(res,200,consulta.resumo);return}
-      if(u.pathname==='/fixture/buscar'){json(res,200,consulta.buscar(lerConsulta(u.searchParams)));return}
+      if(u.pathname==='/fixture/buscar'){json(res,200,consulta.buscar(lerConsulta(u.searchParams,camposAtivos)));return}
       if(u.pathname==='/fixture/ficha'&&[...u.searchParams.keys()].join(',')==='id'){
         json(res,200,consulta.previsualizar(u.searchParams.get('id')));return
       }

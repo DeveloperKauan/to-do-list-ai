@@ -13,11 +13,13 @@ const modos=['fixture_sintetica_sem_recebimento','recebimento_privado_declarado'
 const falha=()=>new TypeError('Consulta privada SQLite inválida.');
 const exigir=ok=>{if(!ok) throw falha();};
 const campos=['db','indicePublico','modo','versaoRecebimento'];
+const camposOpcionais=['manifestoTags'];
 function argumento(a){
   exigir(a && Object.getPrototypeOf(a)===Object.prototype &&
-    Reflect.ownKeys(a).length===campos.length && campos.every(k=>{
+    campos.every(k=>Object.hasOwn(a,k)) && Reflect.ownKeys(a).every(k=>{
       const d=Object.getOwnPropertyDescriptor(a,k);
-      return d && d.enumerable && Object.hasOwn(d,'value');
+      return (campos.includes(k)||camposOpcionais.includes(k)) &&
+        d && d.enumerable && Object.hasOwn(d,'value');
     }));
 }
 function ler(db,sql,...p){
@@ -131,12 +133,24 @@ export function criarConsultaPrivadaProvaoSQLite(arg){
     const indice=abrirIndiceProvao(indicePublico);
     executar.call(db,'BEGIN DEFERRED');aberta=true;
     const projecoes=projetar(db,indice,modo,versaoRecebimento);
-    const consulta=criarConsultaPrivadaProvao({indicePublico,modo,projecoes});
+    // Opt-in explícito: encaminhar exclusivamente o manifesto V2 fechado
+    // ao mesmo validador/consulta em RAM. A omissão mantém a interface e
+    // a seleção SQL anteriores. Nenhuma tag é inferida da linha privada.
+    const comEtiquetas=Object.hasOwn(arg,'manifestoTags');
+    const consulta=criarConsultaPrivadaProvao({indicePublico,modo,projecoes,
+      ...(comEtiquetas?{manifestoTags:arg.manifestoTags}:{})});
     const r=consulta.resumo;
     exigir(r.cadernosProjetados===47 && r.posicoesNominaisProjetadas===2112 &&
       r.referenciasConsulta===2107 && r.reservasForaIndice===5 &&
       r.referenciasSemProjecao===0 && r.completas===0 && r.aptas===0 &&
       r.liberadas===0 && r.pontuaveis===0 && r.publicadas===0);
+    exigir(Object.hasOwn(r,'etiquetas')===comEtiquetas);
+    if(comEtiquetas){
+      const t=r.etiquetas;
+      exigir(t.registrosCandidatas+t.registrosForaCandidatas===t.registrosManifesto &&
+        t.candidatasPendentes+t.candidatasRevisaoDeclarada+t.candidatasRetidas+t.candidatasSemRegistro===r.candidatasPrivadas &&
+        t.revisoesVerificadas===0 && t.qaHumanaVerificada===0 && t.publicaveis===0 && t.pontuaveis===0);
+    }
     executar.call(db,'COMMIT');aberta=false;
     return consulta;
   }catch{

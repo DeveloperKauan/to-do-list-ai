@@ -104,3 +104,63 @@ Sem importação por app.js/index, sem alteração de Planner/Evolução,
 V20 ou identidade do piloto, sem migração do texto do visitante.
 Prova executável: `node --test tests/redacao-p0-leitura.test.mjs`
 (cinco novos testes), além dos 14 anteriores do servidor.
+
+## Retirada lógica do próprio registro ativo (somente fixture)
+
+Porta a semântica revisada de Prepara-P0-Retirada-Manual-Fixture.zip
+(SHA-256 a815a39e7d7e932b9838f67e26de7ce55aafc6a989a62b3e10a8568b5b97dc6f)
+para o **SQLite em memória** deste P0. Não importa D1, R2, migrações ou
+autoridade de outra hospedagem. Requer o modo de fixture existente.
+
+- POST `/api/redacao/retirar` recebe exatamente
+  `{operacaoEnvio,operacaoRetirada}` (dois UUIDs v4).
+  Somente a sessão aluno própria, reconfirmada depois de ler o corpo.
+  A montagem de teste preserva a operação original do envio; um
+  produto futuro deve provar o alvo e essa associação, não adivinhar
+  pelo recibo/conta ou pelo texto. Mesmo par de operações repete prova.
+- POST `/api/redacao/consultar-retirada` recebe exatamente
+  `{operacaoRetirada}`. Após perda da resposta, consulte a mesma
+  operação: não crie outro pedido nem repita ação por falta de
+  confirmação. A sessão deve continuar autorizada. A resposta 200
+  `{estado:'removida_no_registro_ativo',comprovante}` é emitida só
+  depois da transação da retirada confirmada. Novo pedido para alvo
+  inexistente/retirado ou estrangeiro retorna 404 sem prova alheia,
+  mesma chave com outro envio retorna 409. Erros não revelam marca.
+- A marca mínima guarda titular pseudônimo, IDs operacionais de
+  envio/retirada e revisão se houver, e comprovante. Não contém
+  recibo antigo, arquivo, formato, texto, critério, comentário,
+  nota, timestamp ou URL. O gatilho apaga exatamente uma linha
+  ativa no mesmo SQLite ou aborta a inserção. A marca não é editável
+  ou removível por rotas/DML ordinária da bancada: o gatilho anterior
+  a INSERT também recusa colisão de cada chave única, inclusive
+  INSERT OR REPLACE com recursive_triggers desligado. Isso não
+  impede intervenção de administrador privilegiado, DDL ou restore.
+  Bloqueia
+  reenvio da operação de envio retirada (409) e uso da mesma
+  operação de revisão em outro recibo (409). Cota 32 inclui marcas,
+  sem limpar automaticamente ou reativar.
+- A fila, histórico, status, resumo e devolutiva explícita consultam
+  somente registros ativos. Consulta/operação do recibo retirado,
+  original do revisor e publicação tardia retornam 404. Retirar
+  após logout/troca retorna 401, sem alteração; reautenticação
+  permite nova intenção e consulta da prova própria. Mesmo ID de
+  operação em alunos diferentes continua isolado.
+- A prova refere-se exclusivamente à remoção **lógica da linha
+  ativa**, não apagamento físico de memória, páginas de banco,
+  réplicas, logs, downloads, backups ou de dados de outros alunos.
+  O arquivo sintético fixo do laboratório é compartilhado por todos
+  como exemplo; não apagar os dois arquivos-fixture do projeto.
+  O processo encerra e perde tanto registros como marcas; não
+  existe comprovação de restauração segura ou retenção em
+  produção. Sem cenário de falha física de armazenamento após
+  COMMIT, nenhum serviço remoto, D1/R2, upload real, consentimento
+  ou direito de eliminação alegado. O roteiro prova retirada e
+  replay no SQLite local, concorrência, sessão revogada e perda
+  simulada do corpo da resposta.
+
+Reproduzir adicionalmente `node --test tests/redacao-p0-retirada.test.mjs`.
+O entrypoint real não usa essas rotas, e nenhuma interface foi alterada.
+
+Um teste SQL isolado usa a DDL exata da fábrica com recursive_triggers=OFF
+e prova as quatro colisões de REPLACE, UPDATE/DELETE e replay de envio/revisão.
+Não abre o banco da aplicação nem expõe SQL por HTTP.

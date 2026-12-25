@@ -69,7 +69,46 @@ function abrirRegistro() {
       UNIQUE (titular,operacao), UNIQUE (corretor,correcao),
       CHECK ((publicada IS NULL AND corretor IS NULL AND correcao IS NULL AND criterio IS NULL AND comentario IS NULL)
         OR (publicada IS NOT NULL AND corretor IS NOT NULL AND correcao IS NOT NULL AND criterio IS NOT NULL AND comentario IS NOT NULL))
-    ) STRICT;`);
+    ) STRICT;
+    -- Marca mínima e efêmera: nenhum recibo antigo, formato, comentário,
+    -- conteúdo, identificador de arquivo ou timestamp sobrevivem nela.
+    CREATE TABLE redacao_retiradas (
+      titular TEXT NOT NULL CHECK (titular IN ('alunoA','alunoB')),
+      operacao_envio TEXT NOT NULL CHECK (length(operacao_envio)=36),
+      operacao_retirada TEXT NOT NULL CHECK (length(operacao_retirada)=36),
+      comprovante TEXT NOT NULL UNIQUE CHECK (length(comprovante)=36),
+      corretor TEXT, correcao TEXT CHECK (correcao IS NULL OR length(correcao)=36),
+      PRIMARY KEY (titular,operacao_envio), UNIQUE (titular,operacao_retirada),
+      UNIQUE (corretor,correcao), CHECK ((corretor IS NULL)=(correcao IS NULL))
+    ) STRICT;
+    -- Inserir a marca e remover exatamente o registro ativo é uma única
+    -- alteração transacional. Sem linha removida, toda a inserção aborta.
+    CREATE TRIGGER redacao_retirar_ativa AFTER INSERT ON redacao_retiradas
+    BEGIN
+      DELETE FROM redacao WHERE titular=NEW.titular AND operacao=NEW.operacao_envio
+        AND corretor IS NEW.corretor AND correcao IS NEW.correcao;
+      SELECT CASE WHEN changes()<>1 THEN RAISE(ABORT,'retirada_nao_confirmada') END;
+    END;
+    CREATE TRIGGER redacao_nao_ressuscitar_envio BEFORE INSERT ON redacao
+    WHEN EXISTS(SELECT 1 FROM redacao_retiradas WHERE titular=NEW.titular AND operacao_envio=NEW.operacao)
+    BEGIN SELECT RAISE(ABORT,'envio_retirado'); END;
+    CREATE TRIGGER redacao_nao_ressuscitar_revisao BEFORE UPDATE OF corretor,correcao ON redacao
+    WHEN NEW.correcao IS NOT NULL AND EXISTS(SELECT 1 FROM redacao_retiradas
+      WHERE corretor=NEW.corretor AND correcao=NEW.correcao)
+    BEGIN SELECT RAISE(ABORT,'revisao_retirada'); END;
+    -- SQLite REPLACE pode excluir a linha conflitante sem disparar seu
+    -- BEFORE DELETE quando recursive_triggers=OFF. Interceptar TODAS as
+    -- chaves únicas antes da resolução de conflito, inclusive REPLACE.
+    CREATE TRIGGER redacao_retiradas_sem_colisao BEFORE INSERT ON redacao_retiradas
+    WHEN EXISTS(SELECT 1 FROM redacao_retiradas WHERE
+      (titular=NEW.titular AND (operacao_envio=NEW.operacao_envio OR operacao_retirada=NEW.operacao_retirada))
+      OR comprovante=NEW.comprovante
+      OR (NEW.correcao IS NOT NULL AND corretor=NEW.corretor AND correcao=NEW.correcao))
+    BEGIN SELECT RAISE(ABORT,'marca_imutavel'); END;
+    CREATE TRIGGER redacao_retiradas_sem_edicao BEFORE UPDATE ON redacao_retiradas
+    BEGIN SELECT RAISE(ABORT,'marca_imutavel'); END;
+    CREATE TRIGGER redacao_retiradas_sem_descarte BEFORE DELETE ON redacao_retiradas
+    BEGIN SELECT RAISE(ABORT,'marca_imutavel'); END;`);
   const porOp=db.prepare('SELECT * FROM redacao WHERE titular=? AND operacao=?');
   const porDono=db.prepare('SELECT * FROM redacao WHERE titular=? AND recibo=?');
   const porRecibo=db.prepare('SELECT * FROM redacao WHERE recibo=?');
@@ -88,7 +127,15 @@ function abrirRegistro() {
   const fila=db.prepare('SELECT * FROM redacao WHERE publicada IS NULL ORDER BY criada, recibo');
   const historico=db.prepare('SELECT * FROM redacao WHERE publicada IS NOT NULL ORDER BY publicada DESC, recibo');
   const porCorrecao=db.prepare('SELECT recibo FROM redacao WHERE corretor=? AND correcao=?');
-  const tamanho=db.prepare('SELECT count(*) AS n FROM redacao');
+  const retiradaPorEnvio=db.prepare('SELECT 1 AS retirada FROM redacao_retiradas WHERE titular=? AND operacao_envio=?');
+  const retiradaPorOp=db.prepare('SELECT operacao_envio,comprovante FROM redacao_retiradas WHERE titular=? AND operacao_retirada=?');
+  const retiradaPorCorrecao=db.prepare('SELECT 1 AS retirada FROM redacao_retiradas WHERE corretor=? AND correcao=?');
+  const marcarRetirada=db.prepare(`INSERT INTO redacao_retiradas
+    (titular,operacao_envio,operacao_retirada,comprovante,corretor,correcao) VALUES (?,?,?,?,?,?)`);
+  const provaRetirada=row=>({estado:'removida_no_registro_ativo',comprovante:row.comprovante});
+  // O limite do laboratório inclui marcas. Não liberar abandono ilimitado
+  // de registros por remoção e não limpar marcas automaticamente.
+  const tamanho=db.prepare('SELECT (SELECT count(*) FROM redacao)+(SELECT count(*) FROM redacao_retiradas) AS n');
   const criar=db.prepare('INSERT INTO redacao (recibo,titular,operacao,formato,criada) VALUES (?,?,?,?,?)');
   const corrigir=db.prepare(`UPDATE redacao SET corretor=?, correcao=?, criterio=?, comentario=?, publicada=?
     WHERE recibo=? AND publicada IS NULL`);
@@ -100,6 +147,7 @@ function abrirRegistro() {
   return {
     enviar(titular,op,formato) {
       return atomicamente(()=>{
+        if (retiradaPorEnvio.get(titular,op)) falhar(409,'envio_retirado');
         const anterior=porOp.get(titular,op);
         if (anterior) {
           if (anterior.formato!==formato) falhar(409,'operacao_em_uso');
@@ -118,7 +166,7 @@ function abrirRegistro() {
         // Uma operação pertence ao mesmo revisor confiável e ao mesmo
         // recibo, inclusive entre sessões dele. Não devolver outro registro.
         const operacaoAnterior=porCorrecao.get(revisor,op);
-        if (operacaoAnterior && operacaoAnterior.recibo!==recibo) falhar(409,'operacao_em_uso');
+        if (retiradaPorCorrecao.get(revisor,op) || (operacaoAnterior && operacaoAnterior.recibo!==recibo)) falhar(409,'operacao_em_uso');
         if (anterior.publicada) {
           if (anterior.corretor!==revisor || anterior.correcao!==op ||
               anterior.criterio!==criterio || anterior.comentario!==comentario)
@@ -129,6 +177,30 @@ function abrirRegistro() {
           falhar(409,'devolutiva_ja_publicada');
         return vista(porRecibo.get(recibo));
       });
+    },
+    retirar(titular,envio,operacao) {
+      return atomicamente(()=>{
+        const anterior=retiradaPorOp.get(titular,operacao);
+        if (anterior) {
+          if (anterior.operacao_envio!==envio) falhar(409,'operacao_em_uso');
+          return provaRetirada(anterior);
+        }
+        const alvo=porOp.get(titular,envio);
+        if (!alvo) falhar(404,'retirada_indisponivel');
+        const comprovante=randomUUID();
+        // O gatilho aborta a marca se não retirar precisamente o próprio
+        // registro ativo. A resposta só sai depois do COMMIT externo.
+        marcarRetirada.run(titular,envio,operacao,comprovante,alvo.corretor,alvo.correcao);
+        if (porOp.get(titular,envio)) throw new Error('retirada_nao_confirmada');
+        const marca=retiradaPorOp.get(titular,operacao);
+        if (!marca || marca.comprovante!==comprovante) throw new Error('retirada_nao_confirmada');
+        return provaRetirada(marca);
+      });
+    },
+    consultarRetirada(titular,operacao) {
+      const marca=retiradaPorOp.get(titular,operacao);
+      if (!marca) falhar(404,'retirada_indisponivel');
+      return provaRetirada(marca);
     },
     porOp:(...p)=>porOp.get(...p), porDono:(...p)=>porDono.get(...p), porRecibo:(...p)=>porRecibo.get(...p),
     lista:(...p)=>listaDono.all(...p), fila:()=>fila.all(), historico:()=>historico.all(),
@@ -220,6 +292,16 @@ export async function iniciarRedacaoP0Local({modo}={}) {
           const row=registro.porDono(conta.id,b.recibo);
           if (!row) inalterada();
           return entregar(res,200,vista(row));
+        }
+        if (rota==='/retirar' && conta.perfil==='aluno') {
+          const b=await json(req); revalidar(); apenas(b,'operacaoEnvio','operacaoRetirada');
+          conferir(uuid(b.operacaoEnvio) && uuid(b.operacaoRetirada));
+          return entregar(res,200,registro.retirar(conta.id,b.operacaoEnvio,b.operacaoRetirada));
+        }
+        if (rota==='/consultar-retirada' && conta.perfil==='aluno') {
+          const b=await json(req); revalidar(); apenas(b,'operacaoRetirada');
+          conferir(uuid(b.operacaoRetirada));
+          return entregar(res,200,registro.consultarRetirada(conta.id,b.operacaoRetirada));
         }
         if (conta.perfil!=='revisor') inalterada();
         if (rota==='/fila' || rota==='/historico') {

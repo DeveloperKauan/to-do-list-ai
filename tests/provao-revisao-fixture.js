@@ -6,12 +6,34 @@ const estados=Object.freeze({candidata_privada_retida:'Candidata privada retida'
   consulta_sem_projecao:'Referência sem projeção'});
 const tipos=Object.freeze({texto_conferido:'Texto declarado',recorte_integral_texto_auxiliar:'Recorte integral + texto auxiliar',
   texto_com_recorte_contexto:'Texto + recorte de contexto'});
-const campos=Object.freeze([
+const camposBase=Object.freeze([
   ['edicao','Edição',true],['serie','Série',false],['aplicacao','Aplicação',false],['dia','Dia',false],
   ['cadernoId','Identidade do caderno',false],['disciplina','Disciplina sugerida',false],
   ['idiomaDocumentado','Idioma documentado',false],['assunto','Assunto sugerido no índice',false],
   ['habilidade','Habilidade sugerida no índice',false],['estado','Estado da projeção',true],['tipoConteudo','Tipo declarado',false],
 ]);
+const estadosEtiqueta=Object.freeze({
+  sugerida_pendente:'Sugestão pendente',revisao_editorial_declarada:'Revisão declarada, não verificada',
+  retida:'Etiqueta retida',sem_registro:'Sem registro de etiqueta',nao_aplicada_neste_recorte:'Não aplicada neste recorte'
+});
+const camposComEtiquetas=Object.freeze([...camposBase,['codigoAssunto','Etiqueta de assunto simulada',true],
+  ['estadoEtiqueta','Estado de etiqueta simulada',true]]);
+let comEtiquetas=false,campos=camposBase;
+const modoEtiqueta='fixture_sintetica_sem_efeito', vocabularioId='prepara.provao-assuntos-privados';
+const resumoEtiquetaCampos=['vocabularioId','vocabularioVersao','modo','registrosManifesto','registrosCandidatas',
+  'candidatasPendentes','candidatasRevisaoDeclarada','candidatasRetidas','candidatasSemRegistro','registrosForaCandidatas',
+  'vinculosAssuntoCandidatas','revisoesVerificadas','qaHumanaVerificada','publicaveis','pontuaveis'];
+const etiquetaCampos=['estado','assuntos','vocabularioId','vocabularioVersao','modo','classificacao','revisaoEditorialDeclarada',
+  'revisaoVerificada','qaHumana','publicavel','treinoAtivo','pontuavel'];
+// Whitelist EXATA das quatro etiquetas do manifesto artificial desta
+// bancada; não é a taxonomia integral nem um filtro editorial real.
+const rotulosFixture=Object.freeze({
+  'lp.compreensao-textual':'Compreensão textual',
+  'lp.generos-discursivos':'Gêneros discursivos',
+  'lit.analise-literaria':'Análise literária',
+  'lit.historia-literaria':'História literária'
+});
+const etiquetaExata=(codigo,rotulo)=>typeof codigo==='string'&&Object.hasOwn(rotulosFixture,codigo)&&rotulosFixture[codigo]===rotulo;
 const gates=Object.freeze({
   conteudoDisponivel:'Conteúdo disponível',respostaDisponivel:'Resposta disponível',
   estruturaVerificada:'Estrutura verificada',apoioVerificado:'Apoio verificado',folhaDefinitiva:'Folha definitiva confirmada',
@@ -36,6 +58,7 @@ function el(tag,conteudo,classe){
 function fmt(k,v){
   if(v===null)return 'Não documentado';
   if(k==='estado')return estados[v]??v;
+  if(k==='estadoEtiqueta')return estadosEtiqueta[v]??v;
   if(k==='tipoConteudo')return tipos[v]??v;
   if(k==='idiomaDocumentado')return v==='nao_documentado'?'Não documentado':v==='en'?'Inglês':v;
   if(k==='serie')return v+'ª série';
@@ -44,14 +67,37 @@ function fmt(k,v){
   return String(v);
 }
 function validarResumo(r){
-  exigir(obj(r,['modo',...resumoCampos])&&r.modo===modo&&resumoCampos.every(k=>nat(r[k]))&&
+  const tem=!!r&&Object.hasOwn(r,'etiquetas');
+  exigir(obj(r,['modo',...resumoCampos,...(tem?['etiquetas']:[])])&&r.modo===modo&&resumoCampos.every(k=>nat(r[k]))&&
     ['completas','aptas','liberadas','pontuaveis','publicadas'].every(k=>r[k]===0));
   exigir(r.candidatasPrivadas+r.reservasReferenciadas+r.referenciasSemProjecao===r.referenciasConsulta&&
     r.candidatasPrivadas+r.reservasReferenciadas+r.reservasForaIndice===r.posicoesNominaisProjetadas);
+  if(tem){
+    const e=r.etiquetas;
+    exigir(obj(e,resumoEtiquetaCampos)&&e.vocabularioId===vocabularioId&&e.vocabularioVersao===1&&e.modo===modoEtiqueta&&
+      resumoEtiquetaCampos.slice(3).every(k=>nat(e[k]))&&
+      ['revisoesVerificadas','qaHumanaVerificada','publicaveis','pontuaveis'].every(k=>e[k]===0)&&
+      e.registrosManifesto===e.registrosCandidatas+e.registrosForaCandidatas&&
+      e.registrosCandidatas===e.candidatasPendentes+e.candidatasRevisaoDeclarada+e.candidatasRetidas&&
+      r.candidatasPrivadas===e.registrosCandidatas+e.candidatasSemRegistro);
+  }
   return r;
 }
+function validarEtiquetas(e,f){
+  exigir(obj(e,etiquetaCampos)&&e.modo===modoEtiqueta&&e.vocabularioId===vocabularioId&&e.vocabularioVersao===1&&
+    Object.hasOwn(estadosEtiqueta,e.estado)&&Array.isArray(e.assuntos)&&e.assuntos.length<=6&&
+    e.assuntos.every(a=>obj(a,['codigo','rotulo'])&&etiquetaExata(a.codigo,a.rotulo))&&
+    new Set(e.assuntos.map(a=>a.codigo)).size===e.assuntos.length&&
+    ['revisaoVerificada','qaHumana','publicavel','treinoAtivo','pontuavel'].every(k=>e[k]===false)&&
+    e.revisaoEditorialDeclarada===(e.estado==='revisao_editorial_declarada'));
+  const candidata=f.estado==='candidata_privada_retida', aplicada=e.estado!=='nao_aplicada_neste_recorte',
+    comAssuntos=['sugerida_pendente','revisao_editorial_declarada'].includes(e.estado),
+    classificada=comAssuntos||e.estado==='retida';
+  exigir(candidata===aplicada&&(comAssuntos?e.assuntos.length>0:e.assuntos.length===0)&&
+    e.classificacao===(classificada?'sugerida':null));
+}
 function validarFicha(f){
-  exigir(obj(f,fichaCampos)&&f.modo===modo&&f.escopo==='revisao_documental_privada_somente_metadados'&&
+  exigir(obj(f,[...fichaCampos,...(comEtiquetas?['etiquetas']:[])])&&f.modo===modo&&f.escopo==='revisao_documental_privada_somente_metadados'&&
     f.classificacao==='sugerida'&&idOk(f.id)&&idOk(f.cadernoId)&&f.id===f.cadernoId+'-q'+String(f.numero).padStart(2,'0')&&
     [2023,2024,2025,2026].includes(f.edicao)&&[1,2,3].includes(f.serie)&&[1,2].includes(f.dia)&&
     ['principal','extra','reaplicacao'].includes(f.aplicacao)&&f.versao===1&&/^\d{3}$/.test(f.codigoCaderno)&&
@@ -59,6 +105,11 @@ function validarFicha(f){
     (f.idiomaDocumentado===null||f.idiomaDocumentado==='en')&&['assunto','habilidade'].every(k=>f[k]===null||texto(f[k]))&&
     Object.hasOwn(estados,f.estado)&&(f.tipoConteudo===null||Object.hasOwn(tipos,f.tipoConteudo))&&
     (f.vinculosMidiaDeclarados===null||nat(f.vinculosMidiaDeclarados))&&Object.keys(gates).every(k=>f[k]===false));
+  const candidata=f.estado==='candidata_privada_retida',reserva=f.estado==='reserva_privada';
+  exigir(candidata
+    ? f.tipoConteudo!==null&&nat(f.vinculosMidiaDeclarados)
+    : f.tipoConteudo===null&&f.vinculosMidiaDeclarados===(reserva?0:null));
+  if(comEtiquetas)validarEtiquetas(f.etiquetas,f);
   return f;
 }
 function validarBusca(r,cursor){
@@ -69,8 +120,15 @@ function validarBusca(r,cursor){
   r.itens.forEach(validarFicha);
   exigir(new Set(r.itens.map(f=>f.id)).size===r.itens.length);
   for(const [k] of campos){
-    const vs=r.facetas[k];exigir(Array.isArray(vs)&&vs.every(v=>obj(v,['valor','total'])&&texto(v.valor)&&nat(v.total)));
+    const vs=r.facetas[k],codigo=k==='codigoAssunto';
+    exigir(Array.isArray(vs)&&vs.every(v=>obj(v,codigo?['valor','rotulo','total']:['valor','total'])&&
+      texto(v.valor)&&nat(v.total)&&(!codigo||etiquetaExata(v.valor,v.rotulo))&&
+      (k!=='estadoEtiqueta'||Object.hasOwn(estadosEtiqueta,v.valor))));
     exigir(new Set(vs.map(v=>v.valor)).size===vs.length);
+  }
+  if(comEtiquetas){
+    const rotulos=new Map(r.facetas.codigoAssunto.map(v=>[v.valor,v.rotulo]));
+    for(const f of r.itens)for(const a of f.etiquetas.assuntos)exigir(rotulos.get(a.codigo)===a.rotulo);
   }
   return r;
 }
@@ -91,6 +149,16 @@ function mostrarResumo(r){
   $('#resumo').replaceChildren(...Object.entries(resumoLabels).map(([k,rotulo])=>{
     const d=el('div');d.append(el('strong',nf.format(r[k])),el('span',rotulo));return d;
   }));
+  if(comEtiquetas){
+    const e=r.etiquetas,box=el('div',undefined,'review-notice');box.id='resumo-etiquetas';
+    box.append(el('strong','Etiquetas editoriais fictícias · vocabulário V'+e.vocabularioVersao),
+      el('p',nf.format(e.registrosManifesto)+' registros simulados; '+nf.format(e.registrosCandidatas)+
+        ' em candidatas fictícias e '+nf.format(e.registrosForaCandidatas)+' fora do recorte, não pesquisáveis como etiquetas.'),
+      el('small','Pendentes: '+e.candidatasPendentes+' · revisão declarada não verificada: '+e.candidatasRevisaoDeclarada+
+        ' · retidas: '+e.candidatasRetidas+' · candidatas sem registro: '+e.candidatasSemRegistro+'. Nenhuma revisão verificada ou etiqueta real.'));
+    $('#resumo').after(box);
+    $('#aviso-etiquetas').textContent='Etiquetas privadas aqui são somente artificiais, distintas de assunto e habilidade sugeridos no índice. Não representam cobertura real.';
+  }
 }
 
 let geracao=0,aplicados={termo:'',filtros:{},cursor:0},globais=null,ultimaLista=null,ultimoId=null,pronto=false;
@@ -105,13 +173,15 @@ function controles(facetas,rascunho){
   const blocos=campos.map(([k,rotulo,multi])=>{
     const selecionados=rascunho.filtros[k]??[],total=new Map(facetas[k].map(v=>[v.valor,v.total]));
     const valores=[...new Set([...globais[k].map(v=>v.valor),...facetas[k].map(v=>v.valor),...selecionados])];
+    const rotulos=k==='codigoAssunto'?new Map([...globais[k],...facetas[k]].map(v=>[v.valor,v.rotulo])):null;
+    const nome=v=>rotulos?rotulos.get(v)??v:fmt(k,v);
     const bloco=el(multi?'fieldset':'div',undefined,'review-field');
     if(multi){
       bloco.append(el('legend',rotulo));
       const linha=el('div',undefined,'multi');
       for(const [i,v] of valores.entries()){
         const inp=el('input');inp.type='checkbox';inp.name=k;inp.value=v;inp.id=k+'-'+i;inp.checked=selecionados.includes(v);
-        const label=el('label');label.htmlFor=inp.id;label.append(inp,el('span',fmt(k,v)+' · '+nf.format(total.get(v)??0)));linha.append(label);
+        const label=el('label');label.htmlFor=inp.id;label.append(inp,el('span',nome(v)+' · '+nf.format(total.get(v)??0)));linha.append(label);
       }
       bloco.append(linha);
     }else{
@@ -119,7 +189,7 @@ function controles(facetas,rascunho){
       const select=el('select');select.name=k;select.id='f-'+k;
       const todos=el('option','Todos');todos.value='';select.append(todos);
       for(const v of valores){
-        const opt=el('option',fmt(k,v)+' · '+nf.format(total.get(v)??0));opt.value=v;select.append(opt);
+        const opt=el('option',nome(v)+' · '+nf.format(total.get(v)??0));opt.value=v;select.append(opt);
       }
       select.value=selecionados[0]??'';bloco.append(label,select);
     }
@@ -136,10 +206,15 @@ function rotulo(f){return 'Questão '+f.numero+' · página PDF '+f.paginaPdf;}
 function midia(f){return f.vinculosMidiaDeclarados===null?'Sem projeção de mídia':
   nf.format(f.vinculosMidiaDeclarados)+' vínculo(s) declarado(s); não confirma a existência ou ausência de imagem legível.';}
 function badge(f){const b=el('span',estados[f.estado],'review-badge');b.dataset.estado=f.estado;return b;}
+function rotuloEtiquetas(f){
+  const e=f.etiquetas;
+  return 'Etiquetas simuladas: '+estadosEtiqueta[e.estado]+(e.assuntos.length?' · '+e.assuntos.map(a=>a.rotulo).join(' · '):'');
+}
 function cartao(f){
   const a=el('article',undefined,'review-record');a.dataset.id=f.id;
   a.append(badge(f),el('h3',rotulo(f)),el('p',ident(f),'fine'),el('p',f.disciplina+' · '+fmt('idiomaDocumentado',f.idiomaDocumentado)));
   if(f.assunto!==null)a.append(el('small','Assunto sugerido: '+f.assunto));
+  if(comEtiquetas)a.append(el('small',rotuloEtiquetas(f)));
   a.append(el('small',midia(f)));
   const l=el('a','Ver ficha de revisão','btn outline');l.href='#ficha/'+encodeURIComponent(f.id);
   l.setAttribute('aria-label','Ver ficha de revisão · '+rotulo(f)+' · '+ident(f));a.append(l);
@@ -192,9 +267,19 @@ function detalhes(f){
   const lista=el('ul');for(const [k,v] of Object.entries(gates)){
     const li=el('li',v+': não');li.dataset.gate=k;lista.append(li);
   }
-  $('#ficha').replaceChildren(h,badge(f),el('p','Fotografia sintética de metadados. O estado não autoriza acesso ao conteúdo nem uma tentativa.'),d,
-    el('h3','Verificações independentes'),lista,
-    el('p','Enunciado, alternativas, imagem, resposta e resolução indisponíveis nesta bancada. Etiquetas privadas aguardam validação separada.'));
+  $('#ficha').replaceChildren(h,badge(f),el('p','Fotografia sintética de metadados. O estado não autoriza acesso ao conteúdo nem uma tentativa.'),d);
+  if(comEtiquetas){
+    const e=f.etiquetas,sec=el('section');sec.id='ficha-etiquetas';
+    sec.append(el('h3','Etiquetas editoriais simuladas'),el('p',estadosEtiqueta[e.estado]));
+    if(e.assuntos.length){
+      const as=el('ul');for(const a of e.assuntos)as.append(el('li',a.rotulo+' ('+a.codigo+')'));sec.append(as);
+    }else sec.append(el('p','Nenhuma etiqueta aplicada nesta ficha.'));
+    sec.append(el('small','Vocabulário V'+e.vocabularioVersao+' · revisão verificada: não · QA humana: não · publicável: não.'));
+    $('#ficha').append(sec);
+  }
+  $('#ficha').append(el('h3','Verificações independentes'),lista,
+    el('p','Enunciado, alternativas, imagem, resposta e resolução indisponíveis nesta bancada. '+
+      (comEtiquetas?'Etiquetas de teste não autorizam uso.':'Etiquetas privadas aguardam validação separada.')));
   h.focus();
 }
 function indisponivel(mensagem='Ficha indisponível nesta fotografia de teste. Nenhuma referência foi substituída.'){
@@ -252,7 +337,9 @@ $('.skip-review').addEventListener('click',e=>{
 window.addEventListener('hashchange',rota);
 $("#resumo").setAttribute('aria-busy','true');ocupar(true);
 try{
-  mostrarResumo(validarResumo(await json('/fixture/resumo')));pronto=true;rota();
+  const resumo=validarResumo(await json('/fixture/resumo'));
+  comEtiquetas=Object.hasOwn(resumo,'etiquetas');campos=comEtiquetas?camposComEtiquetas:camposBase;
+  mostrarResumo(resumo);pronto=true;rota();
 }catch{
   $('#resumo').textContent='Fotografia sintética indisponível.';status('Não foi possível iniciar a bancada. Nenhum resultado substituto.',true);
 }finally{$('#resumo').removeAttribute('aria-busy');}

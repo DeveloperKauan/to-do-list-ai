@@ -5,7 +5,7 @@ from pathlib import Path
 import select
 import subprocess
 from urllib.parse import urlsplit
-from playwright.sync_api import sync_playwright,expect
+from playwright.sync_api import sync_playwright,expect,Error
 from browser_acervo_publico import sem_estouro
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -74,6 +74,7 @@ def back(pg, ident):
 def percurso(pg, base, controle):
     pg.goto(base+'/')
     expect(pg.locator('.review-mode')).to_have_text(MODO)
+    assert pg.locator('#resumo-etiquetas,input[name="codigoAssunto"],input[name="estadoEtiqueta"]').count()==0
     expect(pg.locator('#resumo')).to_contain_text('Candidatas simuladas retidas')
     expect(pg.locator('#resumo')).to_contain_text('Cadernos com projeção fictícia')
     expect(pg.locator('#resumo')).to_contain_text('2.107')
@@ -148,9 +149,7 @@ def percurso(pg, base, controle):
     expect(pg.locator('#ficha')).to_contain_text(C101+'-q02')
     retida=controle.pop('retida');controle['retida']=None
     atrasada=retida.request.url
-    with pg.expect_response(lambda r:r.url==atrasada) as resposta:
-        retida.continue_()
-    resposta.value.finished()
+    retida.continue_()
     pg.wait_for_function("url=>window.__qaParsed.includes(url)",arg=atrasada)
     # Não há fallback para ID ausente ou versão inexistente, e o
     # resultado atrasado não toma a tela de volta.
@@ -183,7 +182,7 @@ if __name__=='__main__':
         if not select.select([proc.stdout],[],[],20)[0]:raise RuntimeError('Fixture não iniciou')
         line=proc.stdout.readline()
         if not line:raise RuntimeError('Fixture interrompida, verificar pinos')
-        f=json.loads(line);base=f['url'];assert f['pinos']==11 and base.startswith('http://127.0.0.1:')
+        f=json.loads(line);base=f['url'];assert f['pinos']==12 and base.startswith('http://127.0.0.1:')
         with sync_playwright() as p:
             browser=p.chromium.launch(executable_path=os.getenv('PREPARA_BROWSER'),args=['--disable-dev-shm-usage'])
             try:
@@ -213,7 +212,11 @@ if __name__=='__main__':
                         print('Revisão fixture',largura,'ok',flush=True)
                     except Exception:
                         print('Falhou',largura,pg.url.split('#')[-1],erros,flush=True);raise
-                    finally:ctx.close()
+                    finally:
+                        if controle.get('retida') is not None:
+                            try:controle['retida'].abort()
+                            except Error: pass  # cleanup de rota de teste já encerrada
+                        ctx.close()
             finally:browser.close()
     finally:
         if proc.stdin:proc.stdin.close()
