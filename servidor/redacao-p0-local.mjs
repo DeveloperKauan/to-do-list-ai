@@ -65,17 +65,21 @@ function abrirRegistro() {
     CREATE TABLE redacao (
       recibo TEXT PRIMARY KEY, titular TEXT NOT NULL, operacao TEXT NOT NULL,
       formato TEXT NOT NULL CHECK (formato IN ('foto','pdf')), criada TEXT NOT NULL,
-      correcao TEXT, criterio TEXT, comentario TEXT, publicada TEXT,
-      UNIQUE (titular,operacao)
+      corretor TEXT, correcao TEXT, criterio TEXT, comentario TEXT, publicada TEXT,
+      UNIQUE (titular,operacao), UNIQUE (corretor,correcao),
+      CHECK ((publicada IS NULL AND corretor IS NULL AND correcao IS NULL AND criterio IS NULL AND comentario IS NULL)
+        OR (publicada IS NOT NULL AND corretor IS NOT NULL AND correcao IS NOT NULL AND criterio IS NOT NULL AND comentario IS NOT NULL))
     ) STRICT;`);
   const porOp=db.prepare('SELECT * FROM redacao WHERE titular=? AND operacao=?');
   const porDono=db.prepare('SELECT * FROM redacao WHERE titular=? AND recibo=?');
   const porRecibo=db.prepare('SELECT * FROM redacao WHERE recibo=?');
   const listaDono=db.prepare('SELECT * FROM redacao WHERE titular=? ORDER BY criada DESC, recibo');
-  const fila=db.prepare('SELECT * FROM redacao ORDER BY publicada IS NOT NULL, criada, recibo');
+  const fila=db.prepare('SELECT * FROM redacao WHERE publicada IS NULL ORDER BY criada, recibo');
+  const historico=db.prepare('SELECT * FROM redacao WHERE publicada IS NOT NULL ORDER BY publicada DESC, recibo');
+  const porCorrecao=db.prepare('SELECT recibo FROM redacao WHERE corretor=? AND correcao=?');
   const tamanho=db.prepare('SELECT count(*) AS n FROM redacao');
   const criar=db.prepare('INSERT INTO redacao (recibo,titular,operacao,formato,criada) VALUES (?,?,?,?,?)');
-  const corrigir=db.prepare(`UPDATE redacao SET correcao=?, criterio=?, comentario=?, publicada=?
+  const corrigir=db.prepare(`UPDATE redacao SET corretor=?, correcao=?, criterio=?, comentario=?, publicada=?
     WHERE recibo=? AND publicada IS NULL`);
   function atomicamente(f) {
     db.exec('BEGIN IMMEDIATE');
@@ -96,21 +100,27 @@ function abrirRegistro() {
         return {status:201,item:vista(porDono.get(titular,recibo))};
       });
     },
-    publicar(recibo,op,criterio,comentario) {
+    publicar(revisor,recibo,op,criterio,comentario) {
       return atomicamente(()=>{
         const anterior=porRecibo.get(recibo);
         if (!anterior) inalterada();
+        // Uma operação pertence ao mesmo revisor confiável e ao mesmo
+        // recibo, inclusive entre sessões dele. Não devolver outro registro.
+        const operacaoAnterior=porCorrecao.get(revisor,op);
+        if (operacaoAnterior && operacaoAnterior.recibo!==recibo) falhar(409,'operacao_em_uso');
         if (anterior.publicada) {
-          if (anterior.correcao!==op || anterior.criterio!==criterio || anterior.comentario!==comentario)
+          if (anterior.corretor!==revisor || anterior.correcao!==op ||
+              anterior.criterio!==criterio || anterior.comentario!==comentario)
             falhar(409,'devolutiva_ja_publicada');
           return vista(anterior);
         }
-        corrigir.run(op,criterio,comentario,agora(),recibo);
+        if (corrigir.run(revisor,op,criterio,comentario,agora(),recibo).changes!==1)
+          falhar(409,'devolutiva_ja_publicada');
         return vista(porRecibo.get(recibo));
       });
     },
     porOp:(...p)=>porOp.get(...p), porDono:(...p)=>porDono.get(...p), porRecibo:(...p)=>porRecibo.get(...p),
-    lista:(...p)=>listaDono.all(...p), fila:()=>fila.all(), fechar:()=>db.close(),
+    lista:(...p)=>listaDono.all(...p), fila:()=>fila.all(), historico:()=>historico.all(), fechar:()=>db.close(),
   };
 }
 export async function iniciarRedacaoP0Local({modo}={}) {
@@ -187,14 +197,17 @@ export async function iniciarRedacaoP0Local({modo}={}) {
           return entregar(res,200,vista(row));
         }
         if (conta.perfil!=='revisor') inalterada();
-        if (rota==='/fila') {
+        if (rota==='/fila' || rota==='/historico') {
           const b=await json(req); revalidar(); apenas(b);
-          return entregar(res,200,{itens:registro.fila().map(vista)});
+          // Revisor único de fixture, visão global sintética. Uma ACL de
+          // atribuição real é requisito de outro contrato; não a inferir aqui.
+          const itens=rota==='/fila' ? registro.fila() : registro.historico();
+          return entregar(res,200,{itens:itens.map(vista)});
         }
         if (rota==='/original') {
           const b=await json(req); revalidar(); apenas(b,'recibo'); conferir(uuid(b.recibo));
           const row=registro.porRecibo(b.recibo);
-          if (!row) inalterada();
+          if (!row || row.publicada) inalterada();
           const f=arquivos[row.formato];
           return resposta(res,200,f.tipo,f.bytes);
         }
@@ -203,7 +216,7 @@ export async function iniciarRedacaoP0Local({modo}={}) {
           conferir(uuid(b.recibo) && uuid(b.operacao) && rubricas.has(b.criterio) && typeof b.comentario==='string');
           const c=b.comentario.trim();
           conferir(c.length>=12 && c.length<=700 && !/[\u0000-\u0008\u000b-\u001f\u007f]/u.test(c));
-          return entregar(res,200,registro.publicar(b.recibo,b.operacao,b.criterio,c));
+          return entregar(res,200,registro.publicar(conta.id,b.recibo,b.operacao,b.criterio,c));
         }
         falhar(404,'rota_indisponivel');
       }

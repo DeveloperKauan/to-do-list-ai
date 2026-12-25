@@ -8,7 +8,7 @@ o Worker/overlay de staging, a V20, nem a interface antiga.
 
 ## Uso e limites
 
-`node --test tests/redacao-p0-local.test.mjs tests/redacao-p0-revogacao.test.mjs`
+`node --test tests/redacao-p0-local.test.mjs tests/redacao-p0-revogacao.test.mjs tests/redacao-p0-revisao.test.mjs`
 
 - Nenhum processo inicia na importação. A fábrica exige
   `{modo:'somente-fixture-redacao-p0-v1'}`, liga apenas loopback efêmero 127.0.0.1
@@ -20,12 +20,20 @@ o Worker/overlay de staging, a V20, nem a interface antiga.
   explícita por operação permite retomar após resposta de envio perdida,
   sem reenvio arbitrário.
 - Três perfis fictícios internos, alunoA, alunoB e revisor, entram apenas
-  nesta bancada. O revisor abre a amostra e publica um comentário por recibo;
-  os testes passam somente comentários sintéticos. O módulo **não** sanitiza
-  texto pessoal enviado por um operador equivocado. A fila fictícia permite
-  o revisor único ver aportes dos dois alunos e seus estados; não equivale
-  a atribuição/autorização de revisores reais. O aluno vê apenas os próprios
-  recibos e devolutivas. Sem nota, OCR, IA, e-mail ou credencial real.
+  nesta bancada. O revisor abre uma amostra pendente e publica um comentário
+  por recibo. A operação de revisão é única por revisor: mesmo recibo e
+  conteúdo recuperam a devolutiva, inclusive após reautenticar a mesma
+  identidade; outro recibo ou conteúdo conflita sem gravar. A publicação
+  guarda o vínculo interno ao revisor e faz a transição atômica apenas
+  quando ainda pendente. Nenhum desses identificadores operacionais de
+  revisão sai no DTO. `/fila` mostra somente pendentes, `/historico` somente
+  publicadas; só o perfil revisor pode lê-los e o original é acessível
+  somente enquanto pendente. Os testes passam comentários sintéticos:
+  o módulo **não** sanitiza texto pessoal de operador equivocado. O
+  revisor único fictício vê os dois alunos de teste; não equivale a ACL
+  de atribuição/multi-revisor real. Alunos veem somente seus próprios
+  recibos e devolutivas, nunca fila, histórico de revisão ou originais.
+  Sem nota, OCR, IA, e-mail ou credencial real.
 - Um teste com 100 Continue demonstra que o cabeçalho da requisição antiga
   pode ser admitido e seu corpo chegar só depois do logout/troca de conta.
   Antes do patch, envio, publicação, consulta e original retornaram
