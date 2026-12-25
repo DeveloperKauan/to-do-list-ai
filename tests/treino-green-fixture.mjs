@@ -11,7 +11,7 @@ import {criarLaboratorioTreinoFixture} from './treino-local-fixture.mjs';
 
 const pins=Object.freeze({
  'prepara/index.html':'ad21a8d2a3c1cded047ce1dd22483d53d62db0e4',
- 'prepara/app.js':'128b007ef5b819f3cca283dad1b9bbdce2e06fd1',
+ 'prepara/app.js':'9fdf6534a62b66be38836f8e2ff7dda0aff9b623',
  'prepara/boot.js':'f05c0b5425dcd0ac9143e308ca019baa3b87f263',
  'prepara/demo.js':'270eeb5abbdc553359a6ff9236cb6c050ea14c9b',
  'prepara/state.js':'8cd5da6fa6dcc7fb478ea6bf2d21e37e8bfec06b',
@@ -19,7 +19,7 @@ const pins=Object.freeze({
  'prepara/practice.js':'9bb7534b2e812caabcac98ddf6349afaaa6a32a5',
  'prepara/report.js':'865c0124b595f04d4562ecd1b51f8b2ba87d5313',
  'prepara/ui.js':'fc9b06416f0fb16b6d8487527bee227d66d0f263',
- 'prepara/style.css':'cc4d9da90b0ecd54fd15b0a22ea1999619e5384f',
+ 'prepara/style.css':'cb53b8e3dc29d5cc8e65eb9cd2369fba44f2c9ab',
  'prepara/motion.css':'760310c5d91869688d1575f3f56dd251ba0da1ff',
  'prepara/acervo.css':'2fa4a507f5db870b2566a9bed9298d54ed6db3c2',
  'prepara/assets/icons.svg':'4f4512786f5181b8fe878b7dec35f3afe96a9955',

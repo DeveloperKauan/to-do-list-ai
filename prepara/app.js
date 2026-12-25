@@ -233,9 +233,15 @@ document.addEventListener('click', (event) => {
   const [name, ...args] = b.dataset.act.split('-');
   const arg = args.join('-');
   switch (name) {
-    case 'menu':
-      b.setAttribute('aria-expanded', String($('#menu').classList.toggle('open')));
+    case 'menu': {
+      const menu = $('#menu');
+      const aberto = menu.classList.toggle('open');
+      b.setAttribute('aria-expanded', String(aberto));
+      // O nav precede o botão no DOM. Ao abrir por teclado (ou AT),
+      // entrar na lista de links; clique de ponteiro não desloca o foco.
+      if (aberto && event.detail === 0) menu.querySelector('a[href]')?.focus();
       return;
+    }
     case 'demo':
       document
         .querySelectorAll('.demo button')
