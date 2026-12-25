@@ -11,7 +11,7 @@ import {criarLaboratorioTreinoFixture} from './treino-local-fixture.mjs';
 
 const pins=Object.freeze({
  'prepara/index.html':'ad21a8d2a3c1cded047ce1dd22483d53d62db0e4',
- 'prepara/app.js':'9d313c262a94b01d6df91f5e2adafd235e1611d7',
+ 'prepara/app.js':'2a810bb512c1d849d63d5ab28fde8e39fc402ec8',
  'prepara/ui.js':'1c5cddbc98b3eb746ec70eca471fb87138a4a83b',
  'prepara/style.css':'95fd93535d4ea7e6169ff60aee82abcec49ec806',
  'prepara/motion.css':'760310c5d91869688d1575f3f56dd251ba0da1ff',

@@ -38,7 +38,7 @@ function render() {
     painel: 'Meu painel',
     aulas: 'Aulas',
     aula: 'Aula',
-    questoes: 'Questões de vestibular',
+    questoes: 'Referências do Enem',
     exemplos: 'Questões da demonstração',
     questao: 'Prática',
     diagnostico: 'Diagnóstico',
@@ -81,7 +81,7 @@ function render() {
   frame({ aula: 'aulas', diagnostico: 'painel', resultado: 'painel' }[page] || page);
   if (page === 'questoes') {
     $('header [data-act="tutor"]')?.remove();
-    $('footer span').textContent = 'Questões de provas oficiais · Consulta';
+    $('footer span').textContent = 'Referências do Enem · Só consulta';
     main.innerHTML = '<div class="wrap workspace acervo"><p role="status">Abrindo acervo…</p></div>';
     const cont = main.firstElementChild;
     main.focus({ preventScroll: true });
@@ -90,7 +90,7 @@ function render() {
       if (cont.isConnected) (acervo ||= criarAcervo()).abrir(cont, id);
     }).catch(() => {
       if (cont.isConnected) {
-        cont.innerHTML = '<h1>Acervo indisponível</h1><p role="alert">Recarregue esta página para abrir as questões.</p>';
+        cont.innerHTML = '<h1>Acervo indisponível</h1><p role="alert">Recarregue esta página para abrir as referências.</p>';
         main.focus();
       }
     });
