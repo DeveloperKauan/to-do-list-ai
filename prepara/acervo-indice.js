@@ -22,8 +22,10 @@ export function abrirIndice(cadernos) {
     const dia = d1 ? 1 : 2;
     const lote = edicao + '-' + dia;
     const camposValidos = Object.keys(caderno).every(k => ['edicao','prova','itens','anoAplicacao'].includes(k));
-    exigir(camposValidos && Object.keys(caderno).length === (anoAplicacao === edicao ? 3 : 4) &&
-      Number.isSafeInteger(anoAplicacao) && (anoAplicacao === edicao || anoAplicacao === edicao+1) &&
+    // Edição e aplicação divergem apenas na edição regular excepcional de 2020.
+    exigir(camposValidos && Object.keys(caderno).length === (edicao === 2020 ? 4 : 3) &&
+      Object.hasOwn(caderno, 'anoAplicacao') === (edicao === 2020) &&
+      Number.isSafeInteger(anoAplicacao) && anoAplicacao === (edicao === 2020 ? 2021 : edicao) &&
       Number.isSafeInteger(edicao) &&
       edicao >= 2000 && edicao < 2100 && !lotes.has(lote) && original.origin === host &&
       (d1 || d2) && Array.isArray(lista) && lista.length > 0 && lista.length <= (d1 ? 95 : 90));
