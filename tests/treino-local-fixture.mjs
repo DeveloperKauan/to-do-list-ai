@@ -30,7 +30,7 @@ const registros=questoes.map(q=>({id:q.id,ocorrencia:q.ocorrencia,versao:q.versa
  fonteCorrecao:'https://example.invalid/fixture',resolucao:'revisada',
  solucao:'Explicação sintética não entregue neste recorte',segundos:q.segundos}));
 const prefixo='/v1/local/treino/';
-const rotas=Object.freeze(['iniciar','consultar','abrir','terminar'].map(r=>prefixo+r));
+const rotas=Object.freeze(['iniciar','consultar','retomar','terminal','abrir','terminar'].map(r=>prefixo+r));
 const uuid=x=>typeof x==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(x);
 const pos=x=>Number.isSafeInteger(x)&&x>=0&&x<20;
 class FalhaFixture extends Error{
@@ -44,9 +44,13 @@ const mesmaTrilha=t=>['disciplina','assunto','habilidade'].every(k=>t[k]===trilh
 
 // O colaborador recebe dono derivado pela criarApi e um único writer.
 // Os Maps aqui são somente índices IMUTÁVEIS da fixture, nunca progresso.
-export function criarLaboratorioTreinoFixture({tentativas,chavePrivada}){
+const politicaDaFixture=r=>r.lote===versaoLote&&porRef.has(chave(r))&&
+ ['treino','resultado'].includes(r.uso);
+
+export function criarLaboratorioTreinoFixture({tentativas,chavePrivada,autorizarFixture=politicaDaFixture}){
  if(!Buffer.isBuffer(chavePrivada)||chavePrivada.length<32||
-  !['iniciarTreino','consultarTreino','abrirAtividadeTreino','terminarAtividadeTreino']
+  typeof autorizarFixture!=='function'||
+  !['iniciarTreino','consultarTreino','consultarRetomadaTreino','consultarTerminalTreino','abrirAtividadeTreino','terminarAtividadeTreino']
    .every(k=>typeof tentativas?.[k]==='function'))throw new TypeError('Fixture exige writer opt-in');
  const segredo=Buffer.from(chavePrivada);
  const lote=prepararLote(registros,fonte);
@@ -61,22 +65,37 @@ export function criarLaboratorioTreinoFixture({tentativas,chavePrivada}){
   return [...elegiveis.values()].filter(o=>o.prova===plano.prova&&o.edicao===plano.edicao)
    .map(({id,versao,ocorrencia,segundos})=>({id,versao,ocorrencia,segundos}));
  }
- function consultar(dono,id){
-  const t=tentativas.consultarTreino(dono,id);
+ // Esta fixture usa um lote fixo por plano. Se alguma referência do
+ // plano perder a decisão de uso, negar a projeção inteira (inclui resumo).
+ // Não confundir este veto conservador de QA com política de produção.
+ function permitirRef(ref,uso){
+  const r={lote:versaoLote,id:ref.id,versao:ref.versao,ocorrencia:ref.ocorrencia,uso};
+  return elegiveis.has(chave(r))&&politicaDaFixture(r)&&autorizarFixture(r)===true;
+ }
+ function verificarTreino(t){
   if(!t||t.lote!==versaoLote)negar(404,'treino_indisponivel');
-  return t;
+  const plano=Object.values(planos).find(p=>JSON.stringify(p)===JSON.stringify(t.plano));
+  const fila=plano?ordem(plano):[];
+  if(!fila.length||t.total!==fila.length||fila.some(r=>!permitirRef(r,'treino')||!permitirRef(r,'resultado'))||
+    (t.atual&&chave(t.atual)!==chave(fila[t.cursor])))negar(409,'treino_indisponivel');
+  return fila;
+ }
+ function consultar(dono,id){
+  const t=tentativas.consultarTreino(dono,id);verificarTreino(t);return t;
  }
  function atividade(t){
   const r=t.atual;
   if(!r?.recibo)return null;
   const q=porRef.get(chave(r)),o=elegiveis.get(chave(r));
-  if(!q||!o||o.prova!==t.plano.prova||o.edicao!==t.plano.edicao)
+  if(!q||!o||!permitirRef(r,'treino')||o.prova!==t.plano.prova||o.edicao!==t.plano.edicao)
     negar(409,'atividade_indisponivel');
   return {id:r.id,versao:r.versao,ocorrencia:r.ocorrencia,recibo:r.recibo,
     enunciado:q.enunciado,opcoes:q.opcoes.map((texto,i)=>({id:'ABCD'[i],texto}))};
  }
- const projetar=(situacao,treino,mostrar=false)=>({fixture:true,situacao,treino,
-   atividade:mostrar?atividade(treino):null});
+ const projetar=(situacao,treino,mostrar=false)=>{
+  verificarTreino(treino);
+  return {fixture:true,situacao,treino,atividade:mostrar?atividade(treino):null};
+ };
  const compromisso=(dono,r,alternativa,chute)=>createHmac('sha256',segredo)
    .update(JSON.stringify(['resposta',dono,r.recibo,alternativa,chute])).digest('hex');
  return Object.freeze({
@@ -87,7 +106,8 @@ export function criarLaboratorioTreinoFixture({tentativas,chavePrivada}){
    if(acao==='iniciar'){
     apenas(b,['operacao','plano']);validar(uuid(b.operacao)&&typeof b.plano==='string'&&Object.hasOwn(planos,b.plano));
     const p=planos[b.plano],fila=ordem(p);
-    if(!fila.length)negar(409,'sem_atividade_elegivel');
+    if(!fila.length||fila.some(r=>!permitirRef(r,'treino')||!permitirRef(r,'resultado')))
+      negar(409,'sem_atividade_elegivel');
     const r=tentativas.iniciarTreino(dono,b.operacao,versaoLote,p,fila,ms);
     if(r.treino?.lote!==versaoLote)negar(409,'treino_outro_lote');
     return projetar(r.situacao,r.treino);
@@ -96,12 +116,36 @@ export function criarLaboratorioTreinoFixture({tentativas,chavePrivada}){
     apenas(b,['treinoId']);validar(uuid(b.treinoId));
     return projetar('consultada',consultar(dono,b.treinoId),true);
    }
+   if(acao==='retomar'){
+    const explicito=b&&Object.hasOwn(b,'treinoId');
+    apenas(b,explicito?['treinoId']:[]);validar(!explicito||uuid(b.treinoId));
+    const r=tentativas.consultarRetomadaTreino(dono,explicito?b.treinoId:null);
+    if(!r){
+      if(explicito)negar(404,'treino_indisponivel');
+      return {fixture:true,situacao:'sem_ativa',treino:null,atividade:null,ultimoTerminal:null};
+    }
+    const v=projetar('consultada',r.treino,true),u=r.ultimoTerminal;
+    if(u&&(!permitirRef(u.item,'treino')||!permitirRef(u.item,'resultado')||
+      chave(u.item)!==chave(ordem(r.treino.plano)[u.posicao])))negar(409,'treino_indisponivel');
+    return {...v,ultimoTerminal:u};
+   }
+   if(acao==='terminal'){
+    apenas(b,['treinoId','posicao','recibo']);
+    validar(uuid(b.treinoId)&&pos(b.posicao)&&uuid(b.recibo));
+    const r=tentativas.consultarTerminalTreino(dono,b.treinoId,b.posicao,b.recibo);
+    if(!r||r.lote!==versaoLote||r.treinoId!==b.treinoId||r.posicao!==b.posicao||r.recibo!==b.recibo)
+      negar(404,'terminal_indisponivel');
+    if(!permitirRef(r.item,'treino')||!permitirRef(r.item,'resultado'))
+      negar(409,'terminal_indisponivel');
+    // Whitelist do leitor canônico, sem fornecer enunciado, alternativa ou explicação.
+    return {fixture:true,situacao:'terminal_confirmado',terminal:r};
+   }
    if(acao==='abrir'){
     apenas(b,['treinoId','posicao','operacao']);
     validar(uuid(b.treinoId)&&pos(b.posicao)&&uuid(b.operacao));
     const t=consultar(dono,b.treinoId);
     if(t.estado!=='ativo'||t.cursor!==b.posicao)return projetar('conflito',t);
-    if(!elegiveis.has(chave(t.atual)))negar(409,'atividade_indisponivel');
+    if(!permitirRef(t.atual,'treino')||!permitirRef(t.atual,'resultado'))negar(409,'atividade_indisponivel');
     const r=tentativas.abrirAtividadeTreino(dono,b.treinoId,b.posicao,b.operacao,ms);
     return projetar(r.situacao,r.treino,r.treino?.cursor===b.posicao&&
       ['aberta','repetida','atividade_existente'].includes(r.situacao));
@@ -115,7 +159,7 @@ export function criarLaboratorioTreinoFixture({tentativas,chavePrivada}){
     if(!row||row.lote!==versaoLote)negar(404,'atividade_indisponivel');
     const ref={id:row.item,versao:row.versao,ocorrencia:row.ocorrencia};
     const q=porRef.get(chave(ref));
-    if(!q||!elegiveis.has(chave(ref)))negar(409,'atividade_indisponivel');
+    if(!q||!permitirRef(ref,'treino')||!permitirRef(ref,'resultado'))negar(409,'atividade_indisponivel');
     validar(typeof b.alternativa==='string'&&q.opcoes.some((_,i)=>'ABCD'[i]===b.alternativa)&&
       typeof b.chute==='boolean');
     const digest=compromisso(dono,row,b.alternativa,b.chute);
@@ -127,7 +171,7 @@ export function criarLaboratorioTreinoFixture({tentativas,chavePrivada}){
     // não aceitar "dica:false" do cliente e não afirmar autonomia no DTO.
     const {evento,correcao}=lote.corrigir({...ref,tentativaId:row.recibo,
       ambiente:'treino',em:new Date(ms).toISOString(),dica:false,chute:b.chute},b.alternativa);
-    // Correção individual e explicação não são projetadas neste recorte.
+    // O terminal pode fornecer estado/acerto por leitura vinculada, nunca explicação.
     return {evento,correcao:{estado:correcao.estado,acertou:correcao.acertou,explicacao:null},digest,agora:ms};
    };
    const r=tentativas.terminarAtividadeTreino(dono,b.treinoId,b.posicao,b.recibo,b.operacao,b.tipo,ms,avaliar);
@@ -138,12 +182,25 @@ export function criarLaboratorioTreinoFixture({tentativas,chavePrivada}){
 
 // Fábrica efêmera de TESTE, sem emissão de credenciais por HTTP.
 // Não serve assets, não participa do lançamento, nunca carrega acervo real.
-export async function iniciarTreinoFixtureLocal({agora=Date.now,porta=0}={}){
+export async function iniciarTreinoFixtureLocal({agora=Date.now,porta=0,
+ autorizarFixture=politicaDaFixture,falharPrimeiraRespostaDepoisDoCommit=false}={}){
  if(!Number.isSafeInteger(porta)||porta<0||porta>65535||(porta>0&&porta<1024))
   throw new TypeError('Porta de QA inválida');
+ if(typeof autorizarFixture!=='function'||typeof falharPrimeiraRespostaDepoisDoCommit!=='boolean')
+  throw new TypeError('Configuração de QA inválida');
  const origem=porta?'http://127.0.0.1:'+porta:'http://127.0.0.1';
  const segredo=randomBytes(32),tentativas=abrirTentativasComTreinoEfemeras();
- const laboratorio=criarLaboratorioTreinoFixture({tentativas,chavePrivada:segredo});
+ const lab=criarLaboratorioTreinoFixture({tentativas,chavePrivada:segredo,autorizarFixture});
+ // Somente injeção de falha de transporte em teste, sem outra fonte de
+ // progresso. A ação canônica já confirmou antes de perder a resposta.
+ let falharResposta=falharPrimeiraRespostaDepoisDoCommit;
+ const laboratorio=Object.freeze({...lab,agir(rota,dono,corpo,ms){
+  const r=lab.agir(rota,dono,corpo,ms);
+  if(falharResposta&&rota===prefixo+'terminar'&&corpo.tipo==='resposta'&&r.situacao==='confirmada'){
+   falharResposta=false;throw new FalhaFixture(503,'temporariamente_indisponivel');
+  }
+  return r;
+ }});
  const credenciais=[{token:randomBytes(32).toString('base64url'),id:randomUUID()},
   {token:randomBytes(32).toString('base64url'),id:randomUUID()}];
  let server,fechado=false;
