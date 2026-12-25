@@ -1,7 +1,11 @@
-// Controller servido apenas como overlay de app.js pela bancada QA.
+// Controller montado apenas pelo boot injetado da bancada QA.
 // Assets e componentes visuais green reais; não chama record()/state.run.
 import {$,safe,frame,home,action,link,icon,mascot,kicker} from './ui.js';
 
+let montada=false;
+export function montarTreinoFixture(){
+if(montada)throw new TypeError('Controller de fixture já montado');
+montada=true;
 const main=$('main'),prefixo='/v1/local/treino/';
 let vista=null,rascunho=null,pendente=null,resultado=null,treinoConhecido=null,confirmacaoPropria=null;
 let erro='',ocupado=false,incerto=false,reconciliado=false,seq=0,refreshPendente=false;
@@ -288,3 +292,4 @@ document.addEventListener('click',e=>{
 });
 window.addEventListener('hashchange',carregar);
 carregar();
+}

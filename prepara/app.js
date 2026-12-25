@@ -3,6 +3,7 @@ import { state, fresh, save, load, persistent, diagnostic, record, overview } fr
 import { $, safe, frame, home, action } from './ui.js';
 import { dashboard, hasFirstDiagnosticDraft, catalog, matches, lesson, progress, writing, words, filters } from './workspace.js';
 import { practice, tutorContent } from './practice.js';
+import { montarTreinoFixture } from './boot.js';
 
 const main = $('main');
 const dialog = $('#tutor');
@@ -135,6 +136,9 @@ function toggle(list, x) {
   if (list.includes(x)) list.splice(list.indexOf(x), 1);
   else list.push(x);
 }
+// Uma única inicialização por documento. O boot estático é nulo; só a
+// bancada de teste fornece uma montagem alternativa no mesmo entrypoint.
+function iniciarDemonstracao() {
 document.addEventListener('input', ({ target: t }) => {
   if (t.id === 'search') {
     filters.search = t.value;
@@ -304,3 +308,7 @@ document.addEventListener('keydown', (e) => {
 load();
 window.addEventListener('hashchange', render);
 render();
+}
+if (montarTreinoFixture === null) iniciarDemonstracao();
+else if (typeof montarTreinoFixture === 'function') montarTreinoFixture();
+else throw new TypeError('Inicialização inválida');

@@ -1,14 +1,24 @@
 #!/usr/bin/env python3
 """QA da jornada green sobre fixture SQLite/HTTP, não V20 ou app de produção."""
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
 import select
 import socket
 import subprocess
+import threading
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright, expect
+
+APP_SHA="8acd42906d42ef0d6bc9e6c5f944c63b8b19e890"
+BOOT_SHA="f05c0b5425dcd0ac9143e308ca019baa3b87f263"
+CLIENT_SHA="fd532ae4423171410eda0ef173b4756a2ef0619e"
+
+def git_blob(b):
+    return hashlib.sha1(b"blob "+str(len(b)).encode()+b"\0"+b).hexdigest()
 
 LAUNCH = """
 import {once} from 'node:events';
@@ -67,12 +77,13 @@ def rodar(browser, repo, largura, altura):
         if not linha: raise RuntimeError("Fixture interrompida (verificar blobs/porta)")
         f=json.loads(linha)
         base=f"http://127.0.0.1:{porta}"
-        assert f["url"]==base and f["pinos"]==20
+        assert f["url"]==base and f["pinos"]==27
         token=f["token"]
         reqs,externos,erros=[],[],[]
+        recursos=set()
         controle={"segurar":False,"retido":None}
         def etapa(nome): print(f"QA {largura}x{altura}: {nome}",flush=True)
-        etapa("fixture/20 blobs aceitos")
+        etapa("fixture/27 blobs aceitos, app.js real")
         ctx=browser.new_context(viewport={"width":largura,"height":altura})
         try:
             ctx.add_init_script(INIT)
@@ -88,7 +99,9 @@ def rodar(browser, repo, largura, altura):
                         controle["retido"]=(r,h)
                         return
                     r.continue_(headers=h)
-                else:r.continue_()
+                else:
+                    recursos.add(path(r.request.url))
+                    r.continue_()
             ctx.route("**/*",route)
             page=ctx.new_page()
             page.set_default_timeout(10000);page.set_default_navigation_timeout(10000)
@@ -118,9 +131,13 @@ def rodar(browser, repo, largura, altura):
                 return page.expect_response(lambda r: origin(r.url)==base and
                     path(r.url)=="/v1/local/treino/"+acao and r.status==status)
 
-            etapa("landing")
+            etapa("landing pelo index e app.js real")
+            assert git_blob(page.request.get(base+"/app.js").body())==APP_SHA
+            assert page.request.get(base+"/boot.js").text()=="export { montarTreinoFixture } from './qa-treino-controller.js';\n"
+            assert git_blob(page.request.get(base+"/qa-treino-controller.js").body())==CLIENT_SHA
             assert page.goto(base+"/").status==200
             expect(acao("Experimentar agora")).to_be_visible()
+            assert {"/app.js","/boot.js","/qa-treino-controller.js","/demo.js","/state.js"}<=recursos
             limpa()
             with esperado("abrir") as abriu:
                 acao("Experimentar agora").focus();page.keyboard.press("Enter")
@@ -253,7 +270,7 @@ def rodar(browser, repo, largura, altura):
             return {"viewport":[largura,altura],"pinos":f["pinos"],"api":len(reqs),
                 "mutacoes_solicitadas":len(mutacoes()),"respostas_confirmadas":2,"pulos":1,
                 "storage_writes":0,"pedidos_externos":0,"erros_js":0,
-                "escopo":"green_assets_ui_overlay_fixture_qa","app_produto_testado":False,
+                "escopo":"green_entrypoint_real_boot_fixture_qa","app_produto_testado":False,"entrypoint_real":True,
                 "retomadas_pre_commit_durante_envio":0,"refresh_apos_commit":True,
                 "resultado_neutro_ate_replay":True}
         finally:ctx.close()
@@ -264,6 +281,70 @@ def rodar(browser, repo, largura, altura):
             except subprocess.TimeoutExpired:
                 proc.terminate();proc.wait(timeout=5)
         proc.stdout.close();proc.stderr.close()
+
+
+def normal(browser,repo,largura,altura):
+    """Fluxo default via diretório prepara/ original, nunca pelo harness QA."""
+    class Arquivos(SimpleHTTPRequestHandler):
+        def __init__(self,*args,**kwargs):
+            super().__init__(*args,directory=str(repo/"prepara"),**kwargs)
+        def log_message(self,*args):
+            pass
+    print(f"DEFAULT {largura}x{altura}: entrada estática real",flush=True)
+    with ThreadingHTTPServer(("127.0.0.1",0),Arquivos) as srv:
+        thread=threading.Thread(target=srv.serve_forever,daemon=True);thread.start()
+        base=f"http://127.0.0.1:{srv.server_port}"
+        ctx=browser.new_context(viewport={"width":largura,"height":altura})
+        reqs,externos,erros=[],[],[]
+        try:
+            def route(r):
+                if origin(r.request.url)!=base:
+                    externos.append(True);r.abort()
+                else:r.continue_()
+            ctx.route("**/*",route)
+            page=ctx.new_page()
+            page.set_default_timeout(10000);page.set_default_navigation_timeout(10000)
+            page.on("request",lambda r:reqs.append((path(r.url),r.method)) if origin(r.url)==base else None)
+            page.on("pageerror",lambda _:erros.append(True))
+            assert git_blob(page.request.get(base+"/app.js").body())==APP_SHA
+            assert git_blob(page.request.get(base+"/boot.js").body())==BOOT_SHA
+            # Esse caminho de teste NÃO é um arquivo no diretório estático.
+            assert page.request.get(base+"/qa-treino-controller.js").status==404
+            assert page.request.get(base+"/tests/treino-green-client.js").status==404
+            assert page.goto(base+"/").status==200
+            iniciar=page.locator("main .hero").get_by_role("link",name="Experimentar agora",exact=True)
+            expect(iniciar).to_be_visible()
+            assert ("/app.js","GET") in reqs and ("/boot.js","GET") in reqs
+            assert not any(p.startswith("/v1/") or "qa-treino-controller" in p for p,_ in reqs)
+            assert not page.get_by_text("Exercícios sintéticos de teste",exact=False).count()
+            iniciar.focus();page.keyboard.press("Enter")
+            expect(page.locator('input[name="choice"][value="1"]')).to_be_attached()
+            page.locator('label.option').nth(1).click()
+            expect(page.locator('input[name="choice"][value="1"]')).to_be_checked()
+            def estado():
+                return page.evaluate("() => JSON.parse(sessionStorage.getItem('prepara:preview:1')||localStorage.getItem('prepara:preview:1')||'null')")
+            r=estado()
+            assert r and len(r["run"])==0 and len(r["answers"])==0
+            assert any(v.get("choice")==1 for k,v in r["drafts"].items() if k.startswith("exam:"))
+            page.get_by_role("link",name="Pausar e sair").click()
+            page.locator("header .brand").click()
+            page.locator("main .hero").get_by_role("link",name="Retomar primeira questão",exact=True).click()
+            expect(page.locator('input[name="choice"][value="1"]')).to_be_checked()
+            page.get_by_role("button",name="Conferir",exact=True).click()
+            expect(page.locator(".feedback")).to_be_visible()
+            r=estado();assert len(r["run"])==1 and len(r["answers"])==1
+            assert r["pending"]["id"]==r["run"][0]["id"]
+            page.get_by_role("navigation").get_by_role("link",name="Questões",exact=True).click()
+            expect(page.locator(".respostas h2")).to_have_text("1.839 referências")
+            assert estado()==r and not page.get_by_role("radio").count()
+            assert all(m=="GET" and not p.startswith("/v1/") and "qa-treino-controller" not in p for p,m in reqs)
+            assert not externos and not erros
+            print(f"DEFAULT {largura}x{altura}: demo/consulta preservadas, sem API",flush=True)
+            return {"viewport":[largura,altura],"escopo":"green_static_default_real",
+                "api":0,"demo_respostas":len(r["answers"]),"referencias_enem":1839,
+                "fixture_controller":False,"source_app.js":APP_SHA,"source_boot.js":BOOT_SHA}
+        finally:
+            ctx.close();srv.shutdown();thread.join(timeout=5)
 
 def main():
     p=argparse.ArgumentParser()
@@ -277,6 +358,8 @@ def main():
         b=pw.chromium.launch(**opts)
         try:
             tamanhos=[(390,844)] if a.mobile_only else [(390,844),(1280,800)]
-            print(json.dumps({"chromium":b.version,"resultados":[rodar(b,a.repo.resolve(),w,h) for w,h in tamanhos]}))
+            print(json.dumps({"chromium":b.version,
+                "default":[normal(b,a.repo.resolve(),w,h) for w,h in tamanhos],
+                "fixture":[rodar(b,a.repo.resolve(),w,h) for w,h in tamanhos]}))
         finally:b.close()
 if __name__=="__main__":main()

@@ -11,7 +11,13 @@ import {criarLaboratorioTreinoFixture} from './treino-local-fixture.mjs';
 
 const pins=Object.freeze({
  'prepara/index.html':'ad21a8d2a3c1cded047ce1dd22483d53d62db0e4',
- 'prepara/app.js':'2a810bb512c1d849d63d5ab28fde8e39fc402ec8',
+ 'prepara/app.js':'8acd42906d42ef0d6bc9e6c5f944c63b8b19e890',
+ 'prepara/boot.js':'f05c0b5425dcd0ac9143e308ca019baa3b87f263',
+ 'prepara/demo.js':'270eeb5abbdc553359a6ff9236cb6c050ea14c9b',
+ 'prepara/state.js':'8cd5da6fa6dcc7fb478ea6bf2d21e37e8bfec06b',
+ 'prepara/workspace.js':'c844f9050fc55b06ac1d42eea6d136e9746388de',
+ 'prepara/practice.js':'9bb7534b2e812caabcac98ddf6349afaaa6a32a5',
+ 'prepara/report.js':'865c0124b595f04d4562ecd1b51f8b2ba87d5313',
  'prepara/ui.js':'1c5cddbc98b3eb746ec70eca471fb87138a4a83b',
  'prepara/style.css':'95fd93535d4ea7e6169ff60aee82abcec49ec806',
  'prepara/motion.css':'760310c5d91869688d1575f3f56dd251ba0da1ff',
@@ -22,6 +28,7 @@ const pins=Object.freeze({
  'prepara/assets/inter.woff2':'58255ad0e6248b24619ed9b4cd37a2643f2020e1',
  'prepara/assets/plus-jakarta-sans.woff2':'133a785937f8333448efcc836946983a320f0c8a',
  'tests/treino-local-fixture.mjs':'9f984d0082f1743bf3946baa7233a455ce9cc157',
+ 'tests/treino-green-client.js':'fd532ae4423171410eda0ef173b4756a2ef0619e',
  'servidor/tentativas.mjs':'4a11db35e0e78ad5e517ddd4ec463eb7e22f5dbd',
  'servidor/api.mjs':'9e3cc78c1a3276dff34b779416f55e093283645f',
  'motor/integracao.mjs':'0b10a6c4bf4b9c270bc6ac3d90ca2872e01c36c7',
@@ -37,19 +44,24 @@ const tipo=p=>p.endsWith('.html')?'text/html; charset=utf-8':p.endsWith('.js')?'
 function assets(repo){
  if(typeof repo!=='string'||!isAbsolute(repo))throw new TypeError('Raiz da bancada inválida');
  const mapa=new Map();
+ let cliente;
  for(const [p,sha] of Object.entries(pins)){
   const dados=readFileSync(resolve(repo,p));
   if(hash(dados)!==sha)throw new TypeError('Blob divergente: '+p);
-  if(p.startsWith('prepara/')&&p!=='prepara/app.js'){
+  if(p==='tests/treino-green-client.js')cliente=dados;
+  if(p.startsWith('prepara/')){
    const rota='/'+p.slice('prepara/'.length);
    mapa.set(rota,{dados,mime:tipo(p)});
   }
  }
  mapa.set('/',mapa.get('/index.html'));
- // Overlay servido APENAS nesta fábrica: o próprio app.js green está
- // verificado acima, mas não executa o ledger legado nesta bancada.
- const cliente=readFileSync(resolve(repo,'tests/treino-green-client.js'));
- mapa.set('/app.js',{dados:cliente,mime:'text/javascript; charset=utf-8'});
+ // app.js é servido byte a byte, mesmo entrypoint da versão normal.
+ // Só o módulo de boot neutro é substituído nesta fábrica de teste.
+ // O controller físico fica em tests/, não no diretório público prepara/.
+ if(!cliente)throw new TypeError('Controller de fixture ausente');
+ const bootQA=Buffer.from("export { montarTreinoFixture } from './qa-treino-controller.js';\n");
+ mapa.set('/boot.js',{dados:bootQA,mime:'text/javascript; charset=utf-8'});
+ mapa.set('/qa-treino-controller.js',{dados:cliente,mime:'text/javascript; charset=utf-8'});
  return mapa;
 }
 export async function iniciarGreenFixtureLocal({repo,porta,agora=Date.now}){
