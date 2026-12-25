@@ -60,11 +60,11 @@ export function abrirIndice(cadernos) {
 }
 
 // AND entre campos; OR ao marcar vários anos. Uma faceta ignora apenas a própria seleção.
-export function buscar(indice, consulta, cursor = 0) {
+export function buscar(indice, consulta, cursor = 0, camposConsulta = campos) {
   const palavras = normal(consulta.get('q') || '').split(/\s+/).filter(Boolean);
-  const ativos = Object.keys(campos).map(k => [k, consulta.getAll(k).map(normal)]).filter(([,v]) => v.length);
+  const ativos = Object.keys(camposConsulta).map(k => [k, consulta.getAll(k).map(normal)]).filter(([,v]) => v.length);
   const encontrados = [];
-  const facetas = Object.fromEntries(Object.keys(campos).map(k => [k, new Map()]));
+  const facetas = Object.fromEntries(Object.keys(camposConsulta).map(k => [k, new Map()]));
   for (const item of indice.itens) {
     if (!palavras.every(p => item.termos.includes(p))) continue;
     const falhas = ativos.filter(([k, vs]) => !vs.includes(item.campos[k][0]));

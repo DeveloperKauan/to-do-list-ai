@@ -29,7 +29,7 @@ function questionContext(exam, id) {
 }
 function render() {
   acervo?.sair();
-  const [route, id] = location.hash.slice(1).split('/');
+  const [route, id, ...subrota] = location.hash.slice(1).split('/');
 
   if (dialog.open) dialog.close();
   context = {};
@@ -38,7 +38,7 @@ function render() {
     painel: 'Meu painel',
     aulas: 'Aulas',
     aula: 'Aula',
-    questoes: 'Referências do Enem',
+    questoes: id === 'provao' ? 'Referências do Provão Paulista' : 'Referências do Enem',
     exemplos: 'Questões da demonstração',
     questao: 'Prática',
     diagnostico: 'Diagnóstico',
@@ -81,13 +81,13 @@ function render() {
   frame({ aula: 'aulas', diagnostico: 'painel', resultado: 'painel' }[page] || page);
   if (page === 'questoes') {
     $('header [data-act="tutor"]')?.remove();
-    $('footer span').textContent = 'Referências do Enem · Só consulta';
+    $('footer span').textContent = titles.questoes + ' · Só consulta';
     main.innerHTML = '<div class="wrap workspace acervo"><p role="status">Abrindo acervo…</p></div>';
     const cont = main.firstElementChild;
     main.focus({ preventScroll: true });
-    if (acervo) acervo.abrir(cont, id);
+    if (acervo) acervo.abrir(cont, id, subrota);
     else import('./acervo.js').then(({ criarAcervo }) => {
-      if (cont.isConnected) (acervo ||= criarAcervo()).abrir(cont, id);
+      if (cont.isConnected) (acervo ||= criarAcervo()).abrir(cont, id, subrota);
     }).catch(() => {
       if (cont.isConnected) {
         cont.innerHTML = '<h1>Acervo indisponível</h1><p role="alert">Recarregue esta página para abrir as referências.</p>';

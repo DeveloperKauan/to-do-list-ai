@@ -14,6 +14,9 @@
   justify-content: space-between;
   margin-bottom: 24px;
 }
+.acervo .colecoes {
+  margin-bottom: 24px;
+}
 .acervo .entreTitulo h1 {
   flex: 1 1 8em;
   font-size: clamp(1.9rem, 4.4vw, 3.45rem);
