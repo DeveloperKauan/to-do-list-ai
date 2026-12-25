@@ -9,10 +9,11 @@ import {abrirIndiceProvao} from '../prepara/acervo-provao-indice.js';
 import {inspecionarRecebimentoCaderno} from '../motor/recebimento-caderno.mjs';
 
 const codigo = x => typeof x === 'string' && /^[a-z0-9][a-z0-9._-]{0,95}$/.test(x);
+const codigoVisual = x => typeof x === 'string' && /^[a-z0-9][a-zA-Z0-9._-]{0,95}$/.test(x);
 const hash = x => typeof x === 'string' && /^[a-f0-9]{64}$/.test(x);
 const inteiro = (x,min,max=Number.MAX_SAFE_INTEGER) => Number.isSafeInteger(x) && x >= min && x <= max;
 const formatos = ['texto_conferido','recorte_integral_texto_auxiliar','texto_com_recorte_contexto'];
-const tiposImagem = ['figura','recorte_contexto','recorte_integral'];
+const tiposImagem = ['figura','recorte_contexto','recorte_integral','recorte_continuacao'];
 const idDaPosicao = (c,p) => c+'-q'+String(p).padStart(2,'0');
 const chavesFonte = ['fonte_id','caderno_id','edicao','aplicacao','serie','dia','papel',
   'sha256','tamanho_bytes','paginas','custodia_verificada'];
@@ -104,6 +105,8 @@ export function inspecionarProjecaoRascunhoProvao(e,indicePublico) {
   for(const r of e.reservas){
     campos(r,['caderno_id','posicao','pagina_pdf']); pos(r,false);
   }
+  // Recorte de continuação é somente um componente suplementar, nunca
+  // substitui o recorte integral inicial nem cria outra questão.
   // O manifesto registra bytes declarados únicos e relações visual-questão.
   // Contexto compartilhado não vira ocorrência duplicada. Asset ID é local
   // ao par questao_id/asset_id, não uma identidade global.
@@ -111,7 +114,7 @@ export function inspecionarProjecaoRascunhoProvao(e,indicePublico) {
   for(const a of e.imagens){
     campos(a,['questao_id','asset_id','tipo','sha256','tamanho_bytes']);
     const q=porQuestao.get(a.questao_id);
-    exigir(q && codigo(a.asset_id) && !q.ids.has(a.asset_id) && tiposImagem.includes(a.tipo) &&
+    exigir(q && codigoVisual(a.asset_id) && !q.ids.has(a.asset_id) && tiposImagem.includes(a.tipo) &&
       hash(a.sha256) && inteiro(a.tamanho_bytes,1));
     q.ids.add(a.asset_id);
     const anterior=visuais.get(a.sha256);

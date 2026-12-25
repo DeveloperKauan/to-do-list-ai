@@ -151,3 +151,26 @@ test('shape fechado proíbe dados brutos, permissões, getters e campos ocultos'
   ]){const x=fixture(); editar(x); invalido(x);}
   assert.equal(chamadas,0);
 });
+
+test('recorte de continuação é suplementar, não substitui o início nem pontua',()=>{
+  const e=fixture(2024,'201');
+  const a=e.imagens.find(x=>x.tipo==='recorte_integral');
+  e.imagens.push({...a,asset_id:'continuacao',tipo:'recorte_continuacao',
+    sha256:sha('CONTINUAÇÃO FICTÍCIA'),tamanho_bytes:19});
+  const r=ver(e);
+  assert.equal(r.questoesProjetadas,3); assert.equal(r.imagensProjetadas,4);
+  assert.equal(r.resumo.contagens.retidasVisual,1);
+  assert.equal(r.resumo.contagens.aptas,0);
+  e.imagens=e.imagens.filter(x=>x.tipo!=='recorte_integral');
+  const falta=ver(e);
+  assert.equal(falta.resumo.contagens.retidasVisual,2);
+  assert.equal(falta.resumo.contagens.aptas,0);
+});
+
+test('identificador de figura de alternativa preserva caixa sem aceitar caminho',()=>{
+  const e=fixture(2024,'101');
+  e.imagens[0].asset_id='figura-q31-A';
+  assert.equal(ver(e).imagensProjetadas,3);
+  e.imagens[0].asset_id='../figura-A';
+  invalido(e);
+});
