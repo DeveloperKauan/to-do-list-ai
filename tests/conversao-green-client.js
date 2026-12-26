@@ -11,6 +11,7 @@ const rotulos=Object.freeze({
   revogado_fixture:'A confirmação de teste foi revogada. Seu estudo local continua disponível.',
   revisao_necessaria_fixture:'A situação de teste precisa de conciliação; nenhuma confirmação atual.'
 });
+const descricaoConfirmacao='checkout-fixture-oferta checkout-fixture-escopo';
 const reiniciaveis=new Set(['nao_iniciada_fixture','falhou_fixture','cancelado_fixture','revogado_fixture']);
 const campos=['fixture','estado','valorMenorFixture','moedaFixture','acessoSimulado','contaCriadaReal','cobrancaReal','acessoPagoReal'];
 export function validarSituacaoFixture(d){
@@ -59,7 +60,10 @@ export function montarConversaoFixture(){
     v.status.textContent=d?rotulos[d.estado]:'Não foi possível confirmar a situação de teste. Seu estudo continua sem conta.';
     v.oferta.textContent=d?valor(d.valorMenorFixture):'Valor de teste não confirmado.';
     const acoes=[];
-    if(d&&reiniciaveis.has(d.estado))acoes.push(botao(d.estado==='nao_iniciada_fixture'?'Confirmar intenção de teste':'Iniciar outra intenção de teste',()=>confirmar(v),'primary'));
+    if(d&&reiniciaveis.has(d.estado)){
+      const confirmarBtn=botao(d.estado==='nao_iniciada_fixture'?'Confirmar intenção de teste':'Iniciar outra intenção de teste',()=>confirmar(v),'primary');
+      confirmarBtn.setAttribute('aria-describedby',descricaoConfirmacao);acoes.push(confirmarBtn);
+    }
     acoes.push(botao('Consultar situação de teste',()=>consultar(v),'outline'),botao('Fechar simulação',()=>fechado(v,true),'plain'));
     v.controles.replaceChildren(...acoes);
   }
@@ -73,7 +77,7 @@ export function montarConversaoFixture(){
   function abrirConsulta(v){
     if(atual!==v||v.aberto)return;
     v.aberto=true;
-    v.oferta=texto('p','Consultando oferta fictícia.','fine');
+    v.oferta=texto('p','Consultando oferta fictícia.','fine');v.oferta.id='checkout-fixture-oferta';
     v.status=texto('p','');v.status.dataset.situacaoCheckout='';v.status.setAttribute('role','status');v.status.tabIndex=-1;
     v.area.replaceChildren(texto('h4','Intenção de checkout de teste'),v.oferta,v.status);
     consultar(v);
@@ -101,9 +105,9 @@ export function montarConversaoFixture(){
     const h=texto('h3','Como seria continuar com uma conta?');h.id='checkout-fixture-titulo';
     const area=texto('div',''),controles=texto('div','','stack');
     const continuar=texto('a','Continuar sem conta','btn plain full');continuar.href='#painel';
-    card.append(texto('small','Somente bancada sintética · simulação','fine'),h,
-      texto('p','Você pode continuar a demonstração sem conta. Esta opção apenas ensaia uma intenção de checkout com identidade preparada pela bancada; não cria cadastro, não coleta dados e não cobra.'),
-      area,controles,continuar);
+    const escopo=texto('p','Você pode continuar a demonstração sem conta. Esta opção apenas ensaia uma intenção de checkout com identidade preparada pela bancada; não cria cadastro, não coleta dados e não cobra.');
+    escopo.id='checkout-fixture-escopo';
+    card.append(texto('small','Somente bancada sintética · simulação','fine'),h,escopo,area,controles,continuar);
     destino.append(card);
     const v={card,area,controles,aberto:false,estado:null};atual=v;fechado(v);
   }

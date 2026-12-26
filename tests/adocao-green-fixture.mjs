@@ -41,7 +41,7 @@ const pinos=Object.freeze({
   "prepara/assets/plus-jakarta-sans.woff2": "133a785937f8333448efcc836946983a320f0c8a",
   "motor/adocao-convidado-fixture.mjs": "1d45b3532b04f20aeed54e7f92901e3e651096f5",
   "tests/adocao-convidado-sqlite-fixture.mjs": "b8b18799f25a7069bef553f93b5bcb0e6004d165",
-  "tests/adocao-green-client.js": "0278b06bbbff851932615bfb2b12b6c316a3db7d"
+  "tests/adocao-green-client.js": "0fb5ed813fa4309695f47fba83f005cccf5da7c1"
 });
 const exato=(o,ks)=>o!==null&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===ks.length&&ks.every(k=>Object.hasOwn(o,k));
 const exigir=v=>{if(!v)throw TypeError('Bancada de adoção indisponível')};

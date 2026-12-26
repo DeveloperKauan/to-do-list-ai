@@ -13,6 +13,7 @@ from browser_plano_semanal import MONITOR,PROGRESSO,progresso,preferencia,sem_es
 ROOT=Path(__file__).resolve().parents[1]
 CARD='[data-fixture-checkout]'
 STATUS=CARD+' [data-situacao-checkout]'
+DESCRICAO_CHECKOUT="1.234 unidades menores XTS · moeda de teste, sem dinheiro real. Você pode continuar a demonstração sem conta. Esta opção apenas ensaia uma intenção de checkout com identidade preparada pela bancada; não cria cadastro, não coleta dados e não cobra."
 LAUNCH="""
 import {createInterface} from 'node:readline';
 import {iniciarConversaoGreenFixture} from './tests/conversao-green-fixture.mjs';
@@ -115,6 +116,7 @@ def percurso(pg,proc,writes,reqs,controle,base):
     pg.keyboard.press('Tab')
     confirmar=card.get_by_role('button',name='Confirmar intenção de teste',exact=True)
     expect(confirmar).to_be_focused()
+    expect(confirmar).to_have_accessible_description(DESCRICAO_CHECKOUT)
 
     # Perda da resposta DEPOIS do commit real no checkout fixture.
     # Capture a rota, espere o marcador e obtenha resposta fora do callback.
@@ -162,6 +164,7 @@ def percurso(pg,proc,writes,reqs,controle,base):
     cmd(proc,'estorno_fixture')
     card.get_by_role('button',name='Consultar situação de teste').press('Enter')
     expect(pg.locator(STATUS)).to_have_text('A confirmação de teste foi revogada. Seu estudo local continua disponível.')
+    expect(card.get_by_role('button',name='Iniciar outra intenção de teste',exact=True)).to_have_accessible_description(DESCRICAO_CHECKOUT)
     resumo=cmd(proc,'resumo')
     assert resumo['intencoes']==1 and resumo['eventosUnicos']==2 and resumo['revogadasFixture']==1
     assert resumo['contasReais']==resumo['cobrancasReais']==resumo['acessosPagosReais']==0

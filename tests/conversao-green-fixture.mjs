@@ -28,7 +28,7 @@ const pinos=Object.freeze({
  'prepara/assets/inter.woff2':'58255ad0e6248b24619ed9b4cd37a2643f2020e1',
  'prepara/assets/plus-jakarta-sans.woff2':'133a785937f8333448efcc836946983a320f0c8a',
  'servidor/checkout-fixture.mjs':'0ad522f8649a0e0e520bd5e207106eeeb7d649a2',
- 'tests/conversao-green-client.js':'0b6704187702f8c56c9d276b03cfc0d5dd18d0f0'
+ 'tests/conversao-green-client.js':'610650fa5b1c471a58abb6118f3ff227575c10f6'
 });
 const blob=b=>createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
 const mime=p=>p.endsWith('.html')?'text/html; charset=utf-8':p.endsWith('.js')?'text/javascript; charset=utf-8':

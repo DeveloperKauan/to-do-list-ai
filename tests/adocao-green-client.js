@@ -32,6 +32,8 @@ const b=(t,a,classe='outline')=>{const n=h('button',t,'btn '+classe+' full');n.t
 const total=p=>p.semana.reduce((s,d)=>s+d.minutos,0);
 const q=n=>n+' '+(n===1?'marcação local não verificada':'marcações locais não verificadas');
 const plano=(o,m)=>o===null?'Sem plano guardado':o+' · '+m+' min/semana';
+const fotoTexto=f=>plano(f.plano?.objetivo??null,f.plano?total(f.plano):null)+' · '+q(f.marcacoes.length);
+const botaoConfirmacao=(t,a,desc)=>{const btn=b(t,a,'primary');btn.setAttribute('aria-describedby',desc+' adocao-fixture-escopo');return btn};
 const rotulos=Object.freeze({
   sem_copia:'Nenhuma cópia de teste confirmada por esta operação.',
   confirmada:'Cópia de teste confirmada. Seus dados locais continuam neste navegador.',
@@ -46,12 +48,13 @@ export function montarConversaoFixture(){
   let atual=null,seq=0;
   const vigente=(v,n)=>atual===v&&v.card.isConnected&&seq===n;
   function sair(){++seq;atual?.card.remove();atual=null}
-  function visao(v,t,acoes=[],detalhe=''){
-    v.status.textContent=t;v.detalhe.textContent=detalhe;v.controles.replaceChildren(...acoes);
+  function visao(v,t,acoes=[],detalhe='',origem=''){
+    v.status.textContent=t;v.detalhe.textContent=detalhe;
+    v.origem.textContent=origem;v.origem.hidden=!origem;v.controles.replaceChildren(...acoes);
     v.status.focus({preventScroll:true});
   }
   function fechado(v,foco=false){
-    ++seq;v.foto=null;v.status.textContent='';v.detalhe.textContent='';
+    ++seq;v.foto=null;v.status.textContent='';v.detalhe.textContent='';v.origem.textContent='';v.origem.hidden=true;
     const abrir=b('Testar continuidade em outro dispositivo',()=>preview(v));
     v.controles.replaceChildren(abrir,b('Consultar cópia de teste',()=>ler(v)));
     if(foco)abrir.focus({preventScroll:true});
@@ -63,14 +66,16 @@ export function montarConversaoFixture(){
     if(!f)return visao(v,'Não foi possível ler os dados elegíveis nesta visita.',[fechar]);
     if(!f.plano&&!f.marcacoes.length)return visao(v,'Não há plano ou marcações elegíveis para copiar.',[fechar]);
     visao(v,'Confira o que deseja copiar para o destino de teste.',[
-      b('Confirmar cópia de teste',()=>confirmar(v),'primary'),fechar
-    ],plano(f.plano?.objetivo??null,f.plano?total(f.plano):null)+' · '+q(f.marcacoes.length));
+      botaoConfirmacao('Confirmar cópia de teste',()=>confirmar(v),'adocao-fixture-detalhe'),fechar
+    ],fotoTexto(f));
   }
   function resultado(v,d){
     const a=[b('Consultar cópia de teste',()=>ler(v)),b('Fechar simulação',()=>fechado(v,true),'plain')];
-    if(d?.situacao==='nao_confirmada'&&v.foto)a.unshift(b('Tentar confirmar a mesma cópia',()=>confirmar(v),'primary'));
+    const repetir=d?.situacao==='nao_confirmada'&&v.foto;
+    if(repetir)a.unshift(botaoConfirmacao('Tentar confirmar a mesma cópia',()=>confirmar(v),'adocao-fixture-origem'));
     visao(v,d?rotulos[d.situacao]:'Não foi possível confirmar a cópia de teste. Seus dados locais continuam neste navegador.',
-      a,d?'Destino de teste: '+plano(d.objetivo,d.minutosSemana)+' · '+q(d.quantidade):'');
+      a,d?'Destino de teste: '+plano(d.objetivo,d.minutosSemana)+' · '+q(d.quantidade):'',
+      repetir?'Cópia a confirmar: '+fotoTexto(v.foto):'');
   }
   async function ler(v){
     if(atual!==v)return;
@@ -102,12 +107,14 @@ export function montarConversaoFixture(){
     const card=h('section','','panel');card.dataset.fixtureAdocao='';card.setAttribute('aria-labelledby','adocao-fixture-titulo');
     const titulo=h('h3','Leve seu plano para outro dispositivo');titulo.id='adocao-fixture-titulo';
     const status=h('p','');status.dataset.situacaoAdocao='';status.setAttribute('role','status');status.tabIndex=-1;
-    const detalhe=h('p','','fine'),controles=h('div','','stack');
+    const detalhe=h('p','','fine'),origem=h('p','','fine'),controles=h('div','','stack');
+    detalhe.id='adocao-fixture-detalhe';origem.id='adocao-fixture-origem';origem.hidden=true;
     const continuar=h('a','Continuar sem conta','btn plain full');continuar.href='#painel';
-    card.append(h('small','Somente bancada sintética · simulação','fine'),titulo,
-      h('p','Apenas uma cópia de teste, não uma conta real. Inclui o plano local guardado e referências de demonstrações elegíveis, sem enviar respostas, dicas, notas, rascunhos ou redação. Não cria login, cobrança ou progresso de domínio.'),
-      status,detalhe,controles,continuar);destino.append(card);
-    const v={card,status,detalhe,controles,foto:null};atual=v;fechado(v);
+    const escopo=h('p','Apenas uma cópia de teste, não uma conta real. Inclui o plano local guardado e referências de demonstrações elegíveis, sem enviar respostas, dicas, notas, rascunhos ou redação. Não cria login, cobrança ou progresso de domínio.');
+    escopo.id='adocao-fixture-escopo';
+    card.append(h('small','Somente bancada sintética · simulação','fine'),titulo,escopo,
+      status,detalhe,origem,controles,continuar);destino.append(card);
+    const v={card,status,detalhe,origem,controles,foto:null};atual=v;fechado(v);
   }
   return Object.freeze({montar,sair});
 }
