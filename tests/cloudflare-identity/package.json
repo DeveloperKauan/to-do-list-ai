@@ -1,0 +1,12 @@
+{
+  "name": "prepara-cloudflare-identity-fixture-qa",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "qa": "node --test access-node.qa.mjs",
+    "qa:native": "node --test access-workerd.qa.mjs"
+  },
+  "devDependencies": {
+    "jose": "6.3.1"
+  }
+}
