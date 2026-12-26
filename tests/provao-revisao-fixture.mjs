@@ -20,7 +20,7 @@ const pinos=Object.freeze({
  'prepara/acervo-indice.js':'feb3c3743760761d4b84127562c5062e472bfb51',
  'motor/recebimento-caderno.mjs':'aa093e365556f00efeaf9fb712b69509b05d115e',
  'motor/conteudo.mjs':'86b41cc8ede44893ad8a969f31f272ac11a397f8',
- 'prepara/style.css':'cb53b8e3dc29d5cc8e65eb9cd2369fba44f2c9ab',
+ 'prepara/style.css':'ed23f97868a6206b6fe8abe0e40c5ed30ba88c1f',
  'prepara/assets/miolo.svg':'29915671b97766ad84fe1593225945b4a3ab9876',
  'prepara/assets/inter.woff2':'58255ad0e6248b24619ed9b4cd37a2643f2020e1',
  'prepara/assets/plus-jakarta-sans.woff2':'133a785937f8333448efcc836946983a320f0c8a',

@@ -19,7 +19,7 @@ const pins=Object.freeze({
  'prepara/practice.js':'1d3de35cea80db450d026b57cb4ad315d52aead3',
  'prepara/report.js':'865c0124b595f04d4562ecd1b51f8b2ba87d5313',
  'prepara/ui.js':'a5c6bd8804369c7abb26a05a2a902757689d02a7',
- 'prepara/style.css':'cb53b8e3dc29d5cc8e65eb9cd2369fba44f2c9ab',
+ 'prepara/style.css':'ed23f97868a6206b6fe8abe0e40c5ed30ba88c1f',
  'prepara/motion.css':'760310c5d91869688d1575f3f56dd251ba0da1ff',
  'prepara/acervo.css':'2fa4a507f5db870b2566a9bed9298d54ed6db3c2',
  'prepara/assets/icons.svg':'4f4512786f5181b8fe878b7dec35f3afe96a9955',

@@ -236,3 +236,59 @@ test('DTO adulterado de retirada após COMMIT não expõe recibo antigo, consult
   assert.deepEqual(chamadas.map(x=>x.rota),['/envio','/retirar','/consultar-retirada']);
   assert.deepEqual(chamadas[2].corpo,{operacaoRetirada:chamadas[1].corpo.operacaoRetirada});
 });
+
+test('DTO Proxy, envelope, acesso getter e DTO aninhado são recusados sem ler armadilhas',async()=>{
+  const contexto={perfil:'aluno',titular:'alunoA',geracao:randomUUID()};
+  const recibo=randomUUID(),comprovante=randomUUID();
+  const envioDto={recibo,formato:'pdf',recebidaEm:'2026-12-26T02:00:00.000Z',estado:'aguarda_revisao',devolutiva:null};
+  const retiradaDto={estado:'removida_no_registro_ativo',comprovante};
+  let acessos=0,consultas=0;
+  function variavel(v,k){
+    let n=0;
+    return new Proxy(v,{get(t,p,r){if(p===k){acessos++;if(++n>1)return {sinal:'sentinela'};}
+      return Reflect.get(t,p,r);}});
+  }
+  const getter={...envioDto};
+  Object.defineProperty(getter,'recibo',{enumerable:true,get(){acessos++;return recibo;}});
+  const ctl=criarEnvioRedacaoP0Fixture({modo,contextoAtual:()=>contexto,
+    requisitar:async req=>{
+      if(req.rota==='/envio')return {status:201,dados:variavel(envioDto,'recibo')};
+      if(req.rota==='/operacao'){
+        consultas++;
+        if(consultas===1)return variavel({status:200,dados:envioDto},'dados');
+        if(consultas===2)return {status:200,dados:getter};
+        if(consultas===3)return {status:200,dados:{...envioDto,estado:'corrigida',
+          devolutiva:variavel({criterio:'Coesão',comentario:'Comentário sintético de teste.',publicadaEm:'2026-12-26T02:00:01.000Z'},'criterio')}};
+        return {status:200,dados:envioDto};
+      }
+      if(req.rota==='/retirar')return {status:200,dados:variavel(retiradaDto,'comprovante')};
+      return {status:200,dados:retiradaDto};
+    }});
+  ctl.selecionar({tipo:'application/pdf',bytes:pdf()});
+  assert.equal((await ctl.enviar()).situacao,'inconclusiva');
+  for(let i=0;i<3;i++)assert.equal((await ctl.consultarEnvio()).situacao,'inconclusiva');
+  assert.equal((await ctl.consultarEnvio()).dados.recibo,recibo);
+  assert.equal((await ctl.retirar()).situacao,'inconclusiva');
+  assert.equal((await ctl.consultarRetirada()).dados.comprovante,comprovante);
+  assert.equal(acessos,0);
+});
+
+test('contexto e candidato Proxy recusados; leitura da cópia usa slots de bytes e não getters redefinidos',()=>{
+  const contexto={perfil:'aluno',titular:'alunoA',geracao:randomUUID()};
+  let acessos=0,ctx=new Proxy(contexto,{get(t,k,r){acessos++;return Reflect.get(t,k,r);}});
+  const ctl=criarEnvioRedacaoP0Fixture({modo,contextoAtual:()=>ctx,requisitar:()=>{throw Error('sem rede');}});
+  assert.equal(ctl.estado().situacao,'indisponivel');
+  assert.equal(acessos,0);
+  ctx=contexto;
+  const candidato=new Proxy({tipo:'application/pdf',bytes:pdf()},
+    {get(t,k,r){acessos++;return Reflect.get(t,k,r);}});
+  assert.equal(ctl.selecionar(candidato).situacao,'bloqueada');
+  assert.equal(ctl.selecionar({tipo:'application/pdf',bytes:new Proxy(pdf(),{})}).situacao,'bloqueada');
+  const bytes=pdf();
+  for(const k of ['byteLength','buffer','byteOffset','length']){
+    Object.defineProperty(bytes,k,{get(){acessos++;throw Error('getter adversarial');}});
+  }
+  assert.equal(ctl.selecionar({tipo:'application/pdf',bytes}).dados.estado,'selecionada');
+  assert.equal(ctl.cancelar().dados.estado,'sem_selecao');
+  assert.equal(acessos,0);
+});

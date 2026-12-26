@@ -1,6 +1,7 @@
 // Controle transacional do aluno SOMENTE para os dois documentos sintéticos
 // P0. Não é cliente de produção, não autentica, não monta DOM nem storage.
 import {createHash,randomUUID} from 'node:crypto';
+import {types} from 'node:util';
 const MODO='somente-fixture-envio-redacao-p0-v1';
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const uuid=x=>typeof x==='string'&&UUID.test(x);
@@ -10,15 +11,28 @@ const arquivos=Object.freeze({
   'image/png':Object.freeze({formato:'foto',bytes:20623,sha:'9f2769b24ba0de1d67c628a5d9cbd4f67bee9d4a20887347ae70200353c5b592'}),
   'application/pdf':Object.freeze({formato:'pdf',bytes:1796,sha:'4b7097b2a128ed56e9b8032312d1ba9424f85b4963a40fb470117604a352c926'})
 });
-function exato(x,ks){
-  if(!x||Object.getPrototypeOf(x)!==Object.prototype)return false;
+function snapshot(x,ks){
+  // O transporte normal devolve JSON puro; mesmo numa callback de teste,
+  // não validar uma leitura e depois projetar outra. Proxies não fazem
+  // parte deste contrato, e accessors são recusados sem invocação.
+  if(!x||typeof x!=='object'||types.isProxy(x)||Object.getPrototypeOf(x)!==Object.prototype)return null;
   const d=Object.getOwnPropertyDescriptors(x);
-  return Reflect.ownKeys(d).length===ks.length&&ks.every(k=>Object.hasOwn(d,k)&&Object.hasOwn(d[k],'value'));
+  if(Reflect.ownKeys(d).length!==ks.length||
+    !ks.every(k=>Object.hasOwn(d,k)&&Object.hasOwn(d[k],'value')))return null;
+  return Object.fromEntries(ks.map(k=>[k,d[k].value]));
+}
+const protoArray=Object.getPrototypeOf(Uint8Array.prototype);
+const typedGet=k=>Object.getOwnPropertyDescriptor(protoArray,k).get;
+const tamanhoBytes=typedGet('byteLength'),bufferBytes=typedGet('buffer'),offsetBytes=typedGet('byteOffset');
+function copiarBytes(x,tamanho){
+  if(!x||types.isProxy(x)||!(x instanceof Uint8Array)||tamanhoBytes.call(x)!==tamanho)return null;
+  // Slots intrínsecos, não propriedades redefinidas por uma subclasse.
+  return Buffer.from(new Uint8Array(bufferBytes.call(x),offsetBytes.call(x),tamanho));
 }
 function capturar(contextoAtual){
   try {
-    const c=contextoAtual();
-    if(!exato(c,['perfil','titular','geracao'])||c.perfil!=='aluno'||!perfis.has(c.titular)||!uuid(c.geracao))return null;
+    const c=snapshot(contextoAtual(),['perfil','titular','geracao']);
+    if(!c||c.perfil!=='aluno'||!perfis.has(c.titular)||!uuid(c.geracao))return null;
     return {titular:c.titular,geracao:c.geracao};
   } catch {return null;}
 }
@@ -26,22 +40,23 @@ const iguais=(a,b)=>a===null&&b===null||a!==null&&b!==null&&a.titular===b.titula
 const iso=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(x)&&
   Number.isFinite(Date.parse(x))&&new Date(x).toISOString()===x;
 function dtoEnvio(x,formato){
-  if(!exato(x,['recibo','formato','recebidaEm','estado','devolutiva'])||!uuid(x.recibo)||x.formato!==formato||!iso(x.recebidaEm))return null;
-  if(x.estado==='aguarda_revisao'){
-    if(x.devolutiva!==null)return null;
-  }else if(x.estado==='corrigida'){
-    const d=x.devolutiva;
-    if(!exato(d,['criterio','comentario','publicadaEm'])||!rubricas.has(d.criterio)||
+  const v=snapshot(x,['recibo','formato','recebidaEm','estado','devolutiva']);
+  if(!v||!uuid(v.recibo)||v.formato!==formato||!iso(v.recebidaEm))return null;
+  if(v.estado==='aguarda_revisao'){
+    if(v.devolutiva!==null)return null;
+  }else if(v.estado==='corrigida'){
+    const d=snapshot(v.devolutiva,['criterio','comentario','publicadaEm']);
+    if(!d||!rubricas.has(d.criterio)||
       typeof d.comentario!=='string'||d.comentario.length<12||d.comentario.length>700||
       /[\u0000-\u0008\u000b-\u001f\u007f]/u.test(d.comentario)||!iso(d.publicadaEm))return null;
   }else return null;
   // Um recibo testemunha o envio, não a situação atual da revisão. Não
   // devolver comentários, timestamps ou atribuição pelo caminho de mutação.
-  return {recibo:x.recibo,formato};
+  return {recibo:v.recibo,formato};
 }
 function dtoRetirada(x){
-  return exato(x,['estado','comprovante'])&&x.estado==='removida_no_registro_ativo'&&uuid(x.comprovante)
-    ?{comprovante:x.comprovante}:null;
+  const v=snapshot(x,['estado','comprovante']);
+  return v&&v.estado==='removida_no_registro_ativo'&&uuid(v.comprovante)?{comprovante:v.comprovante}:null;
 }
 const novo=ctx=>({ctx,estado:'sem_selecao',doc:null,formato:null,envio:null,retirada:null,recibo:null,comprovante:null});
 const indisponivel=()=>Object.freeze({situacao:'indisponivel',dados:null});
@@ -86,14 +101,12 @@ export function criarEnvioRedacaoP0Fixture({modo,contextoAtual,requisitar,gerarO
     // selecionado silenciosamente.
     s.doc=null;s.formato=null;s.estado='sem_selecao';
     try{
-      if(!exato(candidato,['tipo','bytes'])||typeof candidato.tipo!=='string'||
-        !Object.hasOwn(arquivos,candidato.tipo)||!(candidato.bytes instanceof Uint8Array))return bloqueada();
-      const a=arquivos[candidato.tipo];
-      if(candidato.bytes.byteLength!==a.bytes)return bloqueada();
-      const copia=Buffer.from(candidato.bytes);
-      if(createHash('sha256').update(copia).digest('hex')!==a.sha)return bloqueada();
+      const v=snapshot(candidato,['tipo','bytes']);
+      if(!v||typeof v.tipo!=='string'||!Object.hasOwn(arquivos,v.tipo))return bloqueada();
+      const a=arquivos[v.tipo],copia=copiarBytes(v.bytes,a.bytes);
+      if(!copia||createHash('sha256').update(copia).digest('hex')!==a.sha)return bloqueada();
       if(!conferirAtual(s)||s.estado!=='sem_selecao')return descartada();
-      s.doc={tipo:candidato.tipo,bytes:copia};s.formato=a.formato;s.estado='selecionada';
+      s.doc={tipo:v.tipo,bytes:copia};s.formato=a.formato;s.estado='selecionada';
       return vista(s);
     }catch{return bloqueada();}
   }
@@ -113,7 +126,7 @@ export function criarEnvioRedacaoP0Fixture({modo,contextoAtual,requisitar,gerarO
     }catch{}
     if(!conferirAtual(s))return descartada();
     let dados=null;
-    try{if(exato(bruto,['status','dados'])&&esperados.includes(bruto.status))dados=decodificar(bruto.dados);}catch{}
+    try{const v=snapshot(bruto,['status','dados']);if(v&&esperados.includes(v.status))dados=decodificar(v.dados);}catch{}
     if(!conferirAtual(s))return descartada();
     if(dados)confirmar(dados);else s.estado=inconclusivo;
     return vista(s);

@@ -20,8 +20,11 @@ corpo/operação necessários. A montagem deve capturar e vincular sua
 sessão/cookie **sincronamente ao receber o pedido**, antes de qualquer
 await, e usar a autoridade revogável do próprio P0; não aceitar identidade
 ou segredo do chamador. O resultado esperado tem exatamente
-`{status,dados}`. Nenhum cookie, token, operação, geração ou titular
-sai na projeção do controlador. A montagem real tem de demonstrar a
+`{status,dados}`. Cada objeto é lido uma única vez pelos descritores de
+dados próprios; accessors, Proxies e campos extras não fazem parte do
+contrato. A cópia dos bytes usa os slots intrínsecos de Uint8Array.
+Nenhum cookie, token, operação, geração ou titular sai na projeção
+do controlador. A montagem real tem de demonstrar a
 vinculação e a revogação, não pressupô-las.
 
 A interface futura deve invocar ações somente por intenção explícita:
@@ -79,7 +82,9 @@ após resposta perdida ou 404.
 `node --test tests/redacao-p0-envio.test.mjs`
 
 Dez testes na fábrica P0 real em SQLite em memória por HTTP loopback,
-sem dados reais, com os dois arquivos sintéticos já versionados. A
+sem dados reais, com os dois arquivos sintéticos já versionados.
+Dois testes adicionais sem rede recusam Proxies/getters em contexto,
+candidato, envelope e DTO, inclusive recibo/comprovante variáveis. A
 jornada inclui recibo, fila manual, comentário do revisor, consulta do
 aluno, retirada com perda simulada de resposta e recuperação do
 comprovante. Inclui DTO adulterado, erro anterior à transmissão, 404,
