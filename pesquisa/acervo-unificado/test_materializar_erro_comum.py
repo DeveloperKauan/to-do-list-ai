@@ -187,9 +187,10 @@ class TestContrato(unittest.TestCase):
         q["rows"][0]["checks"]["applicationLabels"]=True
         self.db.execute("UPDATE ocorrencia SET aplicacao='reaplicacao'");self.rejeita()
     def test_allowlist_explicit(self):
-        self.assertEqual(len(m.TRUSTED_LOTES),3)
+        self.assertEqual(len(m.TRUSTED_LOTES),4)
         self.assertEqual(set(x[3] for x in m.TRUSTED_LOTES.values()),{m.QA1,m.QA2})
-        self.assertTrue(all(m.sha_ok(a) and m.sha_ok(v[0]) and v[2]==15 for a,v in m.TRUSTED_LOTES.items()))
+        self.assertTrue(all(m.sha_ok(a) and m.sha_ok(v[0]) for a,v in m.TRUSTED_LOTES.items()))
+        self.assertEqual(sorted(v[2] for v in m.TRUSTED_LOTES.values()),[12,15,15,15])
         a,ah,q,qh=pin(self.a,self.q)
         self.assertNotIn(ah,m.TRUSTED_LOTES)
     def test_base_sidecars(self):
@@ -225,6 +226,70 @@ class TestContrato(unittest.TestCase):
         with patch.object(m,"_privado",side_effect=AssertionError("nao abrir")) as rd:
             with self.assertRaises(m.Recusado):m.construir("base",[("a","f"*64,"q","e"*64)])
             rd.assert_not_called()
+    def test_c261_labels_positive_negative(self):
+        a,q=self.a,self.q; cid=m.C261; iid=cid+"-q01"
+        a["identidade"].update(cadernoId=cid,edicao=2024,serie=2,aplicacao="extra",aplicacaoFonte="reaplicacao")
+        q["identity"]=dict(a["identidade"]);q["results"]["controls"]=14
+        q["rows"][0]["id"]=iid;q["rows"][0]["checks"]["applicationLabels"]=True
+        a["items"][0].update(id=iid,canonicalId=iid,cadernoId=cid)
+        for f in a["provaFolhaCustodia"]:f.update(edicao=2024,serie=2,aplicacao="reaplicacao")
+        self.db.execute("UPDATE raw_provao__fonte SET edicao=2024,serie=2,aplicacao='reaplicacao'")
+        self.db.execute("UPDATE ocorrencia SET id=?,origem_id=?,caderno_id=?,edicao=2024,serie=2,aplicacao='extra',aplicacao_fonte='reaplicacao'",(iid,iid,cid))
+        self.db.execute("UPDATE raw_provao__questao SET id=?,caderno_id=?",(iid,cid))
+        self.db.execute("UPDATE raw_provao__imagem SET questao_id=?",(iid,))
+        self.assertEqual(self.validar()[0],1)
+        q["rows"][0]["checks"]["applicationLabels"]=False;self.rejeita()
+        q["rows"][0]["checks"]["applicationLabels"]=True
+        self.db.execute("UPDATE ocorrencia SET aplicacao_fonte='principal'");self.rejeita()
+    def test_extension_requires_all_and_previous(self):
+        pairs=[("foo",a,"bar",v[0]) for a,v in m.TRUSTED_LOTES.items()]
+        c261=[x for x in pairs if x[1]==m.AUTOR_C261]
+        with patch.object(m,"_privado",side_effect=AssertionError("nao abrir")) as p:
+            for selected,previous in [(c261,None),(c261,"prev"),(pairs,None),(pairs[:-1],"prev")]:
+                with self.assertRaises(m.Recusado):m.construir("base",selected,anterior=previous)
+            p.assert_not_called()
+        # CLI also refuses incomplete extension before reading either pin.
+        args=["materializar","--base","foo","--somente-verificar","--anterior","prev","--par",*c261[0]]
+        with patch("sys.argv",args),patch.object(m,"_ler_pino",side_effect=AssertionError("nao ler")) as rd,contextlib.redirect_stdout(io.StringIO()):
+            with self.assertRaises(SystemExit):m.main()
+            rd.assert_not_called()
+    def test_previous_hash_pin(self):
+        from types import SimpleNamespace
+        with patch.object(m,"_privado",return_value=(Path("/fixture/prev.sqlite"),SimpleNamespace(st_size=m.ANTERIOR_BYTES))),patch.object(m,"_sem_sidecars"),patch.object(m,"_hash_file",return_value="f"*64),patch.object(m.sqlite3,"connect",side_effect=AssertionError("nao abrir")) as rd:
+            with self.assertRaises(m.Recusado):m._abrir_anterior("prev")
+            rd.assert_not_called()
+    def _sidecar(self,with_c261):
+        c=sqlite3.connect(":memory:");c.execute("PRAGMA foreign_keys=ON");c.executescript(m.DDL)
+        c.execute("INSERT INTO manifesto VALUES(1,?,?,?,'complemento_didatico_privado_offline',0,0,0,0,0,0)",(m.SCHEMA,m.BASE_SHA,m.ORIGIN_SHA))
+        for ah,(qh,cid,n,qs) in m.TRUSTED_LOTES.items():
+            if ah==m.AUTOR_C261 and not with_c261:continue
+            c.execute("INSERT INTO lote VALUES(?,?,?,?,?)",(ah,qh,qs,cid,n))
+            for i in range(1,n+1):
+                id=cid+f"-fixture-{i}"
+                vals=(id,ah,qh,cid,i,1,"Erro sintético",dig("Erro sintético"),dig("texto"),dig("res"),dig("pack"),dig("asset"),1,dig("prova"),dig("folha"))
+                c.execute("""INSERT INTO complemento_erro_comum(id,autor_sha256,qa_sha256,caderno_id,posicao,pagina_pdf,erro_comum,proposta_sha256,source_text_sha256,existing_resolution_sha256,origin_pack_sha256,asset_sha256,asset_bytes,prova_sha256,folha_sha256)
+                  VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",vals)
+        return c
+    def test_previous_full_preservation(self):
+        old,new=self._sidecar(False),self._sidecar(True)
+        try:
+            self.assertEqual(m._comparar_conteudo(new,old),45)
+            new.execute("UPDATE complemento_erro_comum SET erro_comum='modificado',proposta_sha256=? WHERE id=(SELECT id FROM complemento_erro_comum WHERE autor_sha256<>? LIMIT 1)",(dig("modificado"),m.AUTOR_C261))
+            with self.assertRaises(m.Recusado):m._comparar_conteudo(new,old)
+        finally:old.close();new.close()
+    def test_previous_same_count_id_swap(self):
+        old,new=self._sidecar(False),self._sidecar(True)
+        try:
+            new.execute("UPDATE complemento_erro_comum SET id=id||'-outro' WHERE id=(SELECT id FROM complemento_erro_comum WHERE autor_sha256<>? LIMIT 1)",(m.AUTOR_C261,))
+            self.assertEqual(new.execute("SELECT count(*) FROM complemento_erro_comum").fetchone()[0],57)
+            with self.assertRaises(m.Recusado):m._comparar_conteudo(new,old)
+        finally:old.close();new.close()
+    def test_previous_schema_drift(self):
+        old,new=self._sidecar(False),self._sidecar(True)
+        try:
+            new.execute("ALTER TABLE complemento_erro_comum ADD COLUMN outra TEXT")
+            with self.assertRaises(m.Recusado):m._comparar_conteudo(new,old)
+        finally:old.close();new.close()
     def test_schema_fk_gate(self):
         db=sqlite3.connect(":memory:");db.execute("PRAGMA foreign_keys=ON");db.executescript(m.DDL)
         n,qs,cid,rows=self.validar(); row=rows[0]

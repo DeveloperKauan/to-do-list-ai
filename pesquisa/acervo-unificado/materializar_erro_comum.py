@@ -19,7 +19,9 @@ SCHEMA = "prepara-erro-comum-privado-sidecar-v1"
 QA1 = "prepara.provao.qa-erros-comuns-cas.v1"
 QA2 = "prepara.qa.independente.erro_comum_privado/1"
 MAX_PIN = 250_000
-MAX_BATCHES = 3
+MAX_BATCHES = 4
+ANTERIOR_SHA = "691fad663c05adab285ae98e6227108dc37a5d84a2fcdbeb829404eb68c2f46a"
+ANTERIOR_BYTES = 86016
 # Pinos privados aceitos nesta versão. Rehash de JSON não é autorização.
 TRUSTED_LOTES = {
     "3e8629715f12c6e6434633731a7a365a126ae5a8fbbe705570367660aecf6615":
@@ -31,8 +33,14 @@ TRUSTED_LOTES = {
     "3605d0e1c42d06c2061b00247f3aacd7fdb9923f7a5144fa68bd0e950f63ada8":
         ("37dc08c10002fc90131e893bcee1cce6e7e8464dfe761616abccb763b00924e6",
          "provao-sp-2025-seed2503-serie3-extra-v1-d2-c361",15,QA2),
+    "bbd231459a6f7a447a16ea4b32a513afec4fe803dd1028de6635ddb3346e031e":
+        ("ccbaa7bff786e7410aa9937eea8fe2a7f62e5d9c74e8373ac0d8cd44a552f0b2",
+         "provao-sp-2024-seed2405-serie2-extra-v1-d2-c261",12,QA2),
 }
 C361 = TRUSTED_LOTES["3605d0e1c42d06c2061b00247f3aacd7fdb9923f7a5144fa68bd0e950f63ada8"][1]
+AUTOR_C261 = "bbd231459a6f7a447a16ea4b32a513afec4fe803dd1028de6635ddb3346e031e"
+C261 = TRUSTED_LOTES[AUTOR_C261][1]
+LABELS_DISTINTOS = frozenset((C361,C261))
 HASH = re.compile(r"^[0-9a-f]{64}$")
 CAB = re.compile(r"^provao-sp-[0-9]{4}-seed[0-9]+-serie[123]-[a-z]+-v[0-9]+-d[12]-c[0-9]{3}$")
 
@@ -121,7 +129,7 @@ def _qa_rows(a, q, a_sha, a_len, n):
                sorted(v["sha256"] for v in q["bases"])==sorted((BASE_SHA,ORIGIN_SHA)),
                "qa_c151_pino")
         _n(q["results"],"total go",n)
-        _n(q["results"],"controls",(14 if a["identidade"]["cadernoId"]==C361 else 13)*n)
+        _n(q["results"],"controls",(14 if a["identidade"]["cadernoId"] in LABELS_DISTINTOS else 13)*n)
         _zero(q["results"],"hold failures applied released priorReservesReopened")
         _false(q["gates"],"aplicado qa_humana direitos folha_definitiva ativo pontuavel publicado")
         _zero(q["gates"],"delta_historico")
@@ -162,12 +170,12 @@ def _validar_lote(db, autor_bytes, a_sha, qa_bytes, q_sha):
     exigir(isinstance(cid,str) and CAB.fullmatch(cid) and _nro(ident["edicao"])
            and type(ident["serie"]) is int and ident["serie"] in (1,2,3) and type(ident["dia"]) is int and ident["dia"] == 2
            and ident["disciplina"]=="Matemática", "identidade_lote")
-    # C361 tem classificação documental extra e fonte reaplicação; nenhum
-    # alias genérico é criado. Os dois valores são exigidos na base.
-    labels_distintos = cid == C361
+    # Somente C361 e C261 têm classificação documental extra e fonte reaplicação;
+    # nenhum alias genérico é criado. Exigimos os dois valores na base.
+    labels_distintos = cid in LABELS_DISTINTOS
     if labels_distintos:
         exigir(ident["aplicacao"]=="extra" and ident.get("aplicacaoFonte")=="reaplicacao",
-               "rotulos_c361")
+               "rotulos_extra_pino")
         aplicacao_fonte="reaplicacao"
     else:
         exigir("aplicacaoFonte" not in ident and ident["aplicacao"] in ("principal","reaplicacao"),
@@ -326,6 +334,7 @@ def _pares_selados(pares):
                "par_nao_selado")
         exigir(ah not in vistos,"par_duplicado")
         vistos.add(ah)
+    return vistos
 
 def _privado(path, *, diretorio=False):
     p=Path(path).absolute()
@@ -358,18 +367,72 @@ def _ler_pino(p):
         return dados
     finally: os.close(fd)
 
-def construir(base, pares):
+def _comparar_conteudo(novo, anterior):
+    """Comparação lógica exata da geração anterior; nunca importa sua DDL/dados."""
+    tabs=("manifesto","lote","complemento_erro_comum")
+    for c in (anterior,novo):
+        names={x[1]:x[2] for x in c.execute("PRAGMA main.table_list") if x[0]=="main" and not x[1].startswith("sqlite_")}
+        exigir(names==dict.fromkeys(tabs,"table") and not c.execute("SELECT 1 FROM sqlite_schema WHERE type='trigger' LIMIT 1").fetchone(),
+               "schema_anterior")
+        exigir(not c.execute("PRAGMA foreign_key_check").fetchone() and _uma(c,"PRAGMA integrity_check")[0]=="ok",
+               "integridade_anterior")
+    exigir(_uma(anterior,"SELECT count(*) FROM manifesto")[0]==_uma(novo,"SELECT count(*) FROM manifesto")[0]==1
+           and _uma(anterior,"SELECT count(*) FROM lote")[0]==3 and _uma(novo,"SELECT count(*) FROM lote")[0]==4
+           and _uma(anterior,"SELECT count(*) FROM complemento_erro_comum")[0]==45
+           and _uma(novo,"SELECT count(*) FROM complemento_erro_comum")[0]==57, "contagem_anterior")
+    antigos=set(TRUSTED_LOTES)-{AUTOR_C261}
+    exigir({x[0] for x in anterior.execute("SELECT autor_sha256 FROM lote")}==antigos and
+           {x[0] for x in novo.execute("SELECT autor_sha256 FROM lote")}==set(TRUSTED_LOTES),
+           "lotes_anterior")
+    for t,k in (("manifesto","id"),("lote","autor_sha256"),("complemento_erro_comum","id")):
+        # Nomes constantes. Mesmo schema textual, colunas e cada valor,
+        # inclusive pre/postimages/gates, não só contagem ou hash agregado.
+        exigir(_uma(anterior,"SELECT sql FROM sqlite_schema WHERE type='table' AND name=?",(t,))[0]
+               ==_uma(novo,"SELECT sql FROM sqlite_schema WHERE type='table' AND name=?",(t,))[0],
+               "ddl_anterior")
+        cols=list(anterior.execute("PRAGMA table_xinfo("+t+")"))
+        exigir([tuple(x) for x in cols]==[tuple(x) for x in novo.execute("PRAGMA table_xinfo("+t+")")],
+               "colunas_anterior")
+        key=[x[1] for x in cols].index(k)
+        for row in anterior.execute("SELECT * FROM "+t):
+            r=_uma(novo,"SELECT * FROM "+t+" WHERE "+k+"=?",(row[key],))
+            exigir(tuple(r)==tuple(row),"row_anterior_alterada")
+    exigir(_uma(novo,"SELECT count(*) FROM complemento_erro_comum WHERE autor_sha256=?",(AUTOR_C261,))[0]==12,
+           "delta_c261")
+    return 45
+
+def _abrir_anterior(caminho):
+    p,st=_privado(caminho)
+    _sem_sidecars(p)
+    exigir(st.st_size==ANTERIOR_BYTES and _hash_file(p,st)==ANTERIOR_SHA,"sha_anterior")
+    _sem_sidecars(p)
+    exigir(_stat_sig(p.stat())==_stat_sig(st),"anterior_trocado")
+    db=sqlite3.connect(p.as_uri()+"?mode=ro&immutable=1",uri=True)
+    try:
+        db.execute("PRAGMA query_only=ON");db.execute("PRAGMA trusted_schema=OFF")
+        def check():
+            _sem_sidecars(p);exigir(_stat_sig(p.stat())==_stat_sig(st),"anterior_alterado")
+        check()
+        return db,check
+    except BaseException:
+        db.close();raise
+
+def construir(base, pares, *, anterior=None):
     """pares: tuplas (bytes autor, SHA autor, bytes QA, SHA QA).
     Retorna bytes SQLite e resumo de contagem/hash; não grava arquivo.
     """
-    _pares_selados(pares)
+    selecao=_pares_selados(pares)
+    extensao=AUTOR_C261 in selecao
+    exigir((extensao and selecao==set(TRUSTED_LOTES) and anterior is not None) or (not extensao and anterior is None),"anterior_obrigatorio_extensao")
     p,st=_privado(base)
     _sem_sidecars(p)
     exigir(_hash_file(p,st)==BASE_SHA,"sha_base")
     _sem_sidecars(p)
     src=sqlite3.connect(p.as_uri()+"?mode=ro&immutable=1",uri=True)
     dst=sqlite3.connect(":memory:")
+    old=None;check_old=None
     try:
+        if extensao:old,check_old=_abrir_anterior(anterior)
         src.execute("PRAGMA query_only=ON")
         src.execute("PRAGMA trusted_schema=OFF")
         src.create_function("sha_text",1,sha_text,deterministic=True)
@@ -423,13 +486,19 @@ def construir(base, pares):
                        GROUP BY l.autor_sha256 HAVING count(c.id)<>l.quantidade LIMIT 1""").fetchone() and
                    not chk.execute("PRAGMA foreign_key_check").fetchone() and
                    _uma(chk,"PRAGMA integrity_check")[0]=="ok", "readback_sidecar")
+            if extensao:
+                check_old();preservados=_comparar_conteudo(chk,old);check_old()
+            else:preservados=0
         finally: chk.close()
         exigir(_stat_sig(p.stat())==_stat_sig(st),"base_alterada")
         _sem_sidecars(p)
+        if extensao:check_old()
         return blob,{"schema":SCHEMA,"base_sha256":BASE_SHA,"lotes":len(pares),"complementos":total,
                      "sha256":sha(blob),"bytes":len(blob),"aplicados_base":0,"treino_ativo":0,
-                     "pontuavel":0,"publicado":0}
+                     "pontuavel":0,"publicado":0,"anterior_sha256":ANTERIOR_SHA if extensao else None,
+                     "anteriores_preservados":preservados,"complementos_novos":12 if extensao else 0}
     finally:
+        if old is not None:old.close()
         dst.close();src.close()
 
 def escrever_novo(saida, blob):
@@ -461,15 +530,17 @@ def escrever_novo(saida, blob):
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--base",required=True)
+    ap.add_argument("--anterior",help="geracao anterior selada; obrigatório com C261 e quatro pares")
     ap.add_argument("--par",nargs=4,action="append",required=True,
                     metavar=("AUTOR_JSON","AUTOR_SHA256","QA_JSON","QA_SHA256"))
     out=ap.add_mutually_exclusive_group(required=True)
     out.add_argument("--saida"); out.add_argument("--somente-verificar",action="store_true")
     args=ap.parse_args()
     try:
-        _pares_selados(args.par)
+        sel=_pares_selados(args.par)
+        exigir((AUTOR_C261 in sel and sel==set(TRUSTED_LOTES) and args.anterior is not None) or (AUTOR_C261 not in sel and args.anterior is None),"anterior_obrigatorio_extensao")
         pares=[(_ler_pino(a),ah,_ler_pino(q),qh) for a,ah,q,qh in args.par]
-        blob,r=construir(args.base,pares)
+        blob,r=construir(args.base,pares,anterior=args.anterior)
         if args.saida: escrever_novo(args.saida,blob)
         r["arquivo_criado"]=bool(args.saida)
         print(json.dumps(r,sort_keys=True,ensure_ascii=False))
