@@ -9,7 +9,7 @@ const { montarTreinoFixture } = boot;
 const main = $('main');
 const dialog = $('#tutor');
 let page, context, options, toastTimer, acervo;
-let redacaoFixture = null;
+let redacaoFixture = null, conversaoFixture = null;
 const has = (dict, key) => Object.hasOwn(dict, key);
 function toast(text) {
   clearTimeout(toastTimer);
@@ -58,6 +58,7 @@ function etapaDaRodada() {
 function render() {
   acervo?.sair();
   redacaoFixture?.sair();
+  conversaoFixture?.sair();
   const [route, id, ...subrota] = location.hash.slice(1).split('/');
   const retornoHistorico = page === 'historico' && route === 'progresso' ? context.attempt?.historicoId : null;
 
@@ -133,9 +134,15 @@ function render() {
     const etapa = etapaDaRodada();
     const rodadaEmCurso = etapa === 'em-andamento', rodadaConcluida = etapa === 'concluida';
     const praticas = praticasEmAndamento();
+    const teveAtividade = state.answers.length > 0;
     main.focus({ preventScroll: true });
     import('./plano-ui.js').then(({ montarPlanejar }) => {
-      if (cont.isConnected) montarPlanejar(cont, { objetivoLegado, rodadaEmCurso, rodadaConcluida, praticas });
+      if (cont.isConnected) {
+        montarPlanejar(cont, { objetivoLegado, rodadaEmCurso, rodadaConcluida, praticas });
+        // Só a bancada de conversão, depois de uma resposta da demonstração.
+        // Não transfere preferências, respostas ou identidade ao checkout.
+        if (conversaoFixture && teveAtividade) conversaoFixture.montar({ raiz: cont });
+      }
     }).catch(() => {
       if (cont.isConnected) {
         cont.innerHTML = '<h1>Plano indisponível</h1><p role="alert">Não foi possível abrir o plano semanal. Recarregue ou volte ao painel.</p><a class="btn outline" href="#painel">Voltar ao painel</a>';
@@ -408,6 +415,13 @@ if (montarTreinoFixture === null) {
     redacaoFixture = boot.montarRedacaoFixture();
     if (!redacaoFixture || typeof redacaoFixture.montar !== 'function' || typeof redacaoFixture.sair !== 'function')
       throw new TypeError('Fixture de Redação inválida');
+  }
+  // O site estático não fornece esta opção nem conhece o checkout fixture.
+  if (boot.montarConversaoFixture !== undefined && boot.montarConversaoFixture !== null) {
+    if (typeof boot.montarConversaoFixture !== 'function') throw new TypeError('Fixture de conversão inválida');
+    conversaoFixture = boot.montarConversaoFixture();
+    if (!conversaoFixture || typeof conversaoFixture.montar !== 'function' || typeof conversaoFixture.sair !== 'function')
+      throw new TypeError('Fixture de conversão inválida');
   }
   iniciarDemonstracao();
 }
