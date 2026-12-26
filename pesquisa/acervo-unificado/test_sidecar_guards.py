@@ -126,7 +126,7 @@ class GuardTests(unittest.TestCase):
                 with self.assertRaisesRegex(M.Refusa,"pino_tamanho"):M.preflight_cli(ns([[q,big]]))
                 with patch.object(M,"hashfile",side_effect=AssertionError("invalid args precede even base hash")):
                     with self.assertRaisesRegex(M.Refusa,"lotes_args"):M.preflight_cli(ns([[q]]))
-                    with self.assertRaisesRegex(M.Refusa,"lotes_args"):M.preflight_cli(ns([[q,a],[q,a],[q,a],[q,a]]))
+                    with self.assertRaisesRegex(M.Refusa,"lotes_args"):M.preflight_cli(ns([[q,a]]*6))
                     git=root/".git";git.mkdir();(git/"HEAD").write_text("synthetic")
                     with self.assertRaisesRegex(M.Refusa,"destino_git"):M.preflight_cli(ns([[q,a]],out))
                 self.assertFalse(out.exists())
@@ -238,5 +238,120 @@ class GuardTests(unittest.TestCase):
             with self.assertRaisesRegex(M.Refusa,"enem_lote4_requer_anterior57"):M.validar_geracao_cli(batches,None)
             with self.assertRaisesRegex(M.Refusa,"enem_lote4_requer_anterior57"):M.validar_geracao_cli(batches,"0"*64)
             with self.assertRaisesRegex(M.Refusa,"enem_lote4_requer_anterior57"):M.validar_geracao_cli(batches[1:],prior)
+
+
+    def test_c161_26_tables_native_span_and_caption_synthetic(self):
+        import copy
+        def payload(heads,lines):
+            return {"blocos_enunciado":[{"tipo":"paragrafo","texto":"synthetic z²"},
+                {"tipo":"tabela_textual","cabecalhos":heads,"linhas":lines},{"tipo":"paragrafo","texto":"synthetic prompt"}],
+                "alternativas":[{"rotulo":a,"texto":"synthetic "+a} for a in "ABCDE"],"figura":None}
+        p7=payload(["alpha","beta"],[[str(i),"cell "+str(i)] for i in range(4)])
+        p13=payload(["","a","b","c","d"],[["row label","1","2","3","4"]])
+        self.assertEqual(M.check_pv_payload(p7,c161_26_pos=7),(0,"tabela_textual"))
+        self.assertEqual(M.check_pv_payload(p13,c161_26_pos=13),(0,"tabela_textual"))
+        with self.assertRaisesRegex(M.Refusa,"tipo_bloco"):M.check_pv_payload(p7)
+        with self.assertRaisesRegex(M.Refusa,"tabela_shape"):M.check_pv_payload(p7,allow_table=True)
+        with self.assertRaisesRegex(M.Refusa,"c161_26_tabela_shape"):M.check_pv_payload(p7,c161_26_pos=4)
+        with self.assertRaisesRegex(M.Refusa,"c161_26_tabela_shape"):M.check_pv_payload(p13,c161_26_pos=7)
+        invented=copy.deepcopy(p13);invented["blocos_enunciado"][1]["cabecalhos"][0]="invented"
+        with self.assertRaisesRegex(M.Refusa,"c161_26_canto_ausente"):M.check_pv_payload(invented,c161_26_pos=13)
+        bad=copy.deepcopy(p13);bad["blocos_enunciado"][1]["linhas"][0].pop()
+        with self.assertRaisesRegex(M.Refusa,"c161_26_tabela_linha"):M.check_pv_payload(bad,c161_26_pos=13)
+        x={"id":"synthetic-p7","caderno_id":M.C161_26_CADERNO,"posicao":7,"modo":"notacao_visual_conferida",
+           "normalizacoes_visuais":[{"campo":"enunciado","nativo":"z2","visual":"z²"}]}
+        db=sqlite3.connect(":memory:")
+        try:
+            db.execute("CREATE TABLE raw_provao__questao(id TEXT PRIMARY KEY, texto TEXT)")
+            db.execute("INSERT INTO raw_provao__questao VALUES('synthetic-p7','synthetic z2')")
+            self.assertEqual(M.check_c161_26_normalizacoes(db,x,p7,"tabela_textual"),x["normalizacoes_visuais"])
+            wrong=copy.deepcopy(x);wrong["normalizacoes_visuais"][0]["nativo"]="absent"
+            with self.assertRaisesRegex(M.Refusa,"c161_26_normalizacao_nativo"):M.check_c161_26_normalizacoes(db,wrong,p7,"tabela_textual")
+            wrong=copy.deepcopy(x);wrong["normalizacoes_visuais"][0]["visual"]="absent"
+            with self.assertRaisesRegex(M.Refusa,"c161_26_normalizacao_span"):M.check_c161_26_normalizacoes(db,wrong,p7,"tabela_textual")
+        finally:db.close()
+        fig=copy.deepcopy(p7);fig["blocos_enunciado"].pop(1)
+        fig["figura"]={"tipo":"diagrama","descricao":"Figura fora de escala.","inserir_apos_bloco":1,
+                       "origem":"recorte_visual_original_conferido","rotulos_nativos_incorporados":["(Figura fora de escala)"]}
+        self.assertEqual(M.check_pv_payload(fig,c161_26_pos=8),(0,"diagrama_descrita"))
+        for pos in (None,10):
+            with self.assertRaisesRegex(M.Refusa,"rotulo_visual_ausente"):M.check_pv_payload(fig,c161_26_pos=pos)
+        fig["figura"]["descricao"]="Other synthetic caption"
+        with self.assertRaisesRegex(M.Refusa,"rotulo_visual_ausente"):M.check_pv_payload(fig,c161_26_pos=8)
+
+    def test_c161_26_exact_two_cas_synthetic(self):
+        import copy
+        for pos in (8,10):
+            p={"blocos_enunciado":[{"tipo":"paragrafo","texto":"synthetic"}],
+               "alternativas":[{"rotulo":a,"texto":"synthetic "+a} for a in "ABCDE"],
+               "figura":{"tipo":"diagrama","descricao":"synthetic before","inserir_apos_bloco":1,
+                         "origem":"recorte_visual_original_conferido","rotulos_nativos_incorporados":[]}}
+            after=copy.deepcopy(p);after["figura"]["descricao"]="synthetic after"
+            old,new=M.serial(p),M.serial(after);f,t=M.shat("synthetic before"),M.shat("synthetic after")
+            c={"field":"estrutura.figura.descricao","from":"synthetic before","to":"synthetic after","from_sha256":f,
+               "to_sha256":t,"pre_structure_sha256":M.shat(old),"corrected_structure_sha256":M.shat(new),
+               "corrected_structure_utf8_bytes":len(new.encode()),"all_other_fields_unchanged":True,
+               "parecer":"GO_SIDECAR_PRIVADO somente após CAS exata, sem aplicação realizada"}
+            x={"posicao":pos,"id":M.C161_26_CADERNO+"-q%02d"%pos,"estrutura":p}
+            rr={"parecer":"HOLD_ORIGINAL_GO_CORRECAO_CAS_EXATA","correction":c}
+            with patch.object(M,"C161_26_CAS",{pos:(M.shat(old),M.shat(new),len(new.encode()),f,t)}):
+                payload,ev=M.cas_c161_26(x,rr,old,"diagrama_descrita")
+                self.assertEqual(payload,after);self.assertEqual(M.serial(p),old)
+                self.assertEqual(ev["post_estrutura_sha256"],M.shat(new))
+                for key,value,code in (("field","alternate","c161_26_cas_pre"),("from","other","c161_26_cas_campo"),
+                    ("to","different","c161_26_cas_campo"),("corrected_structure_utf8_bytes",1,"c161_26_cas_post"),
+                    ("corrected_structure_sha256","a"*64,"c161_26_cas_post"),
+                    ("pre_structure_sha256","a"*64,"c161_26_cas_pre")):
+                    bad=copy.deepcopy(rr);bad["correction"][key]=value
+                    with self.assertRaisesRegex(M.Refusa,code):M.cas_c161_26(x,bad,old,"diagrama_descrita")
+                for bad in ({"parecer":"GO_SIDECAR_PRIVADO"},{"parecer":rr["parecer"]}):
+                    with self.assertRaisesRegex(M.Refusa,"c161_26_qa_cas"):M.cas_c161_26(x,bad,old,"diagrama_descrita")
+                foreign={**x,"posicao":9}
+                with self.assertRaisesRegex(M.Refusa,"c161_26_qa_sem_cas"):M.cas_c161_26(foreign,rr,old,"diagrama_descrita")
+    
+    def test_enem_lote5_disjunction_and_atomic_generation_synthetic(self):
+        sizes=((5,5),(11,23),(12,29),(15,15),(15,18))
+        def fixture(which):
+            aa=[]
+            for i,(g,r) in enumerate(sizes):
+                aa.append({"schema":"prepara-enem-v23-acessibilidade-textual-candidatas-mt/1",
+                    "ocorrencias":[{"id":f"enem-synthetic-{i}-go-{j}"} for j in range(g)],
+                    "retidas_na_triagem_nova":[{"id":f"enem-synthetic-{i}-ret-{j}"} for j in range(r)]})
+            if which=="new_old":aa[4]["ocorrencias"][0]["id"]=aa[0]["retidas_na_triagem_nova"][0]["id"]
+            if which=="old_overlap":aa[1]["retidas_na_triagem_nova"][0]["id"]=aa[0]["retidas_na_triagem_nova"][0]["id"]
+            if which=="internal":aa[4]["retidas_na_triagem_nova"][0]["id"]=aa[4]["ocorrencias"][0]["id"]
+            ab=[M.serial(o).encode() for o in aa[:4]];hs=[M.sha(b) for b in ab]
+            old=tuple((hs[i],*sizes[i]) for i in range(4))
+            aa[4]["lote"]=5;aa[4]["base"]={"lote%d_sha256"%(i+1):h for i,h in enumerate(hs)}
+            aa[4]["controles"]={"triadas":33,"candidatas_literais":15,"retidas_nesta_triagem":18,
+                "anterior_exclusao_43_go_72_retidas":115,"intersecao_com_anteriores":0,"reservas":0,"contextos_adicionais":0}
+            if which=="base":aa[4]["base"]["lote1_sha256"]="0"*64
+            ab.append(M.serial(aa[4]).encode());hs.append(M.sha(ab[4]))
+            dq={"anterior":[{"sha256":h,"go":g,"retidas":r} for h,g,r in old],"ids_anteriores_unicos":115,
+                "go_anteriores":43,"retidas_anteriores":72,"ids_novos_unicos":33,"candidatas_novas":15,
+                "retidas_novas":18,"intersecao":1 if which=="ledger" else 0}
+            qb=M.serial({"disjuncao":dq,"rows":[{"id":x["id"]} for x in aa[4]["ocorrencias"]]}).encode()
+            batches=[(b"synthetic earlier"+str(i).encode(),[ab[i]]) for i in range(4)]+[(qb,[ab[4]])]
+            return batches,{"LOTE7":M.sha(qb),"AUTOR7":hs[4],"ENEM_ANTERIORES_LOTE5":old}
+        for name,code in (("good",None),("new_old","qa7_disjuncao"),("old_overlap","qa7_anteriores_sobrepostos"),
+                          ("internal","qa7_triagem_particao"),("ledger","qa7_ledger_disjuncao"),("base","qa7_autor_disjuncao")):
+            b,constants=fixture(name)
+            with patch.multiple(M,**constants):
+                if code is None:
+                    M.verificar_disjuncao_lote7(b)
+                    with self.assertRaisesRegex(M.Refusa,"qa7_autores_anteriores"):M.verificar_disjuncao_lote7(b[1:])
+                else:
+                    with self.assertRaisesRegex(M.Refusa,code):M.verificar_disjuncao_lote7(b)
+        qas=[b"synthetic qa"+str(i).encode() for i in range(7)];hs=[M.sha(b) for b in qas];prior="d"*64
+        batches=[(b,[]) for b in qas]
+        constants={"LOTE"+str(i+1):h for i,h in enumerate(hs)}
+        constants.update({"LOTES_102":set(hs),"ACESSIBILIDADE_72_SHA":prior})
+        with patch.multiple(M,**constants),patch.object(M,"abrir_base",side_effect=AssertionError("no read")):
+            M.validar_geracao_cli(batches,prior)
+            for missing in (None,"0"*64):
+                with self.assertRaisesRegex(M.Refusa,"geracao102_requer_anterior72"):M.validar_geracao_cli(batches,missing)
+            for partial in (batches[:-1],batches[:5]+batches[6:],batches[1:],batches+[batches[-1]]):
+                with self.assertRaisesRegex(M.Refusa,"geracao102_requer_anterior72"):M.validar_geracao_cli(partial,prior)
+                with self.assertRaisesRegex(M.Refusa,"geracao102_requer_7_lotes"):M.build_ram(None,partial)
 
 if __name__=="__main__":unittest.main()
