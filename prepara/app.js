@@ -194,9 +194,16 @@ function render() {
       return;
     }
   }
+  if (route === 'metodo') {
+    const secao = $('#metodo');
+    const titulo = secao.querySelector('h2');
+    titulo.tabIndex = -1;
+    titulo.focus({ preventScroll: true });
+    secao.scrollIntoView();
+    return;
+  }
   main.focus({ preventScroll: true });
-  if (route === 'metodo') $('#metodo').scrollIntoView();
-  else window.scrollTo(0, 0);
+  window.scrollTo(0, 0);
 }
 function showPractice() {
   main.querySelector('.workspace').innerHTML = practice(context);

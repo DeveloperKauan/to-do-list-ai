@@ -10,7 +10,7 @@ test('Green fixture serve app real e só a leitura P0, com estado no processo si
   const get=async p=>{const r=await fetch(lab.url+p);assert.equal(r.status,200);return r.json()};
   try{
     const app=await fetch(lab.url+'/app.js');
-    assert.equal(blob(Buffer.from(await app.arrayBuffer())),'b2e4370f7d9497349e170b8c97c27692b19f3bf4');
+    assert.equal(blob(Buffer.from(await app.arrayBuffer())),'9b25efa1f672fa4ef83582e83bda15b2f7ef3057');
     const estatico=readFileSync(new URL('../prepara/boot.js',import.meta.url),'utf8');
     assert.ok(!estatico.includes('qa-redacao')&&!estatico.includes('montarRedacaoFixture'));
     const boot=await fetch(lab.url+'/boot.js');

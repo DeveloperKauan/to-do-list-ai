@@ -16,7 +16,7 @@ const modoEsperado='somente-fixture-adocao-green-v1';
 const canais=['origem','segundo','outro'];
 const pinos=Object.freeze({
   "prepara/index.html": "cd2bb670522956c04531a588f36a3ed93e7759c0",
-  "prepara/app.js": "b2e4370f7d9497349e170b8c97c27692b19f3bf4",
+  "prepara/app.js": "9b25efa1f672fa4ef83582e83bda15b2f7ef3057",
   "prepara/boot.js": "f05c0b5425dcd0ac9143e308ca019baa3b87f263",
   "prepara/demo.js": "270eeb5abbdc553359a6ff9236cb6c050ea14c9b",
   "prepara/state.js": "d9a90a527ff160f53cc8691760c9fa43dc0226f8",
