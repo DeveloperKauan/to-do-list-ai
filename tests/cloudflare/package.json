@@ -1,0 +1,1 @@
+{"name":"prepara-runtime-qa-local","private":true,"type":"module","scripts":{"qa":"node --test d1-runtime.qa.mjs tentativas-do-runtime.qa.mjs"},"dependencies":{"esbuild":"0.28.2","miniflare":"5.20261217.1","wrangler":"4.177.0"}}
