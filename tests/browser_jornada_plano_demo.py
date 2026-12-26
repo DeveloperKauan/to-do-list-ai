@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright, expect
 from browser_acervo_publico import Arquivos, sem_estouro
 from browser_plano_semanal import (
     MONITOR, CHAVE, PROGRESSO, preencher, salvar, conferir_salvo,
-    preferencia, progresso, sem_escritas, nav,
+    preferencia, progresso, sem_escritas, nav, conferir_boot_contextual,
 )
 
 
@@ -193,7 +193,7 @@ if __name__ == '__main__':
                     pg.on('request', lambda r:requests.append((r.url,r.method)))
                     try:
                         pg.goto(origem)
-                        assert not any('/plano-ui.js' in u or '/plano-semanal.js' in u for u,_ in requests)
+                        conferir_boot_contextual(pg, requests, writes)
                         ensaio(pg,writes)
                         assert not erros, erros
                         assert all(u.startswith(origem) and '/v1/' not in u and m=='GET' for u,m in requests), requests
