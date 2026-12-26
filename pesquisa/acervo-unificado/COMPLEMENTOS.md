@@ -28,3 +28,7 @@ As fixtures são sintéticas. Verificações contra os pinos e o banco reais oco
 - Erro comum: 57 complementos (45 preservados e 12 C261/2024). Veja `ERRO-COMUM.md` para a extensão V4. Arquivo privado 106.496 bytes, SHA-256 `835782666a7efa0bb370cbae5bd75c30ab9ba4c449d9608d9d65d9cc0a06a09f`. Sem alterar a base ou o arquivo anterior.
 
 Os pinos do leitor são por geração; não misture conjuntos. O leitor publicado para v1 permanece estritamente vinculado aos dois arquivos v1. Integração de v2 exige revisão separada do novo contrato.
+
+## Terceira geração de representações (26/12)
+
+72 representações (67 transcrições e 5 descrições visuais parciais), das quais 24 Provão, 43 Enem e 5 Fuvest. O lote 4 de Enem acrescenta 15 transcrições conferidas visualmente e em QA independente. O materializador V6 conserva as 57 anteriores integralmente, exige os cinco lotes e o predecessor exato para a nova geração. O arquivo privado de 290.816 bytes tem SHA `7632bf0671be03953ad1fe0946ed45de725e184a3c7160639ff9f939b13d7549`, 565 controles físicos QA, 6 testes sintéticos e 10 testes de guarda independentes. Todas as 72 posições retidas na triagem de ENEM permaneceram intocadas. Nenhuma alteração na quantidade de questões da base, nenhuma declaração de acesso integral ou autorização de uso público. O leitor v2 ainda é vinculado ao par de arquivos da segunda geração.

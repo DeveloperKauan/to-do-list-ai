@@ -126,7 +126,7 @@ class GuardTests(unittest.TestCase):
                 with self.assertRaisesRegex(M.Refusa,"pino_tamanho"):M.preflight_cli(ns([[q,big]]))
                 with patch.object(M,"hashfile",side_effect=AssertionError("invalid args precede even base hash")):
                     with self.assertRaisesRegex(M.Refusa,"lotes_args"):M.preflight_cli(ns([[q]]))
-                    with self.assertRaisesRegex(M.Refusa,"lotes_args"):M.preflight_cli(ns([[q,a],[q,a],[q,a]]))
+                    with self.assertRaisesRegex(M.Refusa,"lotes_args"):M.preflight_cli(ns([[q,a],[q,a],[q,a],[q,a]]))
                     git=root/".git";git.mkdir();(git/"HEAD").write_text("synthetic")
                     with self.assertRaisesRegex(M.Refusa,"destino_git"):M.preflight_cli(ns([[q,a]],out))
                 self.assertFalse(out.exists())
@@ -199,5 +199,44 @@ class GuardTests(unittest.TestCase):
             with self.assertRaisesRegex(M.Refusa,"c161_requer_anterior47"):M.validar_geracao_cli(batches,None)
             with self.assertRaisesRegex(M.Refusa,"c161_requer_anterior47"):M.validar_geracao_cli(batches,"0"*64)
             with self.assertRaisesRegex(M.Refusa,"c161_requer_anterior47"):M.validar_geracao_cli(batches[-1:],prior)
+
+    def test_enem_lote4_disjunction_and_generation_synthetic(self):
+        # Only synthetic IDs and counts, no body or private corpus.
+        sizes=((5,5),(11,23),(12,29),(15,15))
+        def fixture(which):
+            aa=[]
+            for i,(g,r) in enumerate(sizes):
+                aa.append({"schema":"prepara-enem-v23-acessibilidade-textual-candidatas-mt/1",
+                    "ocorrencias":[{"id":f"enem-synthetic-{i}-go-{j}"} for j in range(g)],
+                    "retidas_na_triagem_nova":[{"id":f"enem-synthetic-{i}-ret-{j}"} for j in range(r)]})
+            if which=="new_old":aa[3]["ocorrencias"][0]["id"]=aa[0]["retidas_na_triagem_nova"][0]["id"]
+            if which=="old_overlap":aa[1]["retidas_na_triagem_nova"][0]["id"]=aa[0]["retidas_na_triagem_nova"][0]["id"]
+            if which=="internal":aa[3]["retidas_na_triagem_nova"][0]["id"]=aa[3]["ocorrencias"][0]["id"]
+            aa[3]["controles"]={"triadas":30,"candidatas_literais":15,"retidas_nesta_triagem":15,
+                "anterior_exclusao_28_go_57_retidas":85,"intersecao_com_anteriores":0,"reservas":0,"contextos_adicionais":0}
+            ab=[M.serial(o).encode() for o in aa];hs=[M.sha(b) for b in ab]
+            old=tuple((hs[i],*sizes[i]) for i in range(3))
+            dq={"anterior":[{"sha256":h,"go":g,"retidas":r} for h,g,r in old],"ids_anteriores_unicos":85,
+                "go_anteriores":28,"retidas_anteriores":57,"ids_novos_unicos":30,"candidatas_novas":15,"retidas_novas":15,
+                "intersecao":1 if which=="ledger" else 0}
+            qb=M.serial({"disjuncao":dq,"rows":[{"id":x["id"]} for x in aa[3]["ocorrencias"]]}).encode()
+            batches=[(b"synthetic old"+str(i).encode(),[ab[i]]) for i in range(3)]+[(qb,[ab[3]])]
+            return batches,{"LOTE5":M.sha(qb),"AUTOR5":hs[3],"ENEM_ANTERIORES_LOTE4":old}
+        for name,code in (("good",None),("new_old","qa5_disjuncao"),("old_overlap","qa5_anteriores_sobrepostos"),
+                          ("internal","qa5_triagem_particao"),("ledger","qa5_ledger_disjuncao")):
+            b,constants=fixture(name)
+            with patch.multiple(M,**constants):
+                if code is None:
+                    M.verificar_disjuncao_lote5(b)
+                    with self.assertRaisesRegex(M.Refusa,"qa5_autores_anteriores"):M.verificar_disjuncao_lote5(b[1:])
+                else:
+                    with self.assertRaisesRegex(M.Refusa,code):M.verificar_disjuncao_lote5(b)
+        qas=[b"synthetic qa"+str(i).encode() for i in range(5)];hs=[M.sha(b) for b in qas];prior="d"*64
+        batches=[(b,[]) for b in qas]
+        with patch.multiple(M,LOTE1=hs[0],LOTE2=hs[1],LOTE3=hs[2],LOTE4=hs[3],LOTE5=hs[4],ACESSIBILIDADE_57_SHA=prior):
+            M.validar_geracao_cli(batches,prior)
+            with self.assertRaisesRegex(M.Refusa,"enem_lote4_requer_anterior57"):M.validar_geracao_cli(batches,None)
+            with self.assertRaisesRegex(M.Refusa,"enem_lote4_requer_anterior57"):M.validar_geracao_cli(batches,"0"*64)
+            with self.assertRaisesRegex(M.Refusa,"enem_lote4_requer_anterior57"):M.validar_geracao_cli(batches[1:],prior)
 
 if __name__=="__main__":unittest.main()

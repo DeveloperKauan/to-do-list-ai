@@ -18,6 +18,10 @@ C161_POSICOES = (1,2,3,6,7,9,10,11,16,17)
 C161_Q16_PRE = "04836dfd7891f3c9d985e50bb699b1830539466f02921c1560e2892555704478"
 C161_Q16_POST = "b408522ddeec7feecad627ce4def837662169a8e424df9c8aba317cbc08c83ce"
 ACESSIBILIDADE_47_SHA = "29b38e7e1cc895a4e9a82b5ecf9f207889754af859cd6fce301cb4f49a7bcb09"
+LOTE5 = "8fcfce6086ffab750bbf1ce3f5daac8d23bb9d53369e1deda31748b0a934938c"
+AUTOR5 = "21af4f632b25a8afddad8b51c2d0a21f0da7a139f68939546dbf3900d13bba87"
+ACESSIBILIDADE_57_SHA = "0e5dc0ccfb62edb862bfbbb8f955392b5c298e355e7dc5cf206c02f5a5a814aa"
+ENEM_ANTERIORES_LOTE4 = (("482fa5ee5e5fbd49f49d70b974bad6978256335ed76ee5a31031f52197eec37e",5,5),("666e955eecae1c4ba016027005d3a751c6dc061880959b47ebc9421fda00d955",11,23),(AUTOR3,12,29))
 PIN_SHA = {
     LOTE1: (14, {
         "6495b98787dde2838dd5a86daa09c4e733e9a7418c305bc1143990a115527ab8",
@@ -126,14 +130,14 @@ def read_pin(p):
         exigir(stat_ident(after)==stat_ident(st),"pino_mudou")
     return b
 def preflight_cli(ns):
-    # Slots conhecidos: QA14+3 autores, QA21+2, QA12+1 e QA10+1. O SHA do
+    # Slots conhecidos: QA14+3 autores, QA21+2, QA12+1, QA10+1 e QA15+1. O SHA do
     # lote/autor ainda é exigido pelo adapter; a forma/quantidade e destino
     # são validados ANTES de ler qualquer conteúdo de candidato.
     exigir((ns.previous is None)==(ns.previous_sha256 is None),"anterior_parametros")
     sizes=[len(a) for a in ns.batch]
     counts=collections.Counter(sizes)
-    exigir(1<=len(sizes)<=4 and all(n in (2,3,4) for n in sizes) and
-           counts[2]<=2 and counts[3]<=1 and counts[4]<=1,"lotes_args")
+    exigir(1<=len(sizes)<=5 and all(n in (2,3,4) for n in sizes) and
+           counts[2]<=3 and counts[3]<=1 and counts[4]<=1,"lotes_args")
     if ns.output is not None:validar_destino(ns.output)
     ns.base,bst=sealed_db(ns.base,BASE_SHA,BASE_BYTES)
     seen={(bst.st_dev,bst.st_ino)}
@@ -452,34 +456,82 @@ CREATE INDEX representacao_slot ON representacao(slot,tipo,modo,id_ocorrencia,ve
 def init():
     d=sqlite3.connect(":memory:");d.execute("PRAGMA foreign_keys=ON");d.execute("PRAGMA trusted_schema=OFF")
     d.executescript(DDL);d.execute("INSERT INTO sidecar_meta VALUES(1,1,?,'revisao_acessibilidade_privada',1,NULL)",(BASE_SHA,));d.commit();return d
-def verify_lote3(c,qa,authors_bytes):
-    exigir(qa.get("schema")=="prepara.enem-v23.mt-acessibilidade-textual-qa-lote3.v1" and
-           qa["source_pin"]["sha256"]==AUTOR3 and qa["veredito"]=="GO_12_transcricoes_literais_privadas_por_CAS","qa3_schema")
-    gates=dict(qa["gates"]);exigir(gates.pop("qa_independente_transcricao_privada") is True,"qa3_transcricao")
+def verify_enem_literal(c,qa,authors_bytes,*,lote_sha,autor_sha,schema,numero,prefix):
+    exigir(qa.get("schema")==schema and
+           qa["source_pin"]["sha256"]==autor_sha and qa["veredito"]==f"GO_{numero}_transcricoes_literais_privadas_por_CAS",prefix+"_schema")
+    gates=dict(qa["gates"]);exigir(gates.pop("qa_independente_transcricao_privada") is True,prefix+"_transcricao")
     false_dict(gates)
-    exigir(len(authors_bytes)==1 and sha(authors_bytes[0])==AUTOR3 and len(qa["rows"])==12,"qa3_pin")
+    exigir(len(authors_bytes)==1 and sha(authors_bytes[0])==autor_sha and len(qa["rows"])==numero,prefix+"_pin")
     a=parse(authors_bytes[0])
     exigir(a["schema"]=="prepara-enem-v23-acessibilidade-textual-candidatas-mt/1" and
-           qa["base_sha256"]==a["base"]["sqlite_sha256"],"qa3_base")
+           qa["base_sha256"]==a["base"]["sqlite_sha256"],prefix+"_base")
     source={x["id"]:x for x in a["ocorrencias"]}
-    exigir(len(source)==len(a["ocorrencias"])==12,"qa3_cobertura")
+    exigir(len(source)==len(a["ocorrencias"])==numero,prefix+"_cobertura")
     accepted=[];seen=set()
     for q in qa["rows"]:
-        id=q["id"];exigir(id in source and id not in seen,"qa3_id");seen.add(id);x=source[id]
+        id=q["id"];exigir(id in source and id not in seen,prefix+"_id");seen.add(id);x=source[id]
         exigir(q["qa_transcricao_visual"]==q["qa_simbolos_creditos_ordem"]=="GO" and
                all(q[k] is False for k in ("aplicado","acessibilidade_integral_atestada","score","release")) and
                q["preimage"]=={"tipo":"recorte_integral","enunciado":"sql_null","alternativas_json":"sql_null","qa_material_privada":1,"contextos":0},
-               "qa3_resultado")
+               prefix+"_resultado")
         o=one(c,"SELECT edicao,ano_aplicacao,posicao,pagina_pdf FROM ocorrencia WHERE id=?",(id,))
         exigir(tuple(o)==(q["edicao"],q["ano_aplicacao"],q["q"],q["pagina_pdf"]) and x["ano_aplicacao"]==q["ano_aplicacao"] and
-               q["source_prova_sha256"]==x["prova_sha256"] and q["prova_byte_exata"] is x["prova_byte_exata"],"qa3_identidade")
+               q["source_prova_sha256"]==x["prova_sha256"] and q["prova_byte_exata"] is x["prova_byte_exata"],prefix+"_identidade")
         r={"id":id,"preimage":"SQL_NULL_enunciado_e_alternativas","source_asset":x["crop"]["asset_id"],
            "source_asset_sha256":q["crop_sha256"],"post_enunciado_sha256":q["enunciado_sha256"],
            "post_alternativas_sha256":q["alternativas_json_sha256"]}
         o,t,mode,scope,payload,pre,ev=enem(c,a,x,r)
-        accepted.append((o,t,mode,scope,payload,pre,ev,AUTOR3,LOTE3))
-    exigir(seen==set(source),"qa3_cobertura")
-    return LOTE3,[AUTOR3],accepted
+        accepted.append((o,t,mode,scope,payload,pre,ev,autor_sha,lote_sha))
+    exigir(seen==set(source),prefix+"_cobertura")
+    return lote_sha,[autor_sha],accepted
+def verify_lote3(c,qa,authors_bytes):
+    return verify_enem_literal(c,qa,authors_bytes,lote_sha=LOTE3,autor_sha=AUTOR3,
+        schema="prepara.enem-v23.mt-acessibilidade-textual-qa-lote3.v1",numero=12,prefix="qa3")
+def verify_lote5(c,qa,authors_bytes):
+    exigir(qa["coverage"]["nominais"]==qa["coverage"]["go"]==qa["coverage"]["folha_meta_sha_exato"]==15 and
+           qa["coverage"]["hold"]==qa["coverage"]["correcoes"]==qa["coverage"]["aplicadas"]==0 and
+           qa["coverage"]["retidas_nesta_triagem_intocadas"]==15,"qa5_cobertura")
+    return verify_enem_literal(c,qa,authors_bytes,lote_sha=LOTE5,autor_sha=AUTOR5,
+        schema="prepara.enem-v23.mt-acessibilidade-textual-qa-lote4.v1",numero=15,prefix="qa5")
+def verificar_disjuncao_lote5(batches):
+    # Candidatas e posições retidas nas triagens anteriores formam um conjunto
+    # de exclusão documental; não olhar o conteúdo das retidas nem promovê-las.
+    qrows=[parse(qb) for qb,_ in batches if sha(qb)==LOTE5]
+    if not qrows:return
+    exigir(len(qrows)==1,"qa5_duplicado")
+    qa=qrows[0];d=qa["disjuncao"]
+    autores={}
+    pins={i[0] for i in ENEM_ANTERIORES_LOTE4}|{AUTOR5}
+    for _,bs in batches:
+        for by in bs:
+            h=sha(by)
+            if h in pins:
+                exigir(h not in autores,"qa5_autor_duplicado")
+                autores[h]=parse(by)
+    exigir(set(autores)==pins,"qa5_autores_anteriores")
+    def triagem(a,nc,nr):
+        exigir(a.get("schema")=="prepara-enem-v23-acessibilidade-textual-candidatas-mt/1","qa5_schema_autor")
+        c=[x["id"] for x in a["ocorrencias"]];r=[x["id"] for x in a["retidas_na_triagem_nova"]]
+        exigir(len(c)==nc and len(r)==nr and len(set(c))==nc and len(set(r))==nr and not set(c)&set(r),
+               "qa5_triagem_particao")
+        exigir(all(type(id) is str and id.startswith("enem-") for id in c+r),"qa5_id_triagem")
+        return set(c),set(r)
+    oldgo=set();oldret=set()
+    for h,nc,nr in ENEM_ANTERIORES_LOTE4:
+        g,r=triagem(autores[h],nc,nr)
+        exigir(not (g|r)&(oldgo|oldret),"qa5_anteriores_sobrepostos")
+        oldgo|=g;oldret|=r
+    newgo,newret=triagem(autores[AUTOR5],15,15)
+    exigir(len(oldgo)==28 and len(oldret)==57 and len(oldgo|oldret)==85 and
+           len(newgo|newret)==30 and not (newgo|newret)&(oldgo|oldret),"qa5_disjuncao")
+    exigir({(v["sha256"],v["go"],v["retidas"]) for v in d["anterior"]}==set(ENEM_ANTERIORES_LOTE4) and
+           d["ids_anteriores_unicos"]==85 and d["go_anteriores"]==28 and d["retidas_anteriores"]==57 and
+           d["ids_novos_unicos"]==30 and d["candidatas_novas"]==15 and d["retidas_novas"]==15 and d["intersecao"]==0 and
+           {v["id"] for v in qa["rows"]}==newgo,"qa5_ledger_disjuncao")
+    controls=autores[AUTOR5]["controles"]
+    exigir(controls["triadas"]==30 and controls["candidatas_literais"]==15 and controls["retidas_nesta_triagem"]==15 and
+           controls["anterior_exclusao_28_go_57_retidas"]==85 and controls["intersecao_com_anteriores"]==0 and
+           controls["reservas"]==controls["contextos_adicionais"]==0,"qa5_autor_disjuncao")
 def verify_lote4(c,qa,authors_bytes):
     exigir(qa.get("schema")=="prepara.qa.independente.normalizacao_privada/1" and
            qa["input"]["sha"]==AUTOR4 and len(authors_bytes)==1 and
@@ -508,6 +560,7 @@ def verify_batch(c,qa_bytes,authors_bytes):
     qsha=sha(qa_bytes);qa=parse(qa_bytes)
     if qsha==LOTE3:return verify_lote3(c,qa,authors_bytes)
     if qsha==LOTE4:return verify_lote4(c,qa,authors_bytes)
+    if qsha==LOTE5:return verify_lote5(c,qa,authors_bytes)
     exigir(qa.get("schema")=="prepara.qa.independente.normalizacao_privada/1","schema_qa")
     false_dict(qa["gates"])
     expect_hash={x["sha"]:x["bytes"] for x in qa["inputs"]};exigir(len(expect_hash)==len(qa["inputs"]),"pino_duplicado")
@@ -594,6 +647,7 @@ def verificar_anterior(novo,anterior,anterior_sha256):
     with novo:novo.execute("UPDATE sidecar_meta SET geracao=?,anterior_sha256=? WHERE id=1",(old[3]+1,anterior_sha256))
     return verify_sidecar(novo)
 def build_ram(base,batches):
+    verificar_disjuncao_lote5(batches)
     c=abrir_base(base);d=init()
     try:
         ids=set()
@@ -667,7 +721,10 @@ class SafeArgumentParser(argparse.ArgumentParser):
         raise Refusa("argumentos_invalidos")
 def validar_geracao_cli(batches,previous_sha256):
     lotes=[sha(qb) for qb,_ in batches]
-    if LOTE4 in lotes:
+    if LOTE5 in lotes:
+        exigir(len(lotes)==5 and set(lotes)=={LOTE1,LOTE2,LOTE3,LOTE4,LOTE5} and previous_sha256==ACESSIBILIDADE_57_SHA,
+               "enem_lote4_requer_anterior57")
+    elif LOTE4 in lotes:
         exigir(len(lotes)==4 and set(lotes)=={LOTE1,LOTE2,LOTE3,LOTE4} and previous_sha256==ACESSIBILIDADE_47_SHA,
                "c161_requer_anterior47")
 def main():
