@@ -96,6 +96,19 @@ export function criarApi({
     createHmac('sha256',segredo).update(JSON.stringify([tipo,...args])).digest('hex');
   const lote = prepararLote(registros, fonte);
   const liberadas = new Map(lote.itensDaSessao().flatMap(i=>i.ocorrencias).map(o=>[chave(o),o]));
+  // A aprovação editorial pertence à ocorrência privada, não ao DTO do catálogo.
+  const politicas = new Map();
+  for (const r of registros) {
+    if (r.publicado!==true || r.permissao!=='metadados') continue;
+    const k=chave(r);
+    if (politicas.has(k)) throw new TypeError('Ocorrência privada duplicada');
+    politicas.set(k,{tipo:r.tipo,correcao:r.correcao,resolucao:r.resolucao});
+  }
+  for (const [k,o] of liberadas) {
+    const p=politicas.get(k);
+    if (!p || ['tipo','correcao','resolucao'].some(c=>p[c]!==o[c]))
+      throw new TypeError('Política editorial incompatível com a ocorrência');
+  }
   const referenciaPublica = o => {
     const r = escolher(o,campos);
     const trilhas = o.trilhas.map(t=>escolher(t,['disciplina','assunto','habilidade']));
@@ -112,7 +125,13 @@ export function criarApi({
     if (row && laboratorio?.bloqueia(row.dono,row.item,ms)) negar(409,'avaliacao_em_andamento');
     if (!row) invalida();
     if (ms<row.aberta) negar(503,'relogio_indisponivel');
-    if (row.lote!==versaoLote || !correcoes.has(chave(recRef(row)))) negar(409,'questao_atualizada');
+    const atual=correcoes.get(chave(recRef(row)));
+    if (row.lote!==versaoLote || !atual) negar(409,'questao_atualizada');
+    // Defesa em profundidade: nem um recibo persistido pode restituir
+    // explicação cuja revisão editorial deixou de estar vigente.
+    if (row.digest && atual.resolucao!=='revisada' &&
+        JSON.parse(row.resultado).explicacao!==null)
+      negar(409,'questao_atualizada');
     if (!row.digest && ms-row.aberta>=duasHoras) negar(410,'tentativa_expirada');
     return row;
   }
@@ -153,8 +172,12 @@ export function criarApi({
       if (req.method !== 'POST' || searchParams.size ||
           (!local && !['/v1/tentativas','/v1/tentativas/responder','/v1/tentativas/consultar'].includes(pathname)))
         negar(404,'rota_indisponivel');
-      const dono = await privado(req);
+      // Revalidar após receber o corpo: a credencial pode ter sido revogada
+      // ou remapeada durante a leitura. Não trocar o titular do pedido.
+      const donoInicial = await privado(req);
       const corpo = await ler(req);
+      const dono = await privado(req);
+      if (dono !== donoInicial) negar(401,'sessao_necessaria');
       const ms = agora();
       if (!Number.isSafeInteger(ms) || ms<0) throw new Error('Relógio inválido');
       if (local) return enviar(200,laboratorio.agir(pathname,dono,corpo,ms));

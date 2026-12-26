@@ -3,10 +3,14 @@ import { state, fresh, save, load, persistent, diagnostic, record, overview, ten
 import { $, safe, frame, home, action } from './ui.js';
 import { dashboard, hasFirstDiagnosticDraft, praticasEmAndamento, catalog, matches, lesson, progress, writing, words, filters } from './workspace.js';
 import { practice, tutorContent } from './practice.js';
+import { lerPlano } from './plano-semanal.js';
+import * as boot from './boot.js';
+const { montarTreinoFixture } = boot;
 
 const main = $('main');
 const dialog = $('#tutor');
 let page, context, options, toastTimer, acervo;
+let redacaoFixture = null, conversaoFixture = null;
 const has = (dict, key) => Object.hasOwn(dict, key);
 function toast(text) {
   clearTimeout(toastTimer);
@@ -47,6 +51,13 @@ function valorMarcado(radio, q) {
   const escolha = Number(radio.value);
   return String(escolha) === radio.value && escolhaValida(q, escolha) ? escolha : null;
 }
+// O plano é uma preferência separada. Relê na entrada, sem tocar
+// no progresso, sem inferir edição ou substituir as questões da demo.
+function lerPreferenciaLocal() {
+  let storage = null;
+  try { storage = window.localStorage; } catch {}
+  return lerPlano(storage);
+}
 function etapaDaRodada() {
   if (state.pending || hasFirstDiagnosticDraft() || (state.run.length > 0 && state.run.length < diagnostic.length))
     return 'em-andamento';
@@ -54,6 +65,8 @@ function etapaDaRodada() {
 }
 function render() {
   acervo?.sair();
+  redacaoFixture?.sair();
+  conversaoFixture?.sair();
   const [route, id, ...subrota] = location.hash.slice(1).split('/');
   const retornoHistorico = page === 'historico' && route === 'progresso' ? context.attempt?.historicoId : null;
 
@@ -101,16 +114,16 @@ function render() {
     inicio: () => {
       const etapa = etapaDaRodada();
       return home(state.answers.length || state.read.length || etapa === 'concluida',
-        hasFirstDiagnosticDraft(), etapa === 'em-andamento', praticasEmAndamento());
+        hasFirstDiagnosticDraft(), etapa === 'em-andamento', praticasEmAndamento(), lerPreferenciaLocal());
     },
-    painel: () => dashboard(),
+    painel: () => dashboard(false, lerPreferenciaLocal()),
     resultado: () => dashboard(true),
     aulas: () => catalog(false),
     exemplos: () => catalog(true),
     aula: () => lesson(context.l),
     questao: () => practice(context),
     diagnostico: () => practice(context),
-    progresso: progress,
+    progresso: () => progress(retornoHistorico),
     historico: () => context.attempt ? practice(context) : '<div class="narrow"><h1>Tentativa indisponível</h1><p role="alert">Este registro não está disponível nesta versão da demonstração. Nenhuma nova tentativa foi registrada.</p><a class="btn outline" href="#progresso">Voltar ao histórico</a></div>',
     redacao: writing,
   };
@@ -129,9 +142,15 @@ function render() {
     const etapa = etapaDaRodada();
     const rodadaEmCurso = etapa === 'em-andamento', rodadaConcluida = etapa === 'concluida';
     const praticas = praticasEmAndamento();
+    const teveAtividade = state.answers.length > 0;
     main.focus({ preventScroll: true });
     import('./plano-ui.js').then(({ montarPlanejar }) => {
-      if (cont.isConnected) montarPlanejar(cont, { objetivoLegado, rodadaEmCurso, rodadaConcluida, praticas });
+      if (cont.isConnected) {
+        montarPlanejar(cont, { objetivoLegado, rodadaEmCurso, rodadaConcluida, praticas });
+        // Só a bancada de conversão, depois de uma resposta da demonstração.
+        // Não transfere preferências, respostas ou identidade ao checkout.
+        if (conversaoFixture && teveAtividade) conversaoFixture.montar({ raiz: cont });
+      }
     }).catch(() => {
       if (cont.isConnected) {
         cont.innerHTML = '<h1>Plano indisponível</h1><p role="alert">Não foi possível abrir o plano semanal. Recarregue ou volte ao painel.</p><a class="btn outline" href="#painel">Voltar ao painel</a>';
@@ -159,6 +178,7 @@ function render() {
   }
   main.innerHTML =
     page === 'inicio' ? content[page]() : `<div class="wrap workspace">${content[page]()}</div>`;
+  if (redacaoFixture && (page === 'painel' || page === 'redacao')) redacaoFixture.montar({ pagina: page, raiz: main });
   if (page === 'historico') {
     const h = main.querySelector('h1');
     h.tabIndex = -1;
@@ -174,9 +194,16 @@ function render() {
       return;
     }
   }
+  if (route === 'metodo') {
+    const secao = $('#metodo');
+    const titulo = secao.querySelector('h2');
+    titulo.tabIndex = -1;
+    titulo.focus({ preventScroll: true });
+    secao.scrollIntoView();
+    return;
+  }
   main.focus({ preventScroll: true });
-  if (route === 'metodo') $('#metodo').scrollIntoView();
-  else window.scrollTo(0, 0);
+  window.scrollTo(0, 0);
 }
 function showPractice() {
   main.querySelector('.workspace').innerHTML = practice(context);
@@ -211,6 +238,9 @@ function toggle(list, x) {
   if (list.includes(x)) list.splice(list.indexOf(x), 1);
   else list.push(x);
 }
+// Uma única inicialização por documento. O boot estático é nulo; só a
+// bancada de teste fornece uma montagem alternativa no mesmo entrypoint.
+function iniciarDemonstracao() {
 document.addEventListener('input', ({ target: t }) => {
   if (t.id === 'search') {
     filters.search = t.value;
@@ -391,3 +421,24 @@ document.addEventListener('keydown', (e) => {
 load();
 window.addEventListener('hashchange', render);
 render();
+}
+if (montarTreinoFixture === null) {
+  // O boot estático e os boots antigos não exportam esse hook. A montagem
+  // de Redação existe somente na bancada; não muda o estado da demonstração.
+  if (boot.montarRedacaoFixture !== undefined && boot.montarRedacaoFixture !== null) {
+    if (typeof boot.montarRedacaoFixture !== 'function') throw new TypeError('Fixture de Redação inválida');
+    redacaoFixture = boot.montarRedacaoFixture();
+    if (!redacaoFixture || typeof redacaoFixture.montar !== 'function' || typeof redacaoFixture.sair !== 'function')
+      throw new TypeError('Fixture de Redação inválida');
+  }
+  // O site estático não fornece esta opção nem conhece o checkout fixture.
+  if (boot.montarConversaoFixture !== undefined && boot.montarConversaoFixture !== null) {
+    if (typeof boot.montarConversaoFixture !== 'function') throw new TypeError('Fixture de conversão inválida');
+    conversaoFixture = boot.montarConversaoFixture();
+    if (!conversaoFixture || typeof conversaoFixture.montar !== 'function' || typeof conversaoFixture.sair !== 'function')
+      throw new TypeError('Fixture de conversão inválida');
+  }
+  iniciarDemonstracao();
+}
+else if (typeof montarTreinoFixture === 'function') montarTreinoFixture();
+else throw new TypeError('Inicialização inválida');

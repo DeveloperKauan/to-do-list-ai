@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Revisão documental privada · Bancada Prepara</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/review.css">
+</head>
+<body class="revisao">
+  <a class="skip-review" href="#conteudo">Pular para o conteúdo</a>
+  <header class="review-top"><div class="wrap review-brand">
+    <div class="brand"><img class="face" src="/assets/miolo.svg" alt="">Prepara <small>· revisão editorial</small></div>
+    <span class="review-mode">Bancada sintética</span>
+  </div></header>
+  <main class="wrap review-main" id="conteudo" tabindex="-1">
+    <section class="review-intro" aria-labelledby="titulo">
+      <div class="kicker">Somente metadados · ambiente de teste</div>
+      <h1 id="titulo">Revisão documental privada</h1>
+      <p>Índice público de referências, com projeções artificiais para provar a interface. Não representa o conteúdo recebido do acervo privado.</p>
+      <p class="review-notice"><strong>Nenhuma questão liberada para treino ou pontuação.</strong> Não há enunciados, alternativas, imagem, gabarito ou solução neste ambiente.</p>
+      <div id="resumo" class="review-summary" aria-label="Cobertura da fotografia">Aguardando a abertura da fotografia de teste…</div>
+    </section>
+    <noscript><p class="review-notice">A bancada de teste requer JavaScript para consultar metadados. Nenhum conteúdo ou exercício fica disponível sem ele.</p></noscript>
+    <p id="status" role="status" aria-live="polite" class="review-status"></p>
+    <section id="lista" aria-labelledby="resultados-titulo">
+      <div class="review-layout">
+        <form id="filtros" class="panel review-filters" aria-labelledby="filtros-titulo">
+          <h2 id="filtros-titulo">Filtrar referências</h2>
+          <label for="termo">Buscar metadados</label>
+          <input id="termo" name="q" type="search" maxlength="200" placeholder="Caderno, posição, disciplina…" autocomplete="off">
+          <p class="fine">Busca apenas por campos documentais. Filtros mudam o resultado ao aplicar.</p>
+          <div id="campos"></div>
+          <p class="fine" id="aviso-etiquetas">Etiquetas editoriais privadas ainda não integram esta busca. Assunto e habilidade, quando presentes, são classificações sugeridas do índice.</p>
+          <div class="review-filter-actions"><button class="btn primary" type="submit" id="aplicar">Aplicar filtros</button><button class="btn outline" type="button" id="limpar">Limpar filtros</button></div>
+        </form>
+        <div class="review-results">
+          <h2 id="resultados-titulo" tabindex="-1">Referências de revisão</h2>
+          <p id="quantidade" class="fine"></p>
+          <div id="resultados" class="review-records"></div>
+          <nav class="review-pagination" aria-label="Paginação do resultado">
+            <button class="btn outline" id="anterior" type="button" disabled>Anterior</button>
+            <span id="pagina" class="fine" aria-live="polite"></span>
+            <button class="btn outline" id="proxima" type="button" disabled>Próximas 12</button>
+          </nav>
+        </div>
+      </div>
+    </section>
+    <section id="detalhe" aria-labelledby="detalhe-titulo" hidden>
+      <a href="#lista" class="btn outline review-back" id="voltar">Voltar aos resultados</a>
+      <article class="panel review-detail" id="ficha"></article>
+    </section>
+  </main>
+  <footer class="review-footer"><div class="wrap"><strong>Prepara · bancada editorial descartável.</strong> Não é a interface do aluno nem o acervo publicado.</div></footer>
+  <script type="module" src="/review.js"></script>
+</body>
+</html>

@@ -119,6 +119,16 @@ def sem_escritas(writes, n):
     assert writes[n:] == [], writes[n:]
 
 
+def conferir_boot_contextual(pg, requests, writes):
+    # A landing contextual lê a preferência local pelo módulo puro; a UI
+    # editável do Planner continua carregada somente ao abrir #planejar.
+    expect(pg.locator('main .hero')).to_be_visible()
+    assert sum(u.endswith('/plano-semanal.js') and m == 'GET' for u,m in requests) == 1
+    assert not any('/plano-ui.js' in u for u,_ in requests)
+    assert pg.evaluate('window.__qaPlanoLeituras') == 1
+    sem_escritas(writes, 0)
+
+
 def primeira_semana(pg, writes):
     antes = estado(pg)
     n = len(writes)
@@ -421,7 +431,7 @@ if __name__ == '__main__':
                     pg.on('request', lambda r:requests.append((r.url,r.method)))
                     try:
                         pg.goto(origem)
-                        assert not any('/plano-ui.js' in u or '/plano-semanal.js' in u for u,_ in requests)
+                        conferir_boot_contextual(pg, requests, writes)
                         ensaio(pg,writes)
                         assert not erros, erros
                         assert all(u.startswith(origem) and '/v1/' not in u and m == 'GET' for u,m in requests), requests
