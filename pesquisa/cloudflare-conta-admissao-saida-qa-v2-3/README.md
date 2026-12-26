@@ -1,0 +1,36 @@
+# Prepara — admissão corrente e saída local/vinculada em QA privada V2.3
+
+Candidato add-only, separado do V2.2 de continuidade e integridade e do delta logout auditado. Nenhum deploy, cadastro consumidor, identidade oficial, pagamento, banco real, questões oficiais ou frontend. Mantém writer canônico, bootstrap, Access, esquema, classe e configuração fechada de rotas/previews. Integra somente as partes do delta logout auditado (revoke idempotente e forget-browser), acrescenta leitura de admissão e esclarece parsing de cookie alvo ambíguo. As provas são locais.
+
+## Leitura de admissão
+
+POST /_qa/conta/current, mesmo Origin HTTPS da API privada, JWT Access verificado do sujeito permitido, marcador X-Prepara-Check: qa-progress-v2, corpo vazio, sem query, target, headers de bootstrap ou credenciais de aplicação alternativas. Não inicia treino, registra grant, altera validade, renova cookie, responde identificação, revela referência do titular, devolve token ou expõe dados de progresso. Não grava sessão. Sem cache.
+
+- HTTP 200 {"status":"admissao_confirmada"}: a requisição apresentou uma concessão válida, correspondente ao titular no DO primário, vinculada ao bootstrap, vigente e não revogada. Verificação na mesma transactionSync e autoridade primária, sem inicialização ou escrita. Este status independe de existência de treino ou integridade do ledger pedagógico (que continua protegida separadamente).
+- HTTP 200 {"status":"sem_concessao_corrente"}: a requisição autenticada e corretamente configurada não apresentou cookie QA alvo. É ausência do cookie alvo APRESENTADO NESTA REQUISIÇÃO; não prova ausência de outro dispositivo, revogação global, saída do provedor ou estado mais novo após a resposta. Não consulta nem inicializa DO nesse caso. Outros cookies não implicam concessão.
+- HTTP 403: JWT, origem, cookie malformado/duplicado/ambíguo, desconhecido, de outro titular, expirado ou revogado. Não significa ausência confirmada nem autoriza limpeza/reatribuição automática. Parser recusa vírgula em Cookie e espaço dentro do nome alvo; nome alvo solto também é ambíguo.
+- HTTP 404: método, marcador, rota, query ou headers não aceitos. HTTP 400: corpo não vazio. HTTP 503: configuração/erro de storage/autoridade, não sucesso. Nunca retorna cookie junto a current.
+
+O frontend futuro não deve interpretar status de treino como identidade. Também não recebe marcador de identificação estável pela leitura nem pode concluir que a resposta antiga representa a sessão corrente neste instante. Só uma leitura nova após a transição com geração de contexto válida pode habilitar a experiência; há lacunas de identidade de consumidor, autenticação real e sincronização de navegador ainda pendentes.
+
+## Saída
+
+Revoke: POST /_qa/conta/revoke com o cookie válido e dono verificado. Grant ativo é revogado no DO; 204 com Set-Cookie que expira apenas o cookie do navegador. Repetir exatamente o grant anteriormente revogado do mesmo titular devolve 204 idempotente, inclusive após expiry, sem nova revogação/escrita de treino. Grant desconhecido, alheio, ausente ou expirado sem revogação retorna 403 sem clear. Não revoga Access, outras sessões ou dispositivos. Sem writer pedagógico para revogação.
+
+Forget-browser: POST /_qa/conta/forget-browser com mesma autenticação/origem/marcador e corpo vazio. Não lê nem interpreta cookie, não acessa DO, não confirma estado de grant, não revoga nada. Mesmo 204 expira o cookie local apresentado no browser independentemente de ausência, validade, formato ou dono. Nenhuma ação automática ao falhar acesso. O outro dispositivo/DO continua como antes. Texto deve distinguir "sair desta sessão" de "remover acesso deste navegador".
+
+## Limitação crítica: cookie compartilhado e resposta atrasada
+
+HOLD para integração de troca de conta no navegador. Um Set-Cookie de limpeza de uma revogação/forget A pode chegar depois da admissão B no mesmo cookie jar e limpar a nova concessão B apesar da lógica da primária estar isolada. Invalidar geração da view/JSON não garante bloquear a aplicação do header pelo navegador. Nenhum teste desta versão prova a preservação do cookie mais novo nessa corrida. Não afirmar logout global, saída de todos os dispositivos, troca de conta pronta ou integração frontend. Não operar em outra aba de forma automática; serialização cooperativa e readback ajudam, mas a prova de corrida real com headers retidos ou uma mudança explícita de contrato do servidor ainda são gates separados.
+
+## Evidência de laboratório
+
+Runtime Workerd/SQLite DO local, dois sujeitos autorizados e três concessões sintéticas. Regressões anteriores do bootstrap, continuidade e integridade continuam no pacote. A prova de saída anteriormente auditada foi integrada ao cenário bootstrap sem remover os controles anteriores. Novo cenário current:
+
+- Ausência antes de qualquer admissão, no-cookie com JWT/configuração correta sem autorizar mutação; ausência não inicializa autoridade de DO. JWT/subject/Origin/marker/headers/método/query/body inválidos, cookie alvo malformado/bare/duplicado, desconhecido e configuração incompleta recusados.
+- A1/A2 e B válidos; current retorna exclusivamente status. Mesmo cookie A apresentado sob B, ou vice-versa, retorna 403. Pedidos de ausência e forget não revogam grants nem alteram as seis tabelas. Forget sob B com cookie A não muda A: só header destinado ao solicitante. Não simular a aplicação de cookies como prova de navegador.
+- Com tentativa A adulterada após dispose local, current confirma a concessão válida, mas resume continua 503 pelo guard de integridade; B e A2 seguem verificáveis. Snapshot inalterado nas leituras.
+- Revoke A1 após perda de confirmação, repetição sob o mesmo titular (incluindo outro JWT do mesmo sujeito), tentativa cruzada e readback: A1 negado, A2 e B vigentes; somente a linha A1 revogada. After restart, grant já revogado/expirado confirma replay 204; expirado não revogado B retorna 403 e forget local 204, sem mutação. Snapshots antes/depois idênticos.
+- Zero egress real; nenhuma busca de JWKS recebe credenciais. Os bancos, chaves e cookies do teste são descartáveis e não integram a entrega.
+
+npm test no toolchain fixado executa quatro cenários locais; npm run preflight apenas dry-run. Não executar deploy, nem reutilizar dados/revogações de ambientes reais. Contratos anteriores preservados em BOOTSTRAP-V2.md, CONTINUIDADE-V2-1.md e INTEGRIDADE-V2-2.md. Revisão independente e o aceite hospedado de identidade, cookies e troca real continuam exigidos.
