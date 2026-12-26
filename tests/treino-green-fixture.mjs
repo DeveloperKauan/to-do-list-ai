@@ -16,7 +16,7 @@ const pins=Object.freeze({
  'prepara/demo.js':'270eeb5abbdc553359a6ff9236cb6c050ea14c9b',
  'prepara/state.js':'d9a90a527ff160f53cc8691760c9fa43dc0226f8',
  'prepara/workspace.js':'7775be6a9a994fa189e8e3b9f1163d5c77fccb49',
- 'prepara/practice.js':'487f0143232a56548e362fac04d9f9aafe1d6178',
+ 'prepara/practice.js':'1d3de35cea80db450d026b57cb4ad315d52aead3',
  'prepara/report.js':'865c0124b595f04d4562ecd1b51f8b2ba87d5313',
  'prepara/ui.js':'a5c6bd8804369c7abb26a05a2a902757689d02a7',
  'prepara/style.css':'cb53b8e3dc29d5cc8e65eb9cd2369fba44f2c9ab',
