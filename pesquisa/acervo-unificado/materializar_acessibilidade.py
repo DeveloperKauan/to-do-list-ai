@@ -1,0 +1,589 @@
+#!/usr/bin/env python3
+"""Materializador local privado: representações acessíveis, não banco/score/runtime.
+Recebe arquivos JSON exatos do autor e QA. Verifica hashes e base; não consulta gabaritos.
+Sem --output, somente RAM. Novo lote = mais pares --batch; não altera arquivo anterior.
+"""
+import argparse, collections, hashlib, json, os, pathlib, re, sqlite3, stat, sys
+
+BASE_SHA = "c55f1a9e13ace394f10f3d8a6af801286eb44c1c409a2a0e7abee140882b018b"
+BASE_BYTES = 416501760
+LOTE1 = "6359df6f6361407084e596471cb429c6a2ef8a5015697253fadf7f58678a883e"
+LOTE2 = "8ead5d7d7a685ae2842e7fc65e6b874a6ae8c32fe3a34f15b7100e77113169d3"
+LOTE3 = "6c521d2c89acab3a722ce1e15addaff3f61b4586d656e0024f7a80c195401fc9"
+AUTOR3 = "d6f70bf7d11d4b7702dab0b67011c85ddf6c948407aa290f7fc226e05e8c2e98"
+PIN_SHA = {
+    LOTE1: (14, {
+        "6495b98787dde2838dd5a86daa09c4e733e9a7418c305bc1143990a115527ab8",
+        "482fa5ee5e5fbd49f49d70b974bad6978256335ed76ee5a31031f52197eec37e",
+        "e48403723fefadc349fc0de3089650e14e376d7af037cad56b86287fc5f3f38f"}),
+    LOTE2: (21, {
+        "70f75ad693b93179692cc3852185af26e874291648826a0518877a92c67cf626",
+        "666e955eecae1c4ba016027005d3a751c6dc061880959b47ebc9421fda00d955"}),
+}
+SCHEMAS = {"prepara.provao.sidecar_transcricao_acessivel_privada/1":"provao",
+           "prepara-enem-v23-acessibilidade-textual-candidatas-mt/1":"enem",
+           "prepara.fuvest.acessibilidade-descricao-visual-candidata/1":"fuvest"}
+class Refusa(ValueError): pass
+def exigir(ok, codigo):
+    if not ok: raise Refusa(codigo)
+def sha(b): return hashlib.sha256(b).hexdigest()
+def shat(s): return sha(s.encode("utf-8")) if s is not None else None
+def serial(obj): return json.dumps(obj,ensure_ascii=False,separators=(",",":"),allow_nan=False)
+def hjson(obj): return shat(serial(obj))
+def hexsha(x): return type(x) is str and re.fullmatch(r"[a-f0-9]{64}", x) is not None
+def textsafe(s, maxn=20000):
+    exigir(type(s) is str and 0<len(s)<=maxn and s.strip() and
+           not any(ord(ch)<32 and ch not in "\n\t" for ch in s) and
+           not re.search(r"(?:/workspace/|/agent_notes/|/home/agent/|file://|sandbox:)",s), "texto_invalido")
+    return s
+def shape(o, keys, optional=()):
+    exigir(type(o) is dict and set(keys)<=set(o)<=set(keys)|set(optional), "shape_invalido")
+def intmin(x,v=0): return type(x) is int and x>=v
+def dup_check(pairs):
+    out={}
+    for k,v in pairs:
+        exigir(k not in out, "json_chave_duplicada");out[k]=v
+    return out
+def parse(b):
+    exigir(len(b)<=2_000_000, "entrada_grande")
+    return json.loads(b.decode("utf-8"), object_pairs_hook=dup_check,
+                      parse_constant=lambda _: (_ for _ in ()).throw(Refusa("json_nao_finito")))
+MAX_PIN_BYTES=2_000_000
+def stat_ident(st):
+    return (st.st_dev,st.st_ino,st.st_mode,st.st_uid,st.st_nlink,st.st_size,st.st_mtime_ns,st.st_ctime_ns)
+def private_regular(st):
+    return stat.S_ISREG(st.st_mode) and st.st_uid==os.getuid() and st.st_nlink==1 and (st.st_mode&0o077)==0
+def regular_meta(p):
+    """Entrada regular privada de titular local, sem symlink/alias ou hardlink."""
+    p=p.absolute()
+    try:
+        st=p.lstat()
+        exigir(p.resolve(strict=True)==p and stat.S_ISREG(st.st_mode),"entrada_nao_regular")
+        exigir(private_regular(st),"entrada_nao_privada")
+    except OSError as e:raise Refusa("entrada_nao_regular") from e
+    return p,st
+def hashfile(p):
+    # Hash pelo FD exato conferido contra lstat antes/depois, nunca seguir
+    # symlink ou bloquear em FIFO. Evita troca acidental, não é isolamento
+    # contra outro processo hostil do mesmo UID.
+    p,st=regular_meta(p)
+    fd=os.open(p,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK)
+    with os.fdopen(fd,"rb") as f:
+        local=os.fstat(f.fileno())
+        exigir(private_regular(local) and stat_ident(local)==stat_ident(st),"entrada_mudou")
+        h=hashlib.file_digest(f,"sha256").hexdigest()
+        exigir(stat_ident(os.fstat(f.fileno()))==stat_ident(st),"entrada_mudou")
+        _,after=regular_meta(p)
+        exigir(stat_ident(after)==stat_ident(st),"entrada_mudou")
+    return h
+def sealed_db(p,expected_sha,expected_bytes=None):
+    """Não usar immutable=1 sobre SQLite com journal externo presente."""
+    p,st=regular_meta(p)
+    exigir(not any(os.path.lexists(str(p)+suffix) for suffix in ("-wal","-shm","-journal")),"sqlite_nao_selado")
+    exigir(hexsha(expected_sha) and (expected_bytes is None or st.st_size==expected_bytes) and
+           hashfile(p)==expected_sha,"base_sha")
+    p,after=regular_meta(p)
+    exigir(stat_ident(st)==stat_ident(after) and
+           not any(os.path.lexists(str(p)+suffix) for suffix in ("-wal","-shm","-journal")),"sqlite_nao_selado")
+    return p,after
+def fora_git(parent):
+    # Empty .git directories may be environment placeholders. Genuine worktree
+    # marker, .git file/symlink, Git metadata (including HEAD), or bare repo
+    # markers in ANY ancestor fail closed. Never create private data in a checkout.
+    marcadores=("HEAD","config","index","objects","refs","commondir","gitdir","packed-refs")
+    for a in (parent,*parent.parents):
+        g=a/".git"
+        if a.name==".git":return False
+        if os.path.lexists(g):
+            if g.is_symlink() or not g.is_dir() or any(os.path.lexists(g/m) for m in marcadores):return False
+        if os.path.lexists(a/"HEAD") and any(os.path.lexists(a/m) for m in ("objects","refs","config","packed-refs")):
+            return False
+    return True
+def validar_destino(out):
+    exigir(out.is_absolute() and out.suffix==".sqlite" and out.parent.resolve()==out.parent and
+           not os.path.lexists(out),"destino_invalido")
+    try:st=out.parent.stat()
+    except OSError as e:raise Refusa("diretorio_nao_privado") from e
+    exigir(stat.S_ISDIR(st.st_mode) and st.st_uid==os.getuid() and (st.st_mode&0o777)==0o700,"diretorio_nao_privado")
+    exigir(fora_git(out.parent),"destino_git")
+    return st
+def read_pin(p):
+    p,st=regular_meta(p);exigir(0<st.st_size<=MAX_PIN_BYTES,"pino_tamanho")
+    fd=os.open(p,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK)
+    with os.fdopen(fd,"rb") as f:
+        local=os.fstat(f.fileno())
+        exigir(private_regular(local) and stat_ident(local)==stat_ident(st),"pino_mudou")
+        b=f.read(MAX_PIN_BYTES+1)
+        exigir(len(b)==st.st_size and len(b)<=MAX_PIN_BYTES and stat_ident(os.fstat(f.fileno()))==stat_ident(st),"pino_mudou")
+        _,after=regular_meta(p)
+        exigir(stat_ident(after)==stat_ident(st),"pino_mudou")
+    return b
+def preflight_cli(ns):
+    # Slots conhecidos: QA14+3 autores, QA21+2, QA12+1. O SHA do
+    # lote/autor ainda é exigido pelo adapter; a forma/quantidade e destino
+    # são validados ANTES de ler qualquer conteúdo de candidato.
+    exigir((ns.previous is None)==(ns.previous_sha256 is None),"anterior_parametros")
+    sizes=[len(a) for a in ns.batch]
+    exigir(1<=len(sizes)<=3 and all(n in (2,3,4) for n in sizes) and
+           len(set(sizes))==len(sizes),"lotes_args")
+    if ns.output is not None:validar_destino(ns.output)
+    ns.base,bst=sealed_db(ns.base,BASE_SHA,BASE_BYTES)
+    seen={(bst.st_dev,bst.st_ino)}
+    if ns.previous is not None:
+        ns.previous,pst=sealed_db(ns.previous,ns.previous_sha256)
+        key=(pst.st_dev,pst.st_ino);exigir(key not in seen,"entrada_duplicada");seen.add(key)
+    groups=[]
+    for a in ns.batch:
+        group=[]
+        for path in a:
+            p,st=regular_meta(pathlib.Path(path))
+            key=(st.st_dev,st.st_ino)
+            exigir(key not in seen,"entrada_duplicada");seen.add(key)
+            exigir(0<st.st_size<=MAX_PIN_BYTES,"pino_tamanho")
+            group.append(p)
+        groups.append(group)
+    ns.batch=groups
+    return ns
+def abrir_base(p):
+    p,_=sealed_db(p,BASE_SHA,BASE_BYTES)
+    c=sqlite3.connect(p.resolve().as_uri()+"?mode=ro&immutable=1",uri=True)
+    c.row_factory=sqlite3.Row;c.execute("PRAGMA query_only=ON");c.execute("PRAGMA trusted_schema=OFF")
+    c.create_function("shat",1,shat);c.create_function("shab",1,lambda x:sha(x) if type(x) is bytes else None)
+    return c
+def one(c,sql,args):
+    a=c.execute(sql,args).fetchall()
+    exigir(len(a)==1,"vinculo_nao_unico")
+    return a[0]
+def flagzero(x): return type(x) is int and x==0
+def false_dict(o):
+    exigir(type(o) is dict and all(v is False or type(v) is int and v==0 for v in o.values()),"gate_origem")
+def target(c,id,slot,book=None,pos=None,page=None,idioma=None):
+    o=one(c,"""SELECT id,slot,origem_id,chave_documental,exame,edicao,caderno_id,posicao,idioma,pagina_pdf,
+        estado,restricao,tipo_conteudo,tem_texto,tem_opcoes_texto,acessibilidade_pendente,
+        n_contextos_materiais,n_recortes_contexto,n_contextos_documentais,treino_ativo,pontuavel,publicado,
+        folha_definitiva,qa_humana FROM ocorrencia WHERE id=?""",(id,))
+    exigir(o["slot"]==slot and o["origem_id"]==id and o["estado"]=="montada_privada" and o["restricao"] is None,
+           "nominal_nao_montada")
+    exigir(all(flagzero(o[x]) for x in ("treino_ativo","pontuavel","publicado","folha_definitiva","qa_humana")),"gate_base")
+    exigir(json.loads(o["chave_documental"])==[o["exame"],o["edicao"],o["caderno_id"],o["posicao"],o["idioma"]],
+           "chave_documental")
+    if book is not None: exigir(o["caderno_id"]==book and o["posicao"]==pos,"caderno_posicao")
+    if page is not None: exigir(o["pagina_pdf"]==page,"pagina_base")
+    exigir(o["idioma"]==idioma,"idioma")
+    return dict(o)
+def require_source(c,slot,sha_expected):
+    src=one(c,"SELECT sha256 FROM banco WHERE slot=? AND funcao='conteudo_privado'",(slot,))
+    exigir(src[0]==sha_expected,"fonte_slot_sha")
+def assert_all_zero_context(o):
+    exigir(all(x==0 for x in (o["n_contextos_materiais"],o["n_recortes_contexto"],o["n_contextos_documentais"])),"contexto_pendente")
+def frac(o):
+    shape(o,("tipo","sinal","numerador","denominador","evidencia"))
+    exigir(o["tipo"]=="fracao" and o["sinal"] in ("positivo","menos") and intmin(o["numerador"],1)
+           and intmin(o["denominador"],1) and o["evidencia"]=="visual_exata","fracao_invalida")
+    return ("−" if o["sinal"]=="menos" else "")+str(o["numerador"])+"/"+str(o["denominador"])
+def notation(o):
+    if o.get("tipo")=="fracao": return frac(o)
+    shape(o,("tipo","equacoes","evidencia"))
+    exigir(o["tipo"]=="sistema_de_duas_equacoes" and o["evidencia"]=="visual_exata" and
+           type(o["equacoes"]) is list and len(o["equacoes"])==2,"sistema_invalido")
+    return "; ".join(textsafe(e,200) for e in o["equacoes"])
+def check_pv_payload(o):
+    shape(o,("blocos_enunciado","alternativas","figura"))
+    blocks=o["blocos_enunciado"]
+    exigir(type(blocks) is list and 1<=len(blocks)<=20,"blocos_invalidos")
+    notation_count=0
+    for b in blocks:
+        t=b.get("tipo")
+        if t=="paragrafo":
+            shape(b,("tipo","texto"));textsafe(b["texto"])
+        elif t=="lista_ordenada":
+            shape(b,("tipo","itens"));exigir(type(b["itens"]) is list and 1<=len(b["itens"])<=12,"lista_invalida")
+            for i,l in enumerate(b["itens"],1):
+                shape(l,("rotulo","texto"),("notacao_inline",));exigir(l["rotulo"] in (str(i)+".",str(i)+"º"),"ordem_lista")
+                textsafe(l["texto"])
+                if "notacao_inline" in l:
+                    literal=frac(l["notacao_inline"]);exigir(literal in l["texto"],"fracao_inline");notation_count+=1
+        elif t=="lista_nao_ordenada":
+            shape(b,("tipo","itens"));exigir(type(b["itens"]) is list and 1<=len(b["itens"])<=12,"lista_invalida")
+            for a in b["itens"]:textsafe(a)
+        elif t=="quadro_textual":
+            shape(b,("tipo","ordem_visual","texto","formula_textual"),("enfase_visual",))
+            exigir(b["ordem_visual"] in ("esquerda","direita"),"ordem_quadro")
+            textsafe(b["texto"]);textsafe(b["formula_textual"],500)
+            if "enfase_visual" in b: exigir(textsafe(b["enfase_visual"]) in b["texto"],"enfase")
+        else:raise Refusa("tipo_bloco")
+    alt=o["alternativas"];exigir(type(alt) is list and len(alt)==5,"alternativas_count")
+    for label,a in zip("ABCDE",alt):
+        shape(a,("rotulo","texto"),("notacao",));exigir(a["rotulo"]==label,"ordem_alternativas");textsafe(a["texto"])
+        if "notacao" in a:
+            exigir(notation(a["notacao"])==a["texto"],"notacao_texto");notation_count+=1
+    exigir(len({a["texto"] for a in alt})==5,"alternativas_repetidas")
+    g=o["figura"]
+    if g is not None:
+        shape(g,("tipo","descricao","inserir_apos_bloco","origem"),("rotulos_nativos_incorporados",))
+        exigir(g["tipo"]=="diagrama" and g["origem"]=="recorte_visual_original_conferido" and
+               intmin(g["inserir_apos_bloco"],1) and g["inserir_apos_bloco"]<=len(blocks),"figura_localizador")
+        textsafe(g["descricao"])
+        for l in g.get("rotulos_nativos_incorporados",[]):exigir(textsafe(l) in g["descricao"],"rotulo_visual_ausente")
+    escopo="diagrama_descrita" if g else "quadros_textuais" if any(b["tipo"]=="quadro_textual" for b in blocks) else "sem_figura"
+    return notation_count,escopo
+def check_en_payload(x):
+    en=textsafe(x["enunciado"]);opts=x["alternativas"]
+    exigir(type(opts) is list and len(opts)==5,"alternativas_count")
+    for t in opts:textsafe(t)
+    exigir(len(set(opts))==5,"alternativas_repetidas")
+    exigir(shat(en)==x["enunciado_sha256"] and hjson(opts)==x["alternativas_json_sha256"],"post_hash")
+    o=x["estrutura_editorial"]
+    shape(o,("listas",),("formulas_inline","notacao_literal","variaveis_italicas_na_fonte","credito_literal"))
+    exigir(intmin(o["listas"]) and o["listas"]<=10, "listas")
+    for f in o.get("formulas_inline",[]):
+        shape(f,("literal","variaveis_italicas_na_fonte"));exigir(textsafe(f["literal"],300) in en,"formula_ausente")
+        exigir(type(f["variaveis_italicas_na_fonte"]) is list,"variaveis")
+        for v in f["variaveis_italicas_na_fonte"]:textsafe(v,25)
+    for literal in o.get("notacao_literal",[]):textsafe(literal,300)
+    for literal in o.get("variaveis_italicas_na_fonte",[]):textsafe(literal,30)
+    if "credito_literal" in o:exigir(textsafe(o["credito_literal"]) in en,"credito_nao_literal")
+    return {"enunciado":en,"alternativas":opts,"estrutura_editorial":o}
+def pv(c,author,x,r):
+    id=x["id"];o=target(c,id,"provao",x["caderno_id"],x["posicao"],x["pagina_pdf"])
+    assert_all_zero_context(o)
+    exigir(o["tipo_conteudo"]=="recorte_integral_texto_auxiliar" and o["tem_opcoes_texto"]==0,"tipo_provao")
+    require_source(c,"provao",author["db_base_sha256"])
+    if "unificado_base_sha256" in author:
+        exigir(author["unificado_base_sha256"]==BASE_SHA and x["unificado"]["id"]==id and
+               x["unificado"]["slot"]=="provao" and x["unificado"]["chave_documental"]==json.loads(o["chave_documental"]),"unificado_referencia")
+    z=one(c,"""SELECT shat(q.texto),length(CAST(q.texto AS BLOB)),shat(q.pacote_json),q.alternativas_json IS NULL,
+         i.alt IS NULL,i.sha256,shab(i.bytes),length(i.bytes),json_extract(q.pacote_json,'$.rect_points'),
+         json_extract(q.pacote_json,'$.png_bytes'),f.sha256,g.sha256,f.custodia_verificada,g.custodia_verificada,i.tipo
+         FROM raw_provao__questao q JOIN raw_provao__imagem i ON i.questao_id=q.id
+         JOIN raw_provao__fonte f ON q.prova_fonte=f.fonte_id JOIN raw_provao__fonte g ON q.folha_fonte=g.fonte_id
+         WHERE q.id=? AND i.asset_id=?""",(id,x["asset_id"]))
+    pre=x["preimage"]
+    exigir(pre["alternativas_json"]==pre["asset_alt"]=="SQL_NULL" and pre["sidecar"]=="AUSENTE","preimage_provao")
+    exigir(tuple(z[:5])==(pre["texto_auxiliar_sha256"],pre["texto_auxiliar_utf8_bytes"],pre["pacote_json_sha256"],1,1) and
+           z[0]==x["texto_nativo_sha256"]==r["preimage_text_sha256"],"preimage_provao")
+    exigir(z[5]==z[6]==x["crop_png_sha256"]==r["source_asset_sha256"] and
+           z[7]==z[9] and json.loads(z[8])==x["rect_points"] and z[10]==x["prova_sha256"] and
+           z[11]==x["folha_sha256"] and z[12]==z[13]==1 and z[14]=="recorte_integral","asset_provao")
+    exigir(x["asset_id"]==r["source_asset"],"asset_vinculo")
+    n,escopo=check_pv_payload(x["estrutura"])
+    modo=x.get("modo","texto_nativo_cotejado_visual")
+    exigir((modo=="notacao_visual_conferida" and n>0 and r.get("mode")==modo) or
+           (modo=="texto_nativo_cotejado_visual" and n==0 and r.get("mode",modo)==modo),"modo_provao")
+    # QA pode chamar a mesma modalidade por rótulo editorial; só aceitar o texto exato identificado no QA v1/v2.
+    raw=serial(x["estrutura"])
+    exigir(shat(raw)==x["postimage"]["estrutura_sha256"]==r["post_structure_sha256"] and len(raw.encode())==x["postimage"]["estrutura_utf8_bytes"], "post_provao")
+    for k in ("qa_independente","qa_humana","direitos_componentes","acessibilidade_integral","publicado","treino_ativo","pontuavel","folha_definitiva"):
+        exigir(x["qa"].get(k) is False,"gate_autor")
+    evidence={"asset_id":x["asset_id"],"papel":"recorte_integral","pagina_pdf":x["pagina_pdf"],"rect":x["rect_points"],"prova_sha256":z[10],"folha_sha256":z[11],"asset_sha256":z[5],"asset_bytes":z[7],"texto_nativo_sha256":z[0]}
+    return o,"transcricao_enunciado_opcoes",modo,escopo,x["estrutura"],{**pre},evidence
+def enem(c,author,x,r):
+    id=x["id"];o=target(c,id,"enem",x["caderno_id"],x["posicao"],x["pagina_pdf"],"comum")
+    assert_all_zero_context(o)
+    exigir(o["tipo_conteudo"]=="recorte_integral" and o["tem_texto"]==o["tem_opcoes_texto"]==0 and x["contextos"]==0 and x["forma_candidata"]=="texto_completo_com_copia_integral_preservada","tipo_enem")
+    require_source(c,"enem",author["base"]["sqlite_sha256"])
+    crop=x["crop"]
+    z=one(c,"""SELECT q.tipo,q.enunciado IS NULL,q.alternativas_json IS NULL,q.qa_independente,
+         i.sha256,shab(i.conteudo),length(i.conteudo),i.pagina_pdf,i.bbox_json,i.tipo,shat(i.alt),
+         f.sha256,g.sha256,f.byte_exato,g.byte_exato
+         FROM raw_enem__questao q JOIN raw_enem__imagem i ON q.nominal_id=i.nominal_id
+         JOIN raw_enem__fonte f ON q.prova_fonte=f.id JOIN raw_enem__fonte g ON q.folha_fonte=g.id
+         WHERE q.nominal_id=? AND i.asset_id=?""",(id,crop["asset_id"]))
+    exigir(tuple(z[:4])==("recorte_integral",1,1,1) and x["preimage"]=={"tipo":"recorte_integral","enunciado_sql_null":True,"alternativas_sql_null":True,"qa_independente_material_privado":True,"qa_nova_transcricao":False} and r["preimage"]=="SQL_NULL_enunciado_e_alternativas","preimage_enem")
+    exigir(z[4]==z[5]==crop["sha256"]==r["source_asset_sha256"] and z[6]==crop["bytes"] and
+           z[7]==o["pagina_pdf"] and json.loads(z[8])==crop["bbox"] and z[9]==crop["tipo"]=="recorte_integral" and
+           crop["asset_id"]==r["source_asset"] and z[11]==x["prova_sha256"] and z[12]==x["folha_sha256"] and
+           type(x["prova_byte_exata"]) is bool and z[13]==int(x["prova_byte_exata"]) and z[14]==1 and x["folha_byte_exata"] is True,"asset_enem")
+    exigir(one(c,"SELECT count(*) FROM raw_enem__contexto_questao WHERE nominal_id=?",(id,))[0]==0,"contexto_enem")
+    payload=check_en_payload(x)
+    exigir(r["post_enunciado_sha256"]==x["enunciado_sha256"] and r["post_alternativas_sha256"]==x["alternativas_json_sha256"],"post_enem")
+    false_dict(x["gates"]);exigir(x["aplicado"] is False and x["qa_independente_da_transcricao_pendente"] is True,"gate_autor")
+    pre={**x["preimage"],"asset_alt_sha256":z[10],"prova_byte_exata":x["prova_byte_exata"],"folha_byte_exata":x["folha_byte_exata"]}
+    evidence={"asset_id":crop["asset_id"],"papel":z[9],"pagina_pdf":z[7],"rect":crop["bbox"],"prova_sha256":z[11],"folha_sha256":z[12],"asset_sha256":z[4],"asset_bytes":z[6],"texto_nativo_sha256":None}
+    return o,"transcricao_enunciado_opcoes","transcricao_visual_enem","sem_figura",payload,pre,evidence
+def fu(c,author,x,r):
+    id=x["id"];m=re.fullmatch(r"fuvest-(2018|2019|2021|2022|2024|2026)-f1-(v1|v)-q([0-9]{3})",id)
+    exigir(m is not None,"identidade_fuvest")
+    year,variant,pos=m.groups();slot="fuvest"+year;book=id.rsplit("-q",1)[0]
+    exigir(x["posicao"]==int(pos) and x["canonicalId"]==f"fuvest:{year}:f1:regular:{variant.upper()}:q{pos}","identidade_autor_fuvest")
+    o=target(c,id,slot,book,int(pos))
+    exigir(o["acessibilidade_pendente"]==1 and x["contextPendingBefore"]==x["contextPendingAfter"]==1 and
+           o["tipo_conteudo"] in ("objetiva_5_alternativas","objetiva_5_alternativas_graficas"),"acessibilidade_fuvest")
+    require_source(c,slot,author["sourceBank"]["sha256"])
+    a=x["sourceAsset"];cas=x["assetAltCAS"]; P="raw_"+slot+"__"
+    z=one(c,f"""SELECT a.id,a.type,a.page,a.crop_json,a.width,a.height,a.bytes,a.sha256,shab(a.png),length(a.png),
+         shat(a.alt),q.accessible_context_pending,s.sha256,qa.resultado,qa.parecer_sha256
+         FROM {P}question q JOIN {P}question_asset l ON l.question_id=q.id JOIN {P}asset a ON a.id=l.asset_id
+         JOIN {P}source s ON s.id=a.source_id JOIN {P}qa_parecer_privado qa ON qa.id=q.id
+         WHERE q.id=? AND a.id=?""",(id,a["id"]))
+    exigir(tuple(z[:8])==(a["id"],a["type"],a["page"],a["crop_json"],a["width"],a["height"],a["bytes"],a["sha256"]) and
+           z[8]==z[7]==r["source_asset_sha256"] and z[9]==a["bytes"] and a["id"]==r["source_asset"]==cas["rowKey"] and
+           z[10]==cas["preimageSha256"]==r["preimage_alt_sha256"]==shat(cas["preimage"]) and
+           z[11]==1 and z[12]==author["sourceDocIdentity"]["proofSHA"] and
+           z[13]==x["qaParecer"]["resultado"] and z[14]==x["qaParecer"]["sha256"],"asset_fuvest")
+    exigir(cas["field"]=="asset.alt" and cas["applied"] is False and textSafeAlt(cas["proposed"]) and
+           shat(cas["proposed"])==cas["proposedSha256"]==r["post_alt_sha256"],"post_fuvest")
+    proposed=[];source_hashes=[]
+    opts=x["optionDescriptions"];ps=r["option_description_proposals"]
+    exigir(type(opts) is list and len(opts) in (0,5) and type(ps) is list and len(ps)==len(opts),"opcoes_visuais")
+    if opts:exigir(o["tipo_conteudo"]=="objetiva_5_alternativas_graficas","opcoes_visuais_tipo")
+    for i,(option,review) in enumerate(zip(opts,ps)):
+        exigir(option["ordinal"]==review["ordinal"]==i and option["sourceAssetSha256"]==z[7] and
+               option["originalBodyRetained"] is True and option["applied"] is False,"ordem_opcao_visual")
+        pre=one(c,f"SELECT shat(body) FROM {P}option WHERE question_id=? AND ordinal=?",(id,i))[0]
+        exigir(pre==option["baselineSha256"]==review["preimage_sha256"]==shat(option["baselineBody"]) and
+               shat(textsafe(option["description"]))==option["descriptionSha256"]==review["proposed_sha256"],"hash_opcao_visual")
+        proposed.append({"ordinal":i,"rotulo":"ABCDE"[i],"descricao":option["description"]})
+        source_hashes.append({"ordinal":i,"baseline_sha256":pre,"proposed_sha256":option["descriptionSha256"]})
+    false_dict(author["gates"])
+    payload={"descricao_asset":cas["proposed"],"descricoes_opcoes":proposed}
+    pre={"asset_alt_sha256":z[10],"opcoes":source_hashes,"context_pending":1}
+    evidence={"asset_id":a["id"],"papel":a["type"],"pagina_pdf":a["page"],"rect":json.loads(a["crop_json"]),"prova_sha256":z[12],"folha_sha256":None,"asset_sha256":z[7],"asset_bytes":z[9],"texto_nativo_sha256":None}
+    return o,"descricao_visual_parcial","descricao_visual_fuvest","opcoes_graficas" if opts else "figura_parcial",payload,pre,evidence
+def textSafeAlt(s):textsafe(s);return True
+
+DDL = """
+CREATE TABLE sidecar_meta(id INTEGER PRIMARY KEY CHECK(id=1),schema_version INTEGER NOT NULL CHECK(schema_version=1),
+base_sha256 TEXT NOT NULL, finalidade TEXT NOT NULL CHECK(finalidade='revisao_acessibilidade_privada'),
+geracao INTEGER NOT NULL CHECK(geracao>=1), anterior_sha256 TEXT);
+CREATE TABLE lote(qa_sha256 TEXT PRIMARY KEY, total INTEGER NOT NULL CHECK(total>0), autores_sha_json TEXT NOT NULL,
+status TEXT NOT NULL CHECK(status='go_escopo_privado_candidato'));
+CREATE TABLE representacao(id_ocorrencia TEXT NOT NULL, tipo TEXT NOT NULL CHECK(tipo IN ('transcricao_enunciado_opcoes','descricao_visual_parcial')),
+versao INTEGER NOT NULL CHECK(versao>=1), slot TEXT NOT NULL, origem_id TEXT NOT NULL, chave_documental TEXT NOT NULL,
+tipo_conteudo_origem TEXT NOT NULL, pagina_pdf INTEGER NOT NULL CHECK(pagina_pdf>0), modo TEXT NOT NULL, escopo_figura TEXT NOT NULL,
+payload_json TEXT NOT NULL, payload_sha256 TEXT NOT NULL, payload_utf8_bytes INTEGER NOT NULL CHECK(payload_utf8_bytes>0),
+preimage_json TEXT NOT NULL, preimage_sha256 TEXT NOT NULL, autor_sha256 TEXT NOT NULL, qa_sha256 TEXT NOT NULL REFERENCES lote(qa_sha256),
+status TEXT NOT NULL CHECK(status='qa_escopo_privado_go_candidato'),
+direitos INTEGER NOT NULL DEFAULT 0 CHECK(direitos=0),qa_humana INTEGER NOT NULL DEFAULT 0 CHECK(qa_humana=0),
+acessibilidade_integral INTEGER NOT NULL DEFAULT 0 CHECK(acessibilidade_integral=0),folha_definitiva INTEGER NOT NULL DEFAULT 0 CHECK(folha_definitiva=0),
+publicavel INTEGER NOT NULL DEFAULT 0 CHECK(publicavel=0),treino_ativo INTEGER NOT NULL DEFAULT 0 CHECK(treino_ativo=0),
+pontuavel INTEGER NOT NULL DEFAULT 0 CHECK(pontuavel=0),publicado INTEGER NOT NULL DEFAULT 0 CHECK(publicado=0),
+PRIMARY KEY(id_ocorrencia,tipo,versao));
+CREATE TABLE evidencia_recorte(id_ocorrencia TEXT NOT NULL,tipo TEXT NOT NULL,versao INTEGER NOT NULL,
+slot TEXT NOT NULL,asset_id TEXT NOT NULL,papel TEXT NOT NULL,pagina_pdf INTEGER NOT NULL CHECK(pagina_pdf>0),
+rect_json TEXT NOT NULL,prova_sha256 TEXT NOT NULL,folha_sha256 TEXT,asset_sha256 TEXT NOT NULL,
+asset_bytes INTEGER NOT NULL CHECK(asset_bytes>0),texto_nativo_sha256 TEXT,
+PRIMARY KEY(id_ocorrencia,tipo,versao,slot,asset_id),
+FOREIGN KEY(id_ocorrencia,tipo,versao) REFERENCES representacao(id_ocorrencia,tipo,versao));
+CREATE TABLE parecer_transcricao(id_ocorrencia TEXT NOT NULL,tipo TEXT NOT NULL,versao INTEGER NOT NULL,
+parecer_sha256 TEXT NOT NULL REFERENCES lote(qa_sha256),payload_sha256 TEXT NOT NULL,escopo TEXT NOT NULL,
+resultado TEXT NOT NULL CHECK(resultado='GO_SIDECAR_PRIVADO'),
+PRIMARY KEY(id_ocorrencia,tipo,versao,parecer_sha256),
+FOREIGN KEY(id_ocorrencia,tipo,versao) REFERENCES representacao(id_ocorrencia,tipo,versao));
+CREATE INDEX representacao_slot ON representacao(slot,tipo,modo,id_ocorrencia,versao);
+"""
+def init():
+    d=sqlite3.connect(":memory:");d.execute("PRAGMA foreign_keys=ON");d.execute("PRAGMA trusted_schema=OFF")
+    d.executescript(DDL);d.execute("INSERT INTO sidecar_meta VALUES(1,1,?,'revisao_acessibilidade_privada',1,NULL)",(BASE_SHA,));d.commit();return d
+def verify_lote3(c,qa,authors_bytes):
+    exigir(qa.get("schema")=="prepara.enem-v23.mt-acessibilidade-textual-qa-lote3.v1" and
+           qa["source_pin"]["sha256"]==AUTOR3 and qa["veredito"]=="GO_12_transcricoes_literais_privadas_por_CAS","qa3_schema")
+    gates=dict(qa["gates"]);exigir(gates.pop("qa_independente_transcricao_privada") is True,"qa3_transcricao")
+    false_dict(gates)
+    exigir(len(authors_bytes)==1 and sha(authors_bytes[0])==AUTOR3 and len(qa["rows"])==12,"qa3_pin")
+    a=parse(authors_bytes[0])
+    exigir(a["schema"]=="prepara-enem-v23-acessibilidade-textual-candidatas-mt/1" and
+           qa["base_sha256"]==a["base"]["sqlite_sha256"],"qa3_base")
+    source={x["id"]:x for x in a["ocorrencias"]}
+    exigir(len(source)==len(a["ocorrencias"])==12,"qa3_cobertura")
+    accepted=[];seen=set()
+    for q in qa["rows"]:
+        id=q["id"];exigir(id in source and id not in seen,"qa3_id");seen.add(id);x=source[id]
+        exigir(q["qa_transcricao_visual"]==q["qa_simbolos_creditos_ordem"]=="GO" and
+               all(q[k] is False for k in ("aplicado","acessibilidade_integral_atestada","score","release")) and
+               q["preimage"]=={"tipo":"recorte_integral","enunciado":"sql_null","alternativas_json":"sql_null","qa_material_privada":1,"contextos":0},
+               "qa3_resultado")
+        o=one(c,"SELECT edicao,ano_aplicacao,posicao,pagina_pdf FROM ocorrencia WHERE id=?",(id,))
+        exigir(tuple(o)==(q["edicao"],q["ano_aplicacao"],q["q"],q["pagina_pdf"]) and x["ano_aplicacao"]==q["ano_aplicacao"] and
+               q["source_prova_sha256"]==x["prova_sha256"] and q["prova_byte_exata"] is x["prova_byte_exata"],"qa3_identidade")
+        r={"id":id,"preimage":"SQL_NULL_enunciado_e_alternativas","source_asset":x["crop"]["asset_id"],
+           "source_asset_sha256":q["crop_sha256"],"post_enunciado_sha256":q["enunciado_sha256"],
+           "post_alternativas_sha256":q["alternativas_json_sha256"]}
+        o,t,mode,scope,payload,pre,ev=enem(c,a,x,r)
+        accepted.append((o,t,mode,scope,payload,pre,ev,AUTOR3,LOTE3))
+    exigir(seen==set(source),"qa3_cobertura")
+    return LOTE3,[AUTOR3],accepted
+def verify_batch(c,qa_bytes,authors_bytes):
+    qsha=sha(qa_bytes);qa=parse(qa_bytes)
+    if qsha==LOTE3:return verify_lote3(c,qa,authors_bytes)
+    exigir(qa.get("schema")=="prepara.qa.independente.normalizacao_privada/1","schema_qa")
+    false_dict(qa["gates"])
+    expect_hash={x["sha"]:x["bytes"] for x in qa["inputs"]};exigir(len(expect_hash)==len(qa["inputs"]),"pino_duplicado")
+    given={sha(b):b for b in authors_bytes};exigir(len(given)==len(authors_bytes) and set(given)==set(expect_hash),"autores_qa")
+    exigir(all(len(b)==expect_hash[h] for h,b in given.items()),"pino_bytes")
+    if qsha in PIN_SHA:
+        num, hashes=PIN_SHA[qsha];exigir(set(given)==hashes and len(qa["rows"])==num,"lote_pin")
+    else:raise Refusa("lote_novo_requer_qa_e_pin_explicito")
+    source={}
+    for h,b in given.items():
+        a=parse(b);kind=SCHEMAS.get(a.get("schema"));exigir(kind is not None,"schema_autor")
+        seq=a["rows"] if kind=="provao" else a["ocorrencias"] if kind=="enem" else a["items"]
+        for x in seq:
+            id=x["id"];exigir(id not in source,"id_autor_duplicado");source[id]=(kind,h,a,x)
+    seen=set();accepted=[]
+    for r in qa["rows"]:
+        id=r["id"];exigir(id in source and id not in seen,"id_qa_divergente");seen.add(id)
+        if r["parecer"]!="GO_SIDECAR_PRIVADO":continue
+        exigir(type(r["checks"]) is dict and len(r["checks"])>=8 and all(v is True for v in r["checks"].values()),"qa_falhou")
+        kind,h,a,x=source[id];exigir({"provao":"Provão","enem":"ENEM","fuvest":"Fuvest"}[kind]==r["exam"],"exame_qa")
+        o,t,mode,scope,payload,pre,ev={"provao":pv,"enem":enem,"fuvest":fu}[kind](c,a,x,r)
+        accepted.append((o,t,mode,scope,payload,pre,ev,h,qsha))
+    exigir(seen==set(source) and len(accepted)>0,"cobertura_qa")
+    return qsha,sorted(given),accepted
+def insert_batch(d,qsha,hashes,rows):
+    with d:
+        d.execute("INSERT INTO lote VALUES(?,?,?,'go_escopo_privado_candidato')",(qsha,len(rows),serial(hashes)))
+        for o,t,mode,scope,payload,pre,ev,author_sha,qa_sha in rows:
+            jd=serial(payload);pd=serial(pre);h=shat(jd)
+            d.execute("""INSERT INTO representacao (id_ocorrencia,tipo,versao,slot,origem_id,chave_documental,tipo_conteudo_origem,
+                pagina_pdf,modo,escopo_figura,payload_json,payload_sha256,payload_utf8_bytes,preimage_json,preimage_sha256,autor_sha256,qa_sha256,status)
+                VALUES(?,?,1,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'qa_escopo_privado_go_candidato')""",
+                (o["id"],t,o["slot"],o["origem_id"],o["chave_documental"],o["tipo_conteudo"],o["pagina_pdf"],mode,scope,jd,h,len(jd.encode()),pd,shat(pd),author_sha,qa_sha))
+            d.execute("""INSERT INTO evidencia_recorte VALUES(?,?,1,?,?,?,?,?,?,?,?,?,?)""",(o["id"],t,o["slot"],ev["asset_id"],ev["papel"],ev["pagina_pdf"],serial(ev["rect"]),ev["prova_sha256"],ev["folha_sha256"],ev["asset_sha256"],ev["asset_bytes"],ev["texto_nativo_sha256"]))
+            d.execute("INSERT INTO parecer_transcricao VALUES(?,?,1,?,?,?,'GO_SIDECAR_PRIVADO')",(o["id"],t,qa_sha,h,mode+"|"+scope))
+def verify_sidecar(d):
+    exigir(d.execute("PRAGMA integrity_check").fetchone()[0]=="ok" and not d.execute("PRAGMA foreign_key_check").fetchall(),"integridade_destino")
+    n=d.execute("SELECT count(*) FROM representacao").fetchone()[0]
+    exigir(d.execute("SELECT count(*) FROM evidencia_recorte").fetchone()[0]==n and d.execute("SELECT count(*) FROM parecer_transcricao").fetchone()[0]==n,"contagem_destino")
+    # A soma global não prova cobertura por representação. Cada item deste
+    # contrato (um recorte exact e um parecer) precisa de sua própria relação.
+    exigir(not d.execute("""SELECT 1 FROM representacao r
+        LEFT JOIN evidencia_recorte e ON e.id_ocorrencia=r.id_ocorrencia AND e.tipo=r.tipo AND e.versao=r.versao
+        GROUP BY r.id_ocorrencia,r.tipo,r.versao HAVING count(e.asset_id)!=1 LIMIT 1""").fetchall(),"cardinalidade_evidencia")
+    exigir(not d.execute("""SELECT 1 FROM representacao r
+        LEFT JOIN parecer_transcricao p ON p.id_ocorrencia=r.id_ocorrencia AND p.tipo=r.tipo AND p.versao=r.versao
+        GROUP BY r.id_ocorrencia,r.tipo,r.versao HAVING count(p.parecer_sha256)!=1 LIMIT 1""").fetchall(),"cardinalidade_parecer")
+    exigir(not d.execute("""SELECT 1 FROM evidencia_recorte e JOIN representacao r
+        ON e.id_ocorrencia=r.id_ocorrencia AND e.tipo=r.tipo AND e.versao=r.versao
+        WHERE e.slot!=r.slot LIMIT 1""").fetchall(),"slot_evidencia")
+    exigir(not d.execute("""SELECT 1 FROM lote l LEFT JOIN representacao r ON r.qa_sha256=l.qa_sha256
+        GROUP BY l.qa_sha256,l.total HAVING count(r.id_ocorrencia)!=l.total LIMIT 1""").fetchall(),"total_lote")
+    rows=d.execute("SELECT payload_json,payload_sha256,payload_utf8_bytes,preimage_json,preimage_sha256,direitos,qa_humana,acessibilidade_integral,folha_definitiva,publicavel,treino_ativo,pontuavel,publicado FROM representacao").fetchall()
+    for payload,h,l,pre,ph,*gates in rows:
+        exigir(shat(payload)==h and len(payload.encode())==l and shat(pre)==ph and all(flagzero(v) for v in gates),"digest_destino")
+    # Nenhuma tabela materializada contém BLOB: conferir storage classes reais.
+    names=("sidecar_meta","lote","representacao","evidencia_recorte","parecer_transcricao")
+    blob_count=0
+    for t in names:
+        cols=[v[1] for v in d.execute("PRAGMA table_xinfo("+t+")")]
+        blob_count+=d.execute("SELECT count(*) FROM "+t+" WHERE "+" OR ".join("typeof("+k+")='blob'" for k in cols)).fetchone()[0]
+    exigir(blob_count==0,"blob_indevido")
+    exigir(d.execute("SELECT count(*) FROM parecer_transcricao p JOIN representacao r USING(id_ocorrencia,tipo,versao) WHERE p.payload_sha256!=r.payload_sha256 OR p.parecer_sha256!=r.qa_sha256").fetchone()[0]==0,"parecer_digest")
+    return {"representacoes":n,"por_tipo":dict(d.execute("SELECT tipo,count(*) FROM representacao GROUP BY tipo").fetchall()),
+            "por_slot":dict(d.execute("SELECT slot,count(*) FROM representacao GROUP BY slot").fetchall()),
+            "lotes":d.execute("SELECT count(*) FROM lote").fetchone()[0],"fk":0,"integridade":"ok","gates_ativos":0,"blobs":blob_count}
+def verificar_anterior(novo,anterior,anterior_sha256):
+    # Rebuild a partir de todos os pinos, nunca editar o anterior. A versão nova
+    # só é válida se TODOS registros antigos (payload/evidências/QA) sobrevivem exatos.
+    exigir(hexsha(anterior_sha256),"sha_anterior")
+    old=anterior.execute("SELECT schema_version,base_sha256,finalidade,geracao FROM sidecar_meta WHERE id=1").fetchone()
+    exigir(old is not None and tuple(old[:3])==(1,BASE_SHA,"revisao_acessibilidade_privada") and intmin(old[3],1),"anterior_base")
+    before=verify_sidecar(anterior);after=verify_sidecar(novo)
+    exigir(after["representacoes"]>before["representacoes"],"anterior_sem_incremento")
+    for table,keycols in (("lote",("qa_sha256",)),("representacao",("id_ocorrencia","tipo","versao")),
+                         ("evidencia_recorte",("id_ocorrencia","tipo","versao","slot","asset_id")),
+                         ("parecer_transcricao",("id_ocorrencia","tipo","versao","parecer_sha256"))):
+        cols=[r[1] for r in anterior.execute("PRAGMA table_xinfo("+table+")")]
+        exigir(cols==[r[1] for r in novo.execute("PRAGMA table_xinfo("+table+")")],"anterior_schema")
+        positions=[cols.index(k) for k in keycols]
+        for row in anterior.execute("SELECT * FROM "+table):
+            other=novo.execute("SELECT * FROM "+table+" WHERE "+" AND ".join(k+"=?" for k in keycols),tuple(row[i] for i in positions)).fetchall()
+            exigir(len(other)==1 and tuple(other[0])==tuple(row),"anterior_linha_mudou")
+    with novo:novo.execute("UPDATE sidecar_meta SET geracao=?,anterior_sha256=? WHERE id=1",(old[3]+1,anterior_sha256))
+    return verify_sidecar(novo)
+def build_ram(base,batches):
+    c=abrir_base(base);d=init()
+    try:
+        ids=set()
+        for qb,authors in batches:
+            qsha,hashes,rows=verify_batch(c,qb,authors)
+            current={o["id"] for o,*_ in rows}
+            exigir(len(current)==len(rows) and not current&ids,"duplicata_cross_lote")
+            ids|=current;insert_batch(d,qsha,hashes,rows)
+        sealed_db(base,BASE_SHA,BASE_BYTES)
+        report=verify_sidecar(d)
+        return d,report
+    finally:c.close()
+def private_dir(st):
+    return stat.S_ISDIR(st.st_mode) and st.st_uid==os.getuid() and (st.st_mode&0o777)==0o700
+def dir_ident(st):
+    # Directory timestamps change when the file is created; compare identity
+    # and permissions, not those timestamps.
+    return (st.st_dev,st.st_ino,st.st_mode,st.st_uid)
+def write_private(d,out):
+    parent_before=validar_destino(out)
+    # The complete, verified SQLite image is serialized in RAM. Verify the
+    # serialization independently in RAM before any output file is created.
+    image=d.serialize()
+    check=sqlite3.connect(":memory:")
+    try:
+        check.deserialize(image);check.execute("PRAGMA foreign_keys=ON");check.execute("PRAGMA trusted_schema=OFF")
+        report=verify_sidecar(check)
+        exigir(report==verify_sidecar(d),"serializacao_divergente")
+    finally:check.close()
+    expected=sha(image)
+    parent_fd=os.open(out.parent,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW)
+    opened=None;completed=False
+    try:
+        parent_local=os.fstat(parent_fd)
+        exigir(private_dir(parent_local) and dir_ident(parent_local)==dir_ident(parent_before) and
+               dir_ident(out.parent.stat())==dir_ident(parent_local) and fora_git(out.parent),"destino_mudou")
+        # Keep the exclusive FD open for write, sync and readback; SQLite never
+        # reopens the user-selected path. Parent dirfd makes cleanup targeted.
+        fd=os.open(out.name,os.O_CREAT|os.O_EXCL|os.O_RDWR|os.O_NOFOLLOW,0o600,dir_fd=parent_fd)
+        try:
+            opened=os.fstat(fd)
+            stream=os.fdopen(fd,"r+b")
+        except BaseException:
+            os.close(fd);raise
+        with stream as f:
+            exigir(private_regular(opened) and (opened.st_mode&0o777)==0o600,"modo_arquivo")
+            exigir(f.write(image)==len(image),"escrita_incompleta")
+            f.flush();os.fsync(f.fileno())
+            after=os.fstat(f.fileno())
+            exigir(private_regular(after) and (after.st_mode&0o777)==0o600 and
+                   (after.st_dev,after.st_ino)==(opened.st_dev,opened.st_ino) and after.st_size==len(image),"destino_mudou")
+            f.seek(0);actual=hashlib.file_digest(f,"sha256").hexdigest()
+            final=os.fstat(f.fileno())
+            named=os.stat(out.name,dir_fd=parent_fd,follow_symlinks=False)
+            exigir(actual==expected and stat_ident(after)==stat_ident(final)==stat_ident(named) and
+                   dir_ident(os.fstat(parent_fd))==dir_ident(parent_local)==dir_ident(out.parent.stat()) and
+                   fora_git(out.parent),"readback_destino")
+        os.fsync(parent_fd)
+        completed=True
+        return {**report,"sha256":actual,"bytes":len(image)}
+    finally:
+        if not completed and opened is not None:
+            try:
+                found=os.stat(out.name,dir_fd=parent_fd,follow_symlinks=False)
+                if (found.st_dev,found.st_ino)==(opened.st_dev,opened.st_ino):
+                    os.unlink(out.name,dir_fd=parent_fd)
+            except FileNotFoundError:pass
+        os.close(parent_fd)
+class SafeArgumentParser(argparse.ArgumentParser):
+    def error(self,message):
+        raise Refusa("argumentos_invalidos")
+def main():
+    ap=SafeArgumentParser()
+    ap.add_argument("--base",type=pathlib.Path,required=True)
+    ap.add_argument("--batch",action="append",nargs="+",required=True,metavar=("QA_JSON","AUTOR_JSON"))
+    ap.add_argument("--output",type=pathlib.Path)
+    ap.add_argument("--previous",type=pathlib.Path)
+    ap.add_argument("--previous-sha256")
+    ns=preflight_cli(ap.parse_args())
+    batches=[(read_pin(a[0]),[read_pin(p) for p in a[1:]]) for a in ns.batch]
+    d,report=build_ram(ns.base,batches)
+    if ns.previous is not None:
+        sealed_db(ns.previous,ns.previous_sha256)
+        a=sqlite3.connect(ns.previous.resolve().as_uri()+"?mode=ro&immutable=1",uri=True)
+        a.execute("PRAGMA query_only=ON");report=verificar_anterior(d,a,ns.previous_sha256);a.close()
+        sealed_db(ns.previous,ns.previous_sha256)
+    if ns.output:report=write_private(d,ns.output)
+    print(serial(report))
+    d.close()
+if __name__=="__main__":
+    try:main()
+    except (Exception,KeyboardInterrupt):
+        # Não divulgar argv, caminhos, dados, SQL ou traceback no canal CLI.
+        print("materializacao_recusada",file=sys.stderr)
+        sys.exit(1)
