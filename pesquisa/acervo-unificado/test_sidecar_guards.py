@@ -126,7 +126,7 @@ class GuardTests(unittest.TestCase):
                 with self.assertRaisesRegex(M.Refusa,"pino_tamanho"):M.preflight_cli(ns([[q,big]]))
                 with patch.object(M,"hashfile",side_effect=AssertionError("invalid args precede even base hash")):
                     with self.assertRaisesRegex(M.Refusa,"lotes_args"):M.preflight_cli(ns([[q]]))
-                    with self.assertRaisesRegex(M.Refusa,"lotes_args"):M.preflight_cli(ns([[q,a]]*6))
+                    with self.assertRaisesRegex(M.Refusa,"lotes_args"):M.preflight_cli(ns([[q,a]]*9))
                     git=root/".git";git.mkdir();(git/"HEAD").write_text("synthetic")
                     with self.assertRaisesRegex(M.Refusa,"destino_git"):M.preflight_cli(ns([[q,a]],out))
                 self.assertFalse(out.exists())
@@ -353,5 +353,122 @@ class GuardTests(unittest.TestCase):
             for partial in (batches[:-1],batches[:5]+batches[6:],batches[1:],batches+[batches[-1]]):
                 with self.assertRaisesRegex(M.Refusa,"geracao102_requer_anterior72"):M.validar_geracao_cli(partial,prior)
                 with self.assertRaisesRegex(M.Refusa,"geracao102_requer_7_lotes"):M.build_ram(None,partial)
+
+
+    def test_c251_25_new_shapes_and_visual_absence_synthetic(self):
+        import copy
+        def para(t="synthetic paragraph"):return {"tipo":"paragrafo","texto":t}
+        def form(t):return {"tipo":"formula_textual","texto":t,"origem":"literal_visual_sem_texto_nativo"}
+        def fig(pos,label):return {"tipo":"diagrama","descricao":"synthetic "+label,
+            "inserir_apos_bloco":pos,"origem":"recorte_visual_original_conferido","rotulos_nativos_incorporados":[label]}
+        def item(pos,blocks,g=None,alts=None,norm=None,ins=None):
+            norm=norm or [];ins=ins or []
+            return {"id":M.C251_25_CADERNO+"-q%02d"%pos,"caderno_id":M.C251_25_CADERNO,"posicao":pos,
+                "modo":"notacao_visual_conferida" if norm or ins else "texto_nativo_cotejado_visual",
+                "normalizacoes_visuais":norm,"insercoes_visuais_literal":ins,
+                "estrutura":{"blocos_enunciado":blocks,"alternativas":alts or [
+                    {"rotulo":a,"texto":"synthetic "+a} for a in "ABCDE"],"figura":g}}
+        table={"tipo":"tabela_textual_agrupada","cabecalhos":["","alpha","beta"],
+               "grupos":[{"titulo":"group 1","cabecalhos_impressos":True,"linhas":[["row 1","a","b"],["row 2","c","d"]]},
+                         {"titulo":"group 2","cabecalhos_impressos":False,"linhas":[["row 1","e","f"],["row 2","g","h"]]}]}
+        x=item(3,[para(),table,para(),para()])
+        self.assertEqual(M.check_c251_25_payload(x)[0],"tabela_textual_agrupada")
+        bad=copy.deepcopy(x);bad["estrutura"]["blocos_enunciado"][1]["cabecalhos"][0]="inferred"
+        with self.assertRaisesRegex(M.Refusa,"c251_25_canto_ausente"):M.check_c251_25_payload(bad)
+        bad=copy.deepcopy(x);bad["estrutura"]["blocos_enunciado"][1]["grupos"][1]["cabecalhos_impressos"]=True
+        with self.assertRaisesRegex(M.Refusa,"c251_25_header_grupo"):M.check_c251_25_payload(bad)
+        seq={"tipo":"diagramas_em_sequencia","elementos":[fig(1,"first"),fig(2,"second")]}
+        x=item(6,[para(),para(),para()],seq)
+        self.assertEqual(M.check_c251_25_payload(x)[0],"diagramas_em_sequencia")
+        bad=copy.deepcopy(x);bad["estrutura"]["figura"]["elementos"].reverse()
+        with self.assertRaisesRegex(M.Refusa,"c251_25_figura_pos"):M.check_c251_25_payload(bad)
+        bad=copy.deepcopy(x);bad["estrutura"]["figura"]["elementos"].pop()
+        with self.assertRaisesRegex(M.Refusa,"c251_25_figuras_sequencia"):M.check_c251_25_payload(bad)
+        norm=[{"campo":"enunciado","nativo":"z2","visual":"z²"},{"campo":"enunciado","nativo":"w0","visual":"w₀"}]
+        ins=[{"campo":"enunciado","local":"bloco_2","visual":"synthetic F(z)","nativo_ausente":True},
+             {"campo":"enunciado","local":"bloco_5","visual":"synthetic G(w)","nativo_ausente":True}]
+        db=sqlite3.connect(":memory:")
+        try:
+            db.execute("CREATE TABLE raw_provao__questao(id TEXT PRIMARY KEY,texto TEXT)")
+            x=item(9,[para("synthetic z²"),form("synthetic F(z)"),para("synthetic w₀"),para(),form("synthetic G(w)"),para()],norm=norm,ins=ins)
+            db.execute("INSERT INTO raw_provao__questao VALUES(?,?)",(x["id"],"synthetic z2 w0"))
+            scope,fields,formula=M.check_c251_25_payload(x)
+            self.assertEqual(scope,"formula_visual_qa_focal")
+            self.assertEqual(M.check_c251_25_evidencia(db,x,fields,formula),(norm,ins))
+            bad=copy.deepcopy(x);bad["insercoes_visuais_literal"][0]["nativo_ausente"]=False
+            with self.assertRaisesRegex(M.Refusa,"c251_25_insercao_vinculo"):M.check_c251_25_evidencia(db,bad,fields,formula)
+            db.execute("UPDATE raw_provao__questao SET texto=texto||' synthetic F(z)' WHERE id=?",(x["id"],))
+            with self.assertRaisesRegex(M.Refusa,"c251_25_insercao_presente_nativo"):M.check_c251_25_evidencia(db,x,fields,formula)
+            alts=[{"rotulo":l,"texto":"synthetic value "+l} for l in "ABCDE"]
+            ins2=[{"campo":"alternativa_"+a["rotulo"],"local":"opcao_"+a["rotulo"],
+                   "visual":a["texto"],"nativo_ausente":True} for a in alts]
+            x=item(17,[para("synthetic z² w₀"),para()],fig(1,"synthetic label"),alts,norm,ins2)
+            blank="synthetic z2 w0\n"+"".join("("+l+")\t\n" for l in "ABCDE")
+            self.assertEqual(M.native_options_empty(blank),1)
+            db.execute("INSERT INTO raw_provao__questao VALUES(?,?)",(x["id"],blank))
+            scope,fields,formula=M.check_c251_25_payload(x)
+            self.assertEqual(scope,"diagrama_e_opcoes_visuais_literais")
+            self.assertEqual(M.check_c251_25_evidencia(db,x,fields,formula),(norm,ins2))
+            bad=copy.deepcopy(x);bad["insercoes_visuais_literal"][4]["visual"]="other"
+            with self.assertRaisesRegex(M.Refusa,"c251_25_insercao_vinculo"):M.check_c251_25_evidencia(db,bad,fields,formula)
+            db.execute("UPDATE raw_provao__questao SET texto=texto||'native option' WHERE id=?",(x["id"],))
+            with self.assertRaisesRegex(M.Refusa,"c251_25_opcoes_nativas_presentes"):M.check_c251_25_evidencia(db,x,fields,formula)
+        finally:db.close()
+
+    def test_enem_final_disjunction_and_meta_only_synthetic(self):
+        sizes=((5,5),(11,23),(12,29),(15,15),(15,18),(15,30),(2,94))
+        def fixture(which):
+            aa=[]
+            for i,(g,r) in enumerate(sizes):
+                aa.append({"schema":"prepara-enem-v23-acessibilidade-textual-candidatas-mt/1",
+                    "ocorrencias":[{"id":f"enem-synthetic-{i}-go-{j}"} for j in range(g)],
+                    "retidas_na_triagem_nova":[{"id":f"enem-synthetic-{i}-ret-{j}"} for j in range(r)]})
+            if which=="new_old":aa[6]["ocorrencias"][0]["id"]=aa[0]["retidas_na_triagem_nova"][0]["id"]
+            if which=="old_overlap":aa[1]["retidas_na_triagem_nova"][0]["id"]=aa[0]["retidas_na_triagem_nova"][0]["id"]
+            if which=="internal":aa[6]["retidas_na_triagem_nova"][0]["id"]=aa[6]["ocorrencias"][0]["id"]
+            for j,v in enumerate(aa[6]["retidas_na_triagem_nova"]):
+                v.update(triagem="somente_metadados_sem_abrir_recorte" if j<71 else "recorte_privado_visual_sem_transcricao",
+                         estado="retida_triagem_nova_sem_transcricao",transcrita=False)
+            if which=="metadata_promoted":aa[6]["retidas_na_triagem_nova"][0]["triagem"]="recorte_privado_visual_sem_transcricao"
+            if which=="retida_transcrita":aa[6]["retidas_na_triagem_nova"][0]["transcrita"]=True
+            ab=[M.serial(o).encode() for o in aa[:6]];hs=[M.sha(b) for b in ab]
+            old=tuple((hs[i],*sizes[i]) for i in range(6));aa[6]["lote"]=7
+            aa[6]["base"]={"lote%d_sha256"%(i+1):h for i,h in enumerate(hs)}
+            aa[6]["controles"]={"triadas":96,"candidatas_literais":2,"retidas_nesta_triagem":94,
+                "anterior_exclusao_73_candidatas_120_retidas":193,"intersecao_com_anteriores":0,
+                "reservas":0,"contextos_adicionais":0,"triadas_visual":25,"triadas_somente_metadados":71,
+                "retidas_visual":23,"retidas_somente_metadados":71,"restantes_metadata_nao_triadas":0}
+            if which=="base":aa[6]["base"]["lote1_sha256"]="0"*64
+            ab.append(M.serial(aa[6]).encode());hs.append(M.sha(ab[-1]))
+            dq={"anterior":[{"sha256":h,"go":g,"retidas":r} for h,g,r in old],"ids_anteriores_unicos":193,
+                "go_anteriores":73,"retidas_anteriores":120,"ids_novos_unicos":96,"candidatas_novas":2,
+                "retidas_novas":94,"intersecao":1 if which=="ledger" else 0,
+                "retidas_visual_declarado_autor":23,"retidas_somente_metadados_declarado_autor":71}
+            qb=M.serial({"disjuncao":dq,"rows":[{"id":x["id"]} for x in aa[6]["ocorrencias"]]}).encode()
+            batches=[(b"synthetic early"+str(i).encode(),[ab[i]]) for i in range(6)]+[(qb,[ab[-1]])]
+            return batches,dict(lote=M.sha(qb),autor=hs[-1],anteriores=old,novo_c=2,novo_r=94,numero=7,prefix="qa10")
+        for name,code in (("good",None),("new_old","qa10_disjuncao"),("old_overlap","qa10_anteriores_sobrepostos"),
+                          ("internal","qa10_triagem_particao"),("ledger","qa10_ledger_disjuncao"),
+                          ("base","qa10_autor_disjuncao"),("metadata_promoted","qa10_triagem_visual_meta"),
+                          ("retida_transcrita","qa10_triagem_visual_meta")):
+            b,kw=fixture(name)
+            if code is None:
+                M.verificar_disjuncao_enem_final(b,**kw)
+                with self.assertRaisesRegex(M.Refusa,"qa10_autores_anteriores"):M.verificar_disjuncao_enem_final(b[1:],**kw)
+            else:
+                with self.assertRaisesRegex(M.Refusa,code):M.verificar_disjuncao_enem_final(b,**kw)
+
+    def test_generation131_all_three_batches_and_exact_previous_synthetic(self):
+        qas=[b"synthetic qa"+str(i).encode() for i in range(10)];hs=[M.sha(b) for b in qas];prior="d"*64
+        batches=[(b,[]) for b in qas]
+        const={"LOTE"+str(i+1):h for i,h in enumerate(hs)}
+        const.update({"LOTES_131":set(hs),"LOTES_102":set(hs[:7]),"ACESSIBILIDADE_102_SHA":prior})
+        with patch.multiple(M,**const),patch.object(M,"abrir_base",side_effect=AssertionError("no base read")):
+            M.validar_geracao_cli(batches,prior)
+            for bad in (None,"0"*64):
+                with self.assertRaisesRegex(M.Refusa,"geracao131_requer_anterior102"):M.validar_geracao_cli(batches,bad)
+            for partial in (batches[:7]+batches[8:],batches[:8]+batches[9:],batches[:-1],batches[1:],batches+[batches[-1]]):
+                with self.assertRaisesRegex(M.Refusa,"geracao131_requer_anterior102"):M.validar_geracao_cli(partial,prior)
+                with self.assertRaisesRegex(M.Refusa,"geracao131_requer_10_lotes"):M.build_ram(None,partial)
 
 if __name__=="__main__":unittest.main()

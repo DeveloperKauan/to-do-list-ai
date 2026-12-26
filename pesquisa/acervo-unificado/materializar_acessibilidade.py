@@ -41,6 +41,18 @@ AUTOR7 = "34e205471cebb6f1dff174cd2d411f46d045b2940c3495aec13255c4fbbd6896"
 ACESSIBILIDADE_72_SHA = "7632bf0671be03953ad1fe0946ed45de725e184a3c7160639ff9f939b13d7549"
 ENEM_ANTERIORES_LOTE5 = ENEM_ANTERIORES_LOTE4+((AUTOR5,15,15),)
 LOTES_102 = {LOTE1,LOTE2,LOTE3,LOTE4,LOTE5,LOTE6,LOTE7}
+LOTE8 = "850a3e2666fabd0c865b40893992bcf678a9e037c33f5376777689e3f4a3f580"
+AUTOR8 = "8f5f9c925b12534d638c0a399d396b42fde13cf6b4be89f9ab1938e841b5f063"
+C251_25_CADERNO = "provao-sp-2025-seed2503-serie2-principal-v1-d2-c251"
+C251_25_POSICOES = (1,2,3,4,6,7,8,9,12,16,17,18)
+LOTE9 = "b5a0ec53bcd85bd83ee99a2b38205b7e1f677a84eea3d8fe6c08b41fd46c7802"
+AUTOR9 = "824711fb86397c898ee3a680219235c49edcd7e5537e7bb8836d6b5da6a53daa"
+LOTE10 = "079b637689532d4c297418fe641eeaea03d659aab7b68567c5ff96b7299f4712"
+AUTOR10 = "c18f7b89190d306ff87aa3c5b89d2f29212590aed659908f9f697e0bf6763a0e"
+ACESSIBILIDADE_102_SHA = "1eeaa7b600afb92460d5ae9ae3f571e996602d1fea97c916ddc54a7cc2377f4d"
+ENEM_ANTERIORES_LOTE6 = ENEM_ANTERIORES_LOTE5+((AUTOR7,15,18),)
+ENEM_ANTERIORES_LOTE7 = ENEM_ANTERIORES_LOTE6+((AUTOR9,15,30),)
+LOTES_131 = LOTES_102|{LOTE8,LOTE9,LOTE10}
 PIN_SHA = {
     LOTE1: (14, {
         "6495b98787dde2838dd5a86daa09c4e733e9a7418c305bc1143990a115527ab8",
@@ -149,14 +161,14 @@ def read_pin(p):
         exigir(stat_ident(after)==stat_ident(st),"pino_mudou")
     return b
 def preflight_cli(ns):
-    # Slots conhecidos: QA14+3 autores, QA21+2 e cinco QA de autor único. O SHA do
+    # Slots conhecidos: QA14+3 autores, QA21+2 e oito QA de autor único. O SHA do
     # lote/autor ainda é exigido pelo adapter; a forma/quantidade e destino
     # são validados ANTES de ler qualquer conteúdo de candidato.
     exigir((ns.previous is None)==(ns.previous_sha256 is None),"anterior_parametros")
     sizes=[len(a) for a in ns.batch]
     counts=collections.Counter(sizes)
-    exigir(1<=len(sizes)<=7 and all(n in (2,3,4) for n in sizes) and
-           counts[2]<=5 and counts[3]<=1 and counts[4]<=1,"lotes_args")
+    exigir(1<=len(sizes)<=10 and all(n in (2,3,4) for n in sizes) and
+           counts[2]<=8 and counts[3]<=1 and counts[4]<=1,"lotes_args")
     if ns.output is not None:validar_destino(ns.output)
     ns.base,bst=sealed_db(ns.base,BASE_SHA,BASE_BYTES)
     seen={(bst.st_dev,bst.st_ino)}
@@ -379,6 +391,126 @@ def cas_c161_26(x,r,raw,escopo):
     exigir(serial(back)==raw,"c161_26_cas_outros_campos")
     return payload,{"campo":corr["field"],"pre_campo_sha256":field_pre,"post_campo_sha256":field_post,
                     "pre_estrutura_sha256":pre_sha,"post_estrutura_sha256":post_sha}
+def check_c251_25_payload(x):
+    # Novos formatos somente no caderno/id indicado pelo pino deste lote.
+    # Não flexibilizar o parser antigo nem inferir texto de área não inspecionada.
+    pos=x["posicao"];p=x["estrutura"]
+    exigir(x["caderno_id"]==C251_25_CADERNO and pos in C251_25_POSICOES and
+           x["id"]==C251_25_CADERNO+"-q%02d"%pos,"c251_25_identidade")
+    shape(p,("blocos_enunciado","alternativas","figura"))
+    seq={1:("paragrafo",)*2,2:("paragrafo",)*2,3:("paragrafo","tabela_textual_agrupada","paragrafo","paragrafo"),
+         4:("paragrafo",)*2,6:("paragrafo",)*3,7:("paragrafo",)*3,
+         8:("paragrafo","paragrafo","tabela_textual","paragrafo","paragrafo"),
+         9:("paragrafo","formula_textual","paragrafo","paragrafo","formula_textual","paragrafo"),
+         12:("paragrafo",)*3,16:("paragrafo",)*3,17:("paragrafo",)*2,18:("paragrafo",)*4}
+    blocks=p["blocos_enunciado"]
+    exigir(type(blocks) is list and tuple(b.get("tipo") for b in blocks)==seq[pos],"c251_25_blocos")
+    stem=[];formula={}
+    def cells(rows,ncol,nrow):
+        exigir(type(rows) is list and len(rows)==nrow,"c251_25_tabela_linhas")
+        for row in rows:
+            exigir(type(row) is list and len(row)==ncol,"c251_25_tabela_colunas")
+            for v in row:textsafe(v,200)
+        exigir(len({tuple(row) for row in rows})==nrow,"c251_25_tabela_repetida")
+        stem.extend(v for row in rows for v in row)
+    for idx,b in enumerate(blocks,1):
+        t=b["tipo"]
+        if t=="paragrafo":
+            shape(b,("tipo","texto"));stem.append(textsafe(b["texto"]))
+        elif t=="formula_textual":
+            shape(b,("tipo","texto","origem"))
+            exigir(pos==9 and idx in (2,5) and b["origem"]=="literal_visual_sem_texto_nativo","c251_25_formula_escopo")
+            formula["bloco_"+str(idx)]=textsafe(b["texto"],300)
+        elif t=="tabela_textual_agrupada":
+            shape(b,("tipo","cabecalhos","grupos"));heads=b["cabecalhos"];groups=b["grupos"]
+            exigir(pos==3 and type(heads) is list and len(heads)==3 and heads[0]=="" and type(heads[0]) is str and
+                   len(set(textsafe(v,200) for v in heads[1:]))==2,"c251_25_canto_ausente")
+            exigir(type(groups) is list and len(groups)==2,"c251_25_tabela_grupos")
+            stem.extend(heads)
+            for i,g in enumerate(groups):
+                shape(g,("titulo","cabecalhos_impressos","linhas"))
+                exigir(g["cabecalhos_impressos"] is (i==0),"c251_25_header_grupo")
+                stem.append(textsafe(g["titulo"],200));cells(g["linhas"],3,2)
+            exigir(groups[0]["titulo"]!=groups[1]["titulo"] and
+                   [r[0] for r in groups[0]["linhas"]]==[r[0] for r in groups[1]["linhas"]],"c251_25_grupos_distintos")
+        elif t=="tabela_textual":
+            shape(b,("tipo","cabecalhos","linhas"));heads=b["cabecalhos"]
+            exigir(pos==8 and type(heads) is list and len(heads)==2 and len(set(textsafe(v,200) for v in heads))==2,
+                   "c251_25_tabela_header")
+            stem.extend(heads);cells(b["linhas"],2,5)
+        else:raise Refusa("c251_25_tipo_bloco")
+    alt=p["alternativas"]
+    exigir(type(alt) is list and len(alt)==5,"c251_25_alternativas")
+    for l,a in zip("ABCDE",alt):
+        shape(a,("rotulo","texto"));exigir(a["rotulo"]==l,"c251_25_ordem");textsafe(a["texto"])
+    exigir(len({a["texto"] for a in alt})==5,"c251_25_alternativas_repetidas")
+    g=p["figura"];figpos={6:(1,2),7:(1,),12:(1,),16:(2,),17:(1,),18:(2,)}
+    if pos in figpos:
+        if pos==6:
+            shape(g,("tipo","elementos"));exigir(g["tipo"]=="diagramas_em_sequencia" and
+                  type(g["elementos"]) is list and len(g["elementos"])==2,"c251_25_figuras_sequencia")
+            gs=g["elementos"]
+        else:gs=[g]
+        for f,idx in zip(gs,figpos[pos]):
+            shape(f,("tipo","descricao","inserir_apos_bloco","origem","rotulos_nativos_incorporados"))
+            exigir(f["tipo"]=="diagrama" and f["origem"]=="recorte_visual_original_conferido" and
+                   type(f["inserir_apos_bloco"]) is int and f["inserir_apos_bloco"]==idx and
+                   type(f["rotulos_nativos_incorporados"]) is list,"c251_25_figura_pos")
+            desc=textsafe(f["descricao"]);stem.append(desc)
+            for label in f["rotulos_nativos_incorporados"]:
+                exigir(textsafe(label) in desc,"c251_25_rotulo_visual");stem.append(label)
+    else:exigir(g is None,"c251_25_figura_indevida")
+    scope={3:"tabela_textual_agrupada",6:"diagramas_em_sequencia",8:"tabela_textual",
+           9:"formula_visual_qa_focal",17:"diagrama_e_opcoes_visuais_literais"}.get(pos,
+           "diagrama_descrita" if pos in figpos else "sem_figura")
+    fields={"enunciado":" ".join(stem),**{"alternativa_"+a["rotulo"]:a["texto"] for a in alt}}
+    return scope,fields,formula
+
+def native_options_empty(t):
+    # Apenas classificação de ausência do texto de opção; não retornar texto
+    # nativo ou opção. Q17 tem somente os cinco marcadores do PDF original.
+    if type(t) is not str:return 0
+    parts=re.split(r"(?m)^\(([A-E])\)[\t ]*",t)
+    return int(len(parts)==11 and parts[1::2]==list("ABCDE") and all(not a.strip() for a in parts[2::2]))
+
+def check_c251_25_evidencia(c,x,fields,formula):
+    pos=x["posicao"];norm=x["normalizacoes_visuais"];ins=x["insercoes_visuais_literal"]
+    expectnorm={7:1,9:2,12:1,17:2}.get(pos,0)
+    expectins={9:2,17:5}.get(pos,0)
+    exigir(type(norm) is list and len(norm)==expectnorm and type(ins) is list and len(ins)==expectins,
+           "c251_25_evidencia_count")
+    seen=set()
+    for v in norm:
+        shape(v,("campo","nativo","visual"))
+        fld=v["campo"];a=textsafe(v["nativo"],300);b=textsafe(v["visual"],300)
+        exigir(fld=="enunciado" and a!=b and b in fields[fld] and (fld,a,b) not in seen,"c251_25_normalizacao_span")
+        exigir(one(c,"SELECT instr(texto,?)>0 FROM raw_provao__questao WHERE id=?",(a,x["id"]))[0]==1,
+               "c251_25_normalizacao_nativo")
+        seen.add((fld,a,b))
+    expected={}
+    if pos==9:
+        exigir(set(formula)=={"bloco_2","bloco_5"},"c251_25_formula_escopo")
+        expected={k:("enunciado",v) for k,v in formula.items()}
+    elif pos==17:
+        exigir(not formula,"c251_25_formula_indevida")
+        expected={"opcao_"+l:("alternativa_"+l,fields["alternativa_"+l]) for l in "ABCDE"}
+        c.create_function("native_options_empty",1,native_options_empty)
+        exigir(one(c,"SELECT native_options_empty(texto) FROM raw_provao__questao WHERE id=?",(x["id"],))[0]==1,
+               "c251_25_opcoes_nativas_presentes")
+    else:exigir(not formula,"c251_25_formula_indevida")
+    seen=set()
+    for v in ins:
+        shape(v,("campo","local","visual","nativo_ausente"));loc=v["local"];visual=textsafe(v["visual"],300)
+        exigir(loc in expected and loc not in seen and v["nativo_ausente"] is True and
+               (v["campo"],visual)==expected[loc],"c251_25_insercao_vinculo")
+        # Confere ausência do literal (QA de pin separada confirma que a
+        # expressão, não apenas o Unicode, falta no nativo).
+        exigir(one(c,"SELECT instr(texto,?)=0 FROM raw_provao__questao WHERE id=?",(visual,x["id"]))[0]==1,
+               "c251_25_insercao_presente_nativo")
+        seen.add(loc)
+    exigir(seen==set(expected) and x["modo"]==("notacao_visual_conferida" if norm or ins else "texto_nativo_cotejado_visual"),
+           "c251_25_modo")
+    return norm,ins
 def check_en_payload(x):
     en=textsafe(x["enunciado"]);opts=x["alternativas"]
     exigir(type(opts) is list and len(opts)==5,"alternativas_count")
@@ -396,8 +528,8 @@ def check_en_payload(x):
     for literal in o.get("variaveis_italicas_na_fonte",[]):textsafe(literal,30)
     if "credito_literal" in o:exigir(textsafe(o["credito_literal"]) in en,"credito_nao_literal")
     return {"enunciado":en,"alternativas":opts,"estrutura_editorial":o}
-def pv(c,author,x,r,c161=False,c161_26=False):
-    exigir(not (c161 and c161_26),"lote_provao_ambiguo")
+def pv(c,author,x,r,c161=False,c161_26=False,c251_25=False):
+    exigir(sum(bool(v) for v in (c161,c161_26,c251_25))<=1,"lote_provao_ambiguo")
     id=x["id"];o=target(c,id,"provao",x["caderno_id"],x["posicao"],x["pagina_pdf"])
     assert_all_zero_context(o)
     exigir(o["tipo_conteudo"]=="recorte_integral_texto_auxiliar" and o["tem_opcoes_texto"]==0,"tipo_provao")
@@ -423,8 +555,15 @@ def pv(c,author,x,r,c161=False,c161_26=False):
         exigir(x["caderno_id"]==C161_26_CADERNO and x["posicao"] in C161_26_POSICOES and
                x["unificado"]["preimage_concordante"] is True and
                x["unificado"]["asset_blob_sha256"]==z[5] and x["unificado"]["asset_blob_bytes"]==z[7],"c161_26_asset_preimage")
-    n,escopo=check_pv_payload(x["estrutura"],allow_table=c161,
-                             c161_26_pos=x["posicao"] if c161_26 else None)
+    if c251_25:
+        exigir(x["caderno_id"]==C251_25_CADERNO and x["posicao"] in C251_25_POSICOES and
+               x["unificado"]["preimage_concordante"] is True and
+               x["unificado"]["asset_blob_sha256"]==z[5] and x["unificado"]["asset_blob_bytes"]==z[7],
+               "c251_25_asset_preimage")
+        escopo,fields,formula=check_c251_25_payload(x);n=0
+    else:
+        n,escopo=check_pv_payload(x["estrutura"],allow_table=c161,
+                                 c161_26_pos=x["posicao"] if c161_26 else None)
     modo=x.get("modo","texto_nativo_cotejado_visual")
     if c161:
         changes=check_c161_normalizacoes(x,x["estrutura"],escopo)
@@ -432,6 +571,10 @@ def pv(c,author,x,r,c161=False,c161_26=False):
     elif c161_26:
         changes=check_c161_26_normalizacoes(c,x,x["estrutura"],escopo)
         exigir(n==0 and r["mode"]==modo,"modo_c161_26")
+    elif c251_25:
+        changes,insertions=check_c251_25_evidencia(c,x,fields,formula)
+        exigir(r["mode"]==modo and r["parecer"]=="GO_SIDECAR_PRIVADO" and "correction" not in r and
+               x["qa"]["correcao_ou_chave_nao_consultada"] is True,"c251_25_qa_literal")
     else:
         exigir((modo=="notacao_visual_conferida" and n>0 and r.get("mode")==modo) or
                (modo=="texto_nativo_cotejado_visual" and n==0 and r.get("mode",modo)==modo),"modo_provao")
@@ -472,6 +615,11 @@ def pv(c,author,x,r,c161=False,c161_26=False):
             check_pv_payload(payload,c161_26_pos=x["posicao"])
             check_c161_26_normalizacoes(c,x,payload,escopo)
             preimage["correcao_qa_cas"]=correction
+    elif c251_25:
+        preimage["evidencia_normalizacoes_visuais"]=changes
+        preimage["evidencia_insercoes_visuais_literal"]=insertions
+        preimage["qa_escopo_visual"]={"inspecao":"parcial_focal_formulas" if x["posicao"]==9 else "recorte_integral",
+                                   "acessibilidade_integral_atestada":False}
     for k in ("qa_independente","qa_humana","direitos_componentes","acessibilidade_integral","publicado","treino_ativo","pontuavel","folha_definitiva"):
         exigir(x["qa"].get(k) is False,"gate_autor")
     evidence={"asset_id":x["asset_id"],"papel":"recorte_integral","pagina_pdf":x["pagina_pdf"],"rect":x["rect_points"],"prova_sha256":z[10],"folha_sha256":z[11],"asset_sha256":z[5],"asset_bytes":z[7],"texto_nativo_sha256":z[0]}
@@ -756,6 +904,111 @@ def verificar_disjuncao_lote7(batches):
            (controls["triadas"],controls["candidatas_literais"],controls["retidas_nesta_triagem"],
             controls["anterior_exclusao_43_go_72_retidas"],controls["intersecao_com_anteriores"],
             controls["reservas"],controls["contextos_adicionais"])==(33,15,18,115,0,0,0),"qa7_autor_disjuncao")
+def verify_lote8(c,qa,authors_bytes):
+    exigir(qa.get("schema")=="prepara.qa.independente.normalizacao_privada/1" and
+           qa["input"]["sha256"]==AUTOR8 and len(authors_bytes)==1 and sha(authors_bytes[0])==AUTOR8 and
+           len(authors_bytes[0])==qa["input"]["bytes"]==44444 and len(qa["rows"])==12,"c251_25_qa_pin")
+    gates=dict(qa["gates"]);exigir(gates.pop("qa_redacao_transcricao_independente") is True,"c251_25_qa_transcricao")
+    false_dict(gates);z=qa["results"];native=z["normalizedNative"];vis=z["visualInspections"]
+    exigir(z["total"]==z["go_exact_original"]==12 and
+           z["hold_original"]==z["go_after_exact_cas_proposed"]==z["failed_hash_or_metadata"]==
+           z["visual_corrections"]==z["applied"]==z["released"]==z["priorReservesReopened"]==0 and z["controls"]==168 and
+           (native["body"],native["optionsNative"],native["exactNative"],native["visualOnlyOptions"],
+            native["visualOnlyFormulas"],native["visualOnlyExact"],native["normalizacoesDeclaradas"])==(12,55,67,5,2,7,6) and
+           vis=={"integralRecorte":11,"parcialSuficienteEscopoFormula":1,"partialId":C251_25_CADERNO+"-q09"} and
+           z["prior_sidecar"]=={"sha256":ACESSIBILIDADE_102_SHA,"representacoes":102,"new_ids_absent":12} and
+           z["indice_presence_only"]["checked"] is False,"c251_25_qa_result")
+    a=parse(authors_bytes[0]);exigir(a["schema"]=="prepara.provao.sidecar_transcricao_acessivel_privada/1" and
+           a["unificado_base_sha256"]==BASE_SHA and a["sidecar_anterior_sha256"]==ACESSIBILIDADE_102_SHA and
+           a["n"]==len(a["rows"])==12,"c251_25_autor")
+    meta=a["origem_didatica"]
+    exigir(meta["autor_sha256"]=="8f2e5da21f345489b9ea28e7c7c4a50a4c573ac3a8f1da24c97f7b18266aa9e4" and
+           meta["qa_sha256"]=="68bf144cabbac3532a6c1f8008bef0f7eb3a2cde2a55081604c354b835f36cde" and
+           meta["posicoes_autorizadas"]==[1,2,3,4,6,7,8,9,11,12,16,17,18] and
+           meta["qa_transcricao_distinta"] is True and meta["nenhum_valor_erro_comum_lido"] is True and
+           meta["qa_erro_comum_nao_atesta_transcricao"] is True,"c251_25_origem_separada")
+    source={x["id"]:x for x in a["rows"]};expect={C251_25_CADERNO+"-q%02d"%i for i in C251_25_POSICOES}
+    exigir(set(source)==expect and len(source)==len(a["rows"]),"c251_25_cobertura_autor")
+    seen=set();accepted=[]
+    for r in qa["rows"]:
+        id=r["id"];exigir(id in source and id not in seen,"c251_25_id_qa");seen.add(id)
+        exigir(type(r["checks"]) is dict and len(r["checks"])==14 and all(v is True for v in r["checks"].values()) and
+               r["parecer"]=="GO_SIDECAR_PRIVADO" and "correction" not in r,"c251_25_qa_falhou")
+        o,t,mode,scope,payload,pre,ev=pv(c,a,source[id],r,c251_25=True)
+        accepted.append((o,t,mode,scope,payload,pre,ev,AUTOR8,LOTE8))
+    exigir(seen==expect and len(accepted)==12,"c251_25_cobertura_qa")
+    return LOTE8,[AUTOR8],accepted
+
+def verify_lote9(c,qa,authors_bytes):
+    cov=qa["coverage"]
+    exigir(cov["nominais"]==cov["go"]==cov["folha_meta_sha_exato"]==cov["crops_sha_igual"]==
+           cov["preimage_sql_null_dupla"]==cov["prova_meta_sha_exato"]==15 and
+           cov["postimage_hashes"]==30 and cov["opcoes_visuais"]==75 and
+           cov["hold"]==cov["correcoes"]==cov["aplicadas"]==0 and cov["retidas_nesta_triagem_intocadas"]==30,
+           "qa9_cobertura")
+    return verify_enem_literal(c,qa,authors_bytes,lote_sha=LOTE9,autor_sha=AUTOR9,
+        schema="prepara.enem-v23.mt-acessibilidade-textual-qa-lote6.v1",numero=15,prefix="qa9")
+
+def verify_lote10(c,qa,authors_bytes):
+    cov=qa["coverage"]
+    exigir(cov["nominais"]==cov["go"]==cov["folha_meta_sha_exato"]==cov["crops_sha_igual"]==
+           cov["preimage_sql_null_dupla"]==cov["prova_meta_sha_exato"]==2 and
+           cov["postimage_hashes"]==4 and cov["opcoes_visuais"]==10 and
+           cov["hold"]==cov["correcoes"]==cov["aplicadas"]==0 and cov["retidas_nesta_triagem_intocadas"]==94,
+           "qa10_cobertura")
+    exigir({r["id"] for r in qa["rows"]}=={"enem-2019-regular-nacional-d2-c7-azul-q142-comum",
+           "enem-2019-regular-nacional-d2-c7-azul-q173-comum"},"qa10_ids")
+    return verify_enem_literal(c,qa,authors_bytes,lote_sha=LOTE10,autor_sha=AUTOR10,
+        schema="prepara.enem-v23.mt-acessibilidade-textual-qa-lote7.v1",numero=2,prefix="qa10")
+
+def verificar_disjuncao_enem_final(batches,*,lote,autor,anteriores,novo_c,novo_r,numero,prefix):
+    # Apenas identidade e classificação metadata das triagens; não se lê
+    # conteúdo das retidas. 71 do último lote foram só triadas por metadata.
+    qrows=[parse(qb) for qb,_ in batches if sha(qb)==lote]
+    if not qrows:return
+    exigir(len(qrows)==1,prefix+"_duplicado");qa=qrows[0];d=qa["disjuncao"];autores={}
+    pins={v[0] for v in anteriores}|{autor}
+    for _,bs in batches:
+        for by in bs:
+            h=sha(by)
+            if h in pins:
+                exigir(h not in autores,prefix+"_autor_duplicado");autores[h]=parse(by)
+    exigir(set(autores)==pins,prefix+"_autores_anteriores")
+    def triagem(a,nc,nr):
+        exigir(a.get("schema")=="prepara-enem-v23-acessibilidade-textual-candidatas-mt/1",prefix+"_schema_autor")
+        cs=[v["id"] for v in a["ocorrencias"]];rs=[v["id"] for v in a["retidas_na_triagem_nova"]]
+        exigir(len(cs)==nc and len(rs)==nr and len(set(cs))==nc and len(set(rs))==nr and not set(cs)&set(rs),
+               prefix+"_triagem_particao")
+        exigir(all(type(i) is str and i.startswith("enem-") for i in cs+rs),prefix+"_id_triagem")
+        return set(cs),set(rs)
+    oldgo=set();oldret=set()
+    for h,nc,nr in anteriores:
+        g,r=triagem(autores[h],nc,nr);exigir(not (g|r)&(oldgo|oldret),prefix+"_anteriores_sobrepostos")
+        oldgo|=g;oldret|=r
+    newgo,newret=triagem(autores[autor],novo_c,novo_r)
+    gc=sum(v[1] for v in anteriores);gr=sum(v[2] for v in anteriores)
+    exigir((len(oldgo),len(oldret),len(oldgo|oldret),len(newgo|newret))==(gc,gr,gc+gr,novo_c+novo_r) and
+           not (newgo|newret)&(oldgo|oldret),prefix+"_disjuncao")
+    exigir({(v["sha256"],v["go"],v["retidas"]) for v in d["anterior"]}==set(anteriores) and
+           (d["ids_anteriores_unicos"],d["go_anteriores"],d["retidas_anteriores"],d["ids_novos_unicos"],
+            d["candidatas_novas"],d["retidas_novas"],d["intersecao"])==(gc+gr,gc,gr,novo_c+novo_r,novo_c,novo_r,0) and
+           {v["id"] for v in qa["rows"]}==newgo,prefix+"_ledger_disjuncao")
+    a=autores[autor];ctrl=a["controles"];key="anterior_exclusao_%d_candidatas_%d_retidas"%(gc,gr)
+    exigir(a["lote"]==numero and tuple(a["base"]["lote%d_sha256"%i] for i in range(1,numero))==
+           tuple(v[0] for v in anteriores) and
+           (ctrl["triadas"],ctrl["candidatas_literais"],ctrl["retidas_nesta_triagem"],ctrl[key],
+            ctrl["intersecao_com_anteriores"],ctrl["reservas"],ctrl["contextos_adicionais"])==
+           (novo_c+novo_r,novo_c,novo_r,gc+gr,0,0,0),prefix+"_autor_disjuncao")
+    if numero==7:
+        # Distinção entre recorte visto e exclusão decidida só por metadata.
+        ret=a["retidas_na_triagem_nova"];counts=collections.Counter(v["triagem"] for v in ret)
+        exigir(counts=={"somente_metadados_sem_abrir_recorte":71,"recorte_privado_visual_sem_transcricao":23} and
+               all(v["transcrita"] is False and v["estado"]=="retida_triagem_nova_sem_transcricao" for v in ret) and
+               (ctrl["triadas_visual"],ctrl["triadas_somente_metadados"],ctrl["retidas_visual"],
+                ctrl["retidas_somente_metadados"],ctrl["restantes_metadata_nao_triadas"])==(25,71,23,71,0) and
+               (d["retidas_visual_declarado_autor"],d["retidas_somente_metadados_declarado_autor"])==(23,71) and
+               len(oldgo|newgo)==75 and len(oldret|newret)==214 and len(oldgo|newgo|oldret|newret)==289,
+               prefix+"_triagem_visual_meta")
 def verify_batch(c,qa_bytes,authors_bytes):
     qsha=sha(qa_bytes);qa=parse(qa_bytes)
     if qsha==LOTE3:return verify_lote3(c,qa,authors_bytes)
@@ -763,6 +1016,9 @@ def verify_batch(c,qa_bytes,authors_bytes):
     if qsha==LOTE5:return verify_lote5(c,qa,authors_bytes)
     if qsha==LOTE6:return verify_lote6(c,qa,authors_bytes)
     if qsha==LOTE7:return verify_lote7(c,qa,authors_bytes)
+    if qsha==LOTE8:return verify_lote8(c,qa,authors_bytes)
+    if qsha==LOTE9:return verify_lote9(c,qa,authors_bytes)
+    if qsha==LOTE10:return verify_lote10(c,qa,authors_bytes)
     exigir(qa.get("schema")=="prepara.qa.independente.normalizacao_privada/1","schema_qa")
     false_dict(qa["gates"])
     expect_hash={x["sha"]:x["bytes"] for x in qa["inputs"]};exigir(len(expect_hash)==len(qa["inputs"]),"pino_duplicado")
@@ -837,7 +1093,11 @@ def verificar_anterior(novo,anterior,anterior_sha256):
     exigir(old is not None and tuple(old[:3])==(1,BASE_SHA,"revisao_acessibilidade_privada") and intmin(old[3],1),"anterior_base")
     before=verify_sidecar(anterior);after=verify_sidecar(novo)
     new_lots={r[0] for r in novo.execute("SELECT qa_sha256 FROM lote")}
-    if new_lots&{LOTE6,LOTE7}:
+    if new_lots&{LOTE8,LOTE9,LOTE10}:
+        exigir(anterior_sha256==ACESSIBILIDADE_102_SHA and old[3]==4 and before["representacoes"]==102 and
+               {r[0] for r in anterior.execute("SELECT qa_sha256 FROM lote")}==LOTES_102 and new_lots==LOTES_131 and
+               after["representacoes"]==131 and after["lotes"]==10,"geracao131_predecessor")
+    elif new_lots&{LOTE6,LOTE7}:
         exigir(anterior_sha256==ACESSIBILIDADE_72_SHA and old[3]==3 and before["representacoes"]==72 and
                {r[0] for r in anterior.execute("SELECT qa_sha256 FROM lote")}==LOTES_102-{LOTE6,LOTE7} and
                new_lots==LOTES_102 and after["representacoes"]==102 and after["lotes"]==7,
@@ -856,10 +1116,16 @@ def verificar_anterior(novo,anterior,anterior_sha256):
     return verify_sidecar(novo)
 def build_ram(base,batches):
     lots=[sha(qb) for qb,_ in batches]
-    if set(lots)&{LOTE6,LOTE7}:
+    if set(lots)&{LOTE8,LOTE9,LOTE10}:
+        exigir(len(lots)==10 and set(lots)==LOTES_131,"geracao131_requer_10_lotes")
+    elif set(lots)&{LOTE6,LOTE7}:
         exigir(len(lots)==7 and set(lots)==LOTES_102,"geracao102_requer_7_lotes")
     verificar_disjuncao_lote5(batches)
     verificar_disjuncao_lote7(batches)
+    verificar_disjuncao_enem_final(batches,lote=LOTE9,autor=AUTOR9,anteriores=ENEM_ANTERIORES_LOTE6,
+                                  novo_c=15,novo_r=30,numero=6,prefix="qa9")
+    verificar_disjuncao_enem_final(batches,lote=LOTE10,autor=AUTOR10,anteriores=ENEM_ANTERIORES_LOTE7,
+                                  novo_c=2,novo_r=94,numero=7,prefix="qa10")
     c=abrir_base(base);d=init()
     try:
         ids=set()
@@ -933,7 +1199,10 @@ class SafeArgumentParser(argparse.ArgumentParser):
         raise Refusa("argumentos_invalidos")
 def validar_geracao_cli(batches,previous_sha256):
     lotes=[sha(qb) for qb,_ in batches]
-    if set(lotes)&{LOTE6,LOTE7}:
+    if set(lotes)&{LOTE8,LOTE9,LOTE10}:
+        exigir(len(lotes)==10 and set(lotes)==LOTES_131 and previous_sha256==ACESSIBILIDADE_102_SHA,
+               "geracao131_requer_anterior102")
+    elif set(lotes)&{LOTE6,LOTE7}:
         exigir(len(lotes)==7 and set(lotes)==LOTES_102 and previous_sha256==ACESSIBILIDADE_72_SHA,
                "geracao102_requer_anterior72")
     elif LOTE5 in lotes:
