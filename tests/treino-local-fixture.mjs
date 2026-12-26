@@ -5,6 +5,7 @@ import {once} from 'node:events';
 import {criarApi} from '../servidor/api.mjs';
 import {abrirTentativasComTreinoEfemeras} from '../servidor/tentativas.mjs';
 import {prepararLote} from '../motor/integracao.mjs';
+import {proporBlocoTreino,revalidarPropostaTreino,verificarAberturaBloco} from '../motor/plano-inicio-treino.mjs';
 import {fonte} from './fonte-ficticia.mjs';
 
 const versaoLote='fixture-treino-local-v1';
@@ -23,12 +24,18 @@ const chave=({id,versao,ocorrencia})=>JSON.stringify([id,versao,ocorrencia]);
 const porRef=new Map(questoes.map(q=>[chave(q),q]));
 // "oficial" é APENAS o enum interno do contrato em teste. Não é
 // homologação de conteúdo real, nem licença ou gabarito de uma banca.
-const registros=questoes.map(q=>({id:q.id,ocorrencia:q.ocorrencia,versao:q.versao,
+const montarRegistros=qs=>qs.map(q=>({id:q.id,ocorrencia:q.ocorrencia,versao:q.versao,
  numero:q.id.at(-1),caderno:'FIXTURE',dia:1,prova:q.prova,edicao:2026,anoAplicacao:2026,
  tipo:'objetiva',origem:'FIXTURE',permissao:'metadados',publicado:true,
  classificacao:'revisada',trilhas:[trilha],correcao:'oficial',gabarito:q.correta,
  fonteCorrecao:'https://example.invalid/fixture',resolucao:'revisada',
  solucao:'Explicação sintética não entregue neste recorte',segundos:q.segundos}));
+const registros=montarRegistros(questoes);
+// Ocorrências distintas, exclusivamente para a nova bancada planejada.
+// Os nomes das provas são enums do contrato e não origem das questões.
+const questoesPlanejadas=Object.freeze([questoes[0],questoes[1],questoes[3]].map((q,i)=>Object.freeze({...q,
+ id:'fixture-plano-'+(i+1),ocorrencia:'fixture-plano-'+(i+1)+'-oc',prova:i===2?'Provão Paulista':'ENEM'})));
+const lotePlanejado='fixture-treino-planejado-v1';
 const prefixo='/v1/local/treino/';
 // Somente nesta casca loopback sintética. Green continua sem motivo na UI;
 // estas duas ações não fazem parte da API real ou de ajuda pré-resposta.
@@ -51,17 +58,31 @@ const mesmaTrilha=t=>['disciplina','assunto','habilidade'].every(k=>t[k]===trilh
 const politicaDaFixture=r=>r.lote===versaoLote&&porRef.has(chave(r))&&
  ['treino','resultado'].includes(r.uso);
 
-export function criarLaboratorioTreinoFixture({tentativas,chavePrivada,autorizarFixture=politicaDaFixture}){
+export function criarLaboratorioTreinoFixture({tentativas,chavePrivada,autorizarFixture,planejadoFixture=null}){
  if(!Buffer.isBuffer(chavePrivada)||chavePrivada.length<32||
-  typeof autorizarFixture!=='function'||
+  (autorizarFixture!==undefined&&typeof autorizarFixture!=='function')||
   !['iniciarTreino','consultarTreino','consultarRetomadaTreino','consultarTerminalTreino','abrirAtividadeTreino','terminarAtividadeTreino']
    .every(k=>typeof tentativas?.[k]==='function'))throw new TypeError('Fixture exige writer opt-in');
+ const planejado=planejadoFixture!==null;
+ if(planejado&&(!planejadoFixture||Object.getPrototypeOf(planejadoFixture)!==Object.prototype||
+    Object.keys(planejadoFixture).length!==3||planejadoFixture.modo!=='somente-fixture-plano-treino-v1'||
+    typeof planejadoFixture.lerTreino!=='function'||typeof planejadoFixture.vistosAntes!=='function'))
+   throw new TypeError('Leitura de treino planejado indisponível');
  const segredo=Buffer.from(chavePrivada);
- const lote=prepararLote(registros,fonte);
- const selecao=lote.itensDaSessao().flatMap(grupo=>grupo.ocorrencias.map(o=>({...o,segundos:grupo.segundos})));
+ const versaoLoteAtivo=planejado?lotePlanejado:versaoLote;
+ const porRefAtivo=planejado?new Map(questoesPlanejadas.map(q=>[chave(q),q])):porRef;
+ const politicaAtiva=r=>r.lote===versaoLoteAtivo&&porRefAtivo.has(chave(r))&&['treino','resultado'].includes(r.uso);
+ const autorizar=autorizarFixture===undefined?(planejado?politicaAtiva:politicaDaFixture):autorizarFixture;
+ const autorizarUso=r=>politicaAtiva(r)?autorizar(r):false;
+ const lote=prepararLote(planejado?montarRegistros(questoesPlanejadas):registros,fonte);
+ const itens=lote.itensDaSessao();
+ const selecao=itens.flatMap(grupo=>grupo.ocorrencias.map(o=>({...o,segundos:grupo.segundos})));
+ const rotasAtivas=planejado?Object.freeze([...rotas,prefixo+'propor-bloco',prefixo+'iniciar-proposta']):rotas;
+ // Apenas proposta em RAM, vinculada ao dono, nunca ledger de progresso.
+ const propostas=new Map();
  const elegiveis=new Map(selecao.filter(o=>o.tipo==='objetiva'&&o.correcao==='oficial'&&
   o.classificacao==='revisada'&&o.resolucao==='revisada'&&o.trilhas.length===1&&
-  mesmaTrilha(o.trilhas[0])&&porRef.has(chave(o))&&Number.isSafeInteger(o.segundos)&&o.segundos>0)
+  mesmaTrilha(o.trilhas[0])&&porRefAtivo.has(chave(o))&&Number.isSafeInteger(o.segundos)&&o.segundos>0)
   .map(o=>[chave(o),o]));
  function ordem(plano){
   // Plano fixo e seleção privada por edição/prova/trilha; ordem congelada pelo writer.
@@ -73,11 +94,34 @@ export function criarLaboratorioTreinoFixture({tentativas,chavePrivada,autorizar
  // plano perder a decisão de uso, negar a projeção inteira (inclui resumo).
  // Não confundir este veto conservador de QA com política de produção.
  function permitirRef(ref,uso){
-  const r={lote:versaoLote,id:ref.id,versao:ref.versao,ocorrencia:ref.ocorrencia,uso};
-  return elegiveis.has(chave(r))&&politicaDaFixture(r)&&autorizarFixture(r)===true;
+  const r={lote:versaoLoteAtivo,id:ref.id,versao:ref.versao,ocorrencia:ref.ocorrencia,uso};
+  return elegiveis.has(chave(r))&&politicaAtiva(r)&&autorizar(r)===true;
  }
- function verificarTreino(t){
-  if(!t||t.lote!==versaoLote)negar(404,'treino_indisponivel');
+ function verificarTreino(t,dono){
+  if(!t||t.lote!==versaoLoteAtivo)negar(404,'treino_indisponivel');
+  if(planejado){
+   // Leitura da ordem efetivamente congelada no MESMO SQLite. Nunca
+   // reconstituir usando a preferência local atual ou uma proposta RAM.
+   const s=planejadoFixture.lerTreino(dono,t.treinoId);
+   if(!s||s.treinoId!==t.treinoId||s.lote!==t.lote||s.cursor!==t.cursor||s.estado!==t.estado||
+      s.total!==t.total||JSON.stringify(s.plano)!==JSON.stringify(t.plano)||
+      !Array.isArray(s.ordem)||s.ordem.length!==t.total||t.total<1||t.total>20)
+     negar(409,'treino_indisponivel');
+   const ids=new Set();let custo=0;
+   for(let i=0;i<s.ordem.length;i++){
+     const r=s.ordem[i];
+     if(!Object.hasOwn(s.ordem,i)||!r||ids.has(r.id)||
+       verificarAberturaBloco({loteCongelado:s.lote,loteAtual:versaoLoteAtivo,plano:s.plano,referencia:r,itens,
+         autorizarUso}).estado!=='disponivel')
+       negar(409,'treino_indisponivel');
+     ids.add(r.id);custo+=r.segundos;
+   }
+   if(custo>s.plano.segundos||
+     (t.atual&&(chave(t.atual)!==chave(s.ordem[t.cursor])||t.atual.segundos!==s.ordem[t.cursor].segundos))||
+     (t.estado==='concluido'&&t.atual!==null)||(t.estado==='ativo'&&!t.atual))
+     negar(409,'treino_indisponivel');
+   return s.ordem;
+  }
   const plano=Object.values(planos).find(p=>JSON.stringify(p)===JSON.stringify(t.plano));
   const fila=plano?ordem(plano):[];
   if(!fila.length||t.total!==fila.length||fila.some(r=>!permitirRef(r,'treino')||!permitirRef(r,'resultado'))||
@@ -85,17 +129,17 @@ export function criarLaboratorioTreinoFixture({tentativas,chavePrivada,autorizar
   return fila;
  }
  function consultar(dono,id){
-  const t=tentativas.consultarTreino(dono,id);verificarTreino(t);return t;
+  const t=tentativas.consultarTreino(dono,id);verificarTreino(t,dono);return t;
  }
  // O leitor terminal continua privado e a política vigente é a mesma
  // do treino/resultado. Não aceitar trio, identidade de aluno ou referência
  // de ocorrência do corpo: confirmar pelo recibo/posição da autoridade.
  function puloParaMotivo(dono,b){
   const t=tentativas.consultarTreino(dono,b.treinoId);
-  if(!t||t.lote!==versaoLote)negar(404,'motivo_indisponivel');
-  const fila=verificarTreino(t);
+  if(!t||t.lote!==versaoLoteAtivo)negar(404,'motivo_indisponivel');
+  const fila=verificarTreino(t,dono);
   const r=tentativas.consultarTerminalTreino(dono,b.treinoId,b.posicao,b.recibo);
-  if(!r||r.treinoId!==b.treinoId||r.lote!==versaoLote||r.posicao!==b.posicao||
+  if(!r||r.treinoId!==b.treinoId||r.lote!==versaoLoteAtivo||r.posicao!==b.posicao||
     r.recibo!==b.recibo||r.tipo!=='pulo'||r.correcao!==null||!r.item||!fila[b.posicao])
    negar(404,'motivo_indisponivel');
   if(chave(r.item)!==chave(fila[b.posicao])||
@@ -142,35 +186,78 @@ export function criarLaboratorioTreinoFixture({tentativas,chavePrivada,autorizar
  function atividade(t){
   const r=t.atual;
   if(!r?.recibo)return null;
-  const q=porRef.get(chave(r)),o=elegiveis.get(chave(r));
+  const q=porRefAtivo.get(chave(r)),o=elegiveis.get(chave(r));
   if(!q||!o||!permitirRef(r,'treino')||o.prova!==t.plano.prova||o.edicao!==t.plano.edicao)
     negar(409,'atividade_indisponivel');
   return {id:r.id,versao:r.versao,ocorrencia:r.ocorrencia,recibo:r.recibo,
     enunciado:q.enunciado,opcoes:q.opcoes.map((texto,i)=>({id:'ABCD'[i],texto}))};
  }
- const projetar=(situacao,treino,mostrar=false)=>{
-  verificarTreino(treino);
+ const projetar=(situacao,treino,mostrar=false,dono)=>{
+  verificarTreino(treino,dono);
   return {fixture:true,situacao,treino,atividade:mostrar?atividade(treino):null};
  };
  const compromisso=(dono,r,alternativa,chute)=>createHmac('sha256',segredo)
    .update(JSON.stringify(['resposta',dono,r.recibo,alternativa,chute])).digest('hex');
+  const propostaEstado=situacao=>({fixture:true,situacao});
+  function temAtivo(dono){
+    const v=tentativas.consultarRetomadaTreino(dono,null);
+    if(!v)return false;
+    verificarTreino(v.treino,dono);
+    return true;
+  }
+  function contextoProposta(dono,preferencia){
+    return {preferencia,lote:versaoLoteAtivo,itens,vistosAntes:planejadoFixture.vistosAntes(dono),autorizarUso};
+  }
+  function propor(dono,b){
+    propostas.delete(dono);
+    apenas(b,['preferencia','escolha']);apenas(b.escolha,['dia','prova','minutos']);
+    if(temAtivo(dono))return propostaEstado('treino_ativo');
+    const p=proporBlocoTreino({...contextoProposta(dono,b.preferencia),escolha:{...b.escolha,edicao:2026,trilha:{...trilha}}});
+    if(p.estado!=='proposta')return {fixture:true,situacao:'abstencao',motivo:p.motivo};
+    const propostaId=randomUUID();propostas.set(dono,{propostaId,p});
+    return {fixture:true,situacao:'proposta',propostaId,prova:p.plano.prova,minutos:p.escolha.minutos,
+      quantidade:p.ordem.length,estimativaSegundos:p.estimativaSegundos};
+  }
+  function iniciarProposta(dono,b,ms){
+    apenas(b,['propostaId','operacao','preferencia']);validar(uuid(b.propostaId)&&uuid(b.operacao));
+    if(temAtivo(dono)){propostas.delete(dono);return propostaEstado('treino_ativo')}
+    const anterior=propostas.get(dono);
+    if(!anterior||anterior.propostaId!==b.propostaId)return propostaEstado('reconfirmar');
+    const compativel=revalidarPropostaTreino({proposta:anterior.p,...contextoProposta(dono,b.preferencia)});
+    if(compativel.estado!=='compativel_para_commit'){propostas.delete(dono);return propostaEstado('reconfirmar')}
+    const r=tentativas.iniciarTreino(dono,b.operacao,compativel.lote,compativel.plano,compativel.ordem,ms);
+    propostas.delete(dono);
+    if(r.situacao==='treino_existente'){verificarTreino(r.treino,dono);return propostaEstado('treino_ativo')}
+    if(!['iniciada','repetida'].includes(r.situacao))return propostaEstado('inconclusiva');
+    // Releitura da ordem efetivamente congelada, não foto anterior do
+    // browser. A confirmação é de bloco, não abertura da primeira questão.
+    const v=tentativas.consultarRetomadaTreino(dono,null);
+    if(!v||v.treino?.treinoId!==r.treino?.treinoId||v.treino.cursor!==0||
+       JSON.stringify(v.treino.plano)!==JSON.stringify(compativel.plano)||
+       JSON.stringify(verificarTreino(v.treino,dono))!==JSON.stringify(compativel.ordem))
+      return propostaEstado('inconclusiva');
+    return propostaEstado('pronta');
+  }
  return Object.freeze({
-  rotas,erro:e=>e instanceof FalhaFixture,bloqueia:()=>false,
+  rotas:rotasAtivas,erro:e=>e instanceof FalhaFixture,bloqueia:()=>false,
   agir(rota,dono,b,ms){
-   if(!rotas.includes(rota))negar(404,'rota_indisponivel');
+   if(!rotasAtivas.includes(rota))negar(404,'rota_indisponivel');
    const acao=rota.slice(prefixo.length);
+   if(planejado&&acao==='propor-bloco')return propor(dono,b);
+   if(planejado&&acao==='iniciar-proposta')return iniciarProposta(dono,b,ms);
    if(acao==='iniciar'){
+    if(planejado)negar(409,'proposta_explicita_necessaria');
     apenas(b,['operacao','plano']);validar(uuid(b.operacao)&&typeof b.plano==='string'&&Object.hasOwn(planos,b.plano));
     const p=planos[b.plano],fila=ordem(p);
     if(!fila.length||fila.some(r=>!permitirRef(r,'treino')||!permitirRef(r,'resultado')))
       negar(409,'sem_atividade_elegivel');
-    const r=tentativas.iniciarTreino(dono,b.operacao,versaoLote,p,fila,ms);
-    if(r.treino?.lote!==versaoLote)negar(409,'treino_outro_lote');
-    return projetar(r.situacao,r.treino);
+    const r=tentativas.iniciarTreino(dono,b.operacao,versaoLoteAtivo,p,fila,ms);
+    if(r.treino?.lote!==versaoLoteAtivo)negar(409,'treino_outro_lote');
+    return projetar(r.situacao,r.treino,false,dono);
    }
    if(acao==='consultar'){
     apenas(b,['treinoId']);validar(uuid(b.treinoId));
-    return projetar('consultada',consultar(dono,b.treinoId),true);
+    return projetar('consultada',consultar(dono,b.treinoId),true,dono);
    }
    if(acao==='retomar'){
     const explicito=b&&Object.hasOwn(b,'treinoId');
@@ -180,18 +267,19 @@ export function criarLaboratorioTreinoFixture({tentativas,chavePrivada,autorizar
       if(explicito)negar(404,'treino_indisponivel');
       return {fixture:true,situacao:'sem_ativa',treino:null,atividade:null,ultimoTerminal:null};
     }
-    const v=projetar('consultada',r.treino,true),u=r.ultimoTerminal;
+    const v=projetar('consultada',r.treino,true,dono),u=r.ultimoTerminal;
     if(u&&(!permitirRef(u.item,'treino')||!permitirRef(u.item,'resultado')||
-      chave(u.item)!==chave(ordem(r.treino.plano)[u.posicao])))negar(409,'treino_indisponivel');
+      chave(u.item)!==chave((planejado?verificarTreino(r.treino,dono):ordem(r.treino.plano))[u.posicao])))negar(409,'treino_indisponivel');
     return {...v,ultimoTerminal:u};
    }
    if(acao==='terminal'){
     apenas(b,['treinoId','posicao','recibo']);
     validar(uuid(b.treinoId)&&pos(b.posicao)&&uuid(b.recibo));
     const r=tentativas.consultarTerminalTreino(dono,b.treinoId,b.posicao,b.recibo);
-    if(!r||r.lote!==versaoLote||r.treinoId!==b.treinoId||r.posicao!==b.posicao||r.recibo!==b.recibo)
+    if(!r||r.lote!==versaoLoteAtivo||r.treinoId!==b.treinoId||r.posicao!==b.posicao||r.recibo!==b.recibo)
       negar(404,'terminal_indisponivel');
-    if(!permitirRef(r.item,'treino')||!permitirRef(r.item,'resultado'))
+    if(!permitirRef(r.item,'treino')||!permitirRef(r.item,'resultado')||
+      planejado&&chave(r.item)!==chave(verificarTreino(consultar(dono,b.treinoId),dono)[b.posicao]))
       negar(409,'terminal_indisponivel');
     // Whitelist do leitor canônico, sem fornecer enunciado, alternativa ou explicação.
     return {fixture:true,situacao:'terminal_confirmado',terminal:r};
@@ -213,11 +301,11 @@ export function criarLaboratorioTreinoFixture({tentativas,chavePrivada,autorizar
     apenas(b,['treinoId','posicao','operacao']);
     validar(uuid(b.treinoId)&&pos(b.posicao)&&uuid(b.operacao));
     const t=consultar(dono,b.treinoId);
-    if(t.estado!=='ativo'||t.cursor!==b.posicao)return projetar('conflito',t);
+    if(t.estado!=='ativo'||t.cursor!==b.posicao)return projetar('conflito',t,false,dono);
     if(!permitirRef(t.atual,'treino')||!permitirRef(t.atual,'resultado'))negar(409,'atividade_indisponivel');
     const r=tentativas.abrirAtividadeTreino(dono,b.treinoId,b.posicao,b.operacao,ms);
     return projetar(r.situacao,r.treino,r.treino?.cursor===b.posicao&&
-      ['aberta','repetida','atividade_existente'].includes(r.situacao));
+      ['aberta','repetida','atividade_existente'].includes(r.situacao),dono);
    }
    validar(b?.tipo==='resposta'||b?.tipo==='pulo');
    const campos=['treinoId','posicao','recibo','operacao','tipo'];
@@ -225,9 +313,9 @@ export function criarLaboratorioTreinoFixture({tentativas,chavePrivada,autorizar
    validar(uuid(b.treinoId)&&pos(b.posicao)&&uuid(b.recibo)&&uuid(b.operacao));
    consultar(dono,b.treinoId);
    const avaliar=b.tipo==='pulo'?undefined:row=>{
-    if(!row||row.lote!==versaoLote)negar(404,'atividade_indisponivel');
+    if(!row||row.lote!==versaoLoteAtivo)negar(404,'atividade_indisponivel');
     const ref={id:row.item,versao:row.versao,ocorrencia:row.ocorrencia};
-    const q=porRef.get(chave(ref));
+    const q=porRefAtivo.get(chave(ref));
     if(!q||!permitirRef(ref,'treino')||!permitirRef(ref,'resultado'))negar(409,'atividade_indisponivel');
     validar(typeof b.alternativa==='string'&&q.opcoes.some((_,i)=>'ABCD'[i]===b.alternativa)&&
       typeof b.chute==='boolean');
@@ -244,7 +332,7 @@ export function criarLaboratorioTreinoFixture({tentativas,chavePrivada,autorizar
     return {evento,correcao:{estado:correcao.estado,acertou:correcao.acertou,explicacao:null},digest,agora:ms};
    };
    const r=tentativas.terminarAtividadeTreino(dono,b.treinoId,b.posicao,b.recibo,b.operacao,b.tipo,ms,avaliar);
-   return projetar(r.situacao,r.treino);
+   return projetar(r.situacao,r.treino,false,dono);
   }
  });
 }

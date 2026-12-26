@@ -17,11 +17,14 @@ from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
 
 PINS = {
-    "tests/treino-local-fixture.mjs": "d27d5e09283254acc99c73115686d31c0c1378e1",
+    "tests/treino-local-fixture.mjs": "98c112f19eab95c027af0a162c8af000ddd4f536",
     "tests/treino-api-local.test.mjs": "099e8a40c8df5ec72100fdd7ab77e27a4a5404ba",
-    "servidor/tentativas.mjs": "601f30d83b6c0f32a72bc28e6b5a3a825baaed37",
-    "servidor/api.mjs": "9e3cc78c1a3276dff34b779416f55e093283645f",
+    "servidor/tentativas.mjs": "f464ce69825a6273f21df79618df7a308103e7c4",
+    "servidor/api.mjs": "f1dc326dbf465ccb75a3c0c0bfeef515597bb271",
     "motor/integracao.mjs": "0b10a6c4bf4b9c270bc6ac3d90ca2872e01c36c7",
+    "motor/plano-inicio-treino.mjs": "02c5cfbbcca91a7d266e0dec3564c26e6e32a350",
+    "prepara/plano-semanal.js": "c202010c59e5236187b6025cd7f358aa455ef891",
+    "servidor/tentativas-operacoes.mjs": "154a58ccf389d3a144387c5770ffc088add37ae3",
     "motor/simulado.mjs": "f3e17f444f6336e086e89bdd12f05358b1268796",
     "motor/aprendizado.mjs": "d7e9dfcd2986b0d3a960d44f70c3e44687f80f1f",
     "motor/caderno.mjs": "731aeabc165bae077cb42f2afd1f210c35740d8f",

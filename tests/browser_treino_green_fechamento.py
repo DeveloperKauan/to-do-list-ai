@@ -44,7 +44,7 @@ def rodar(browser,largura):
         if not select.select([proc.stdout],[],[],20)[0]:raise RuntimeError('Fixture não iniciou')
         linha=proc.stdout.readline()
         if not linha:raise RuntimeError('Fixture interrompida (verificar blobs/porta)')
-        f=json.loads(linha);base=f['url'];assert f['pinos']==30 and base=='http://127.0.0.1:'+str(porta)
+        f=json.loads(linha);base=f['url'];assert f['pinos']==31 and base=='http://127.0.0.1:'+str(porta)
         tokenA,tokenB=f['tokens']
         externos,erros,reqs=[],[],[]
         ctx=browser.new_context(viewport={'width':largura,'height':844},is_mobile=largura<=390,has_touch=largura<=390,reduced_motion='reduce')

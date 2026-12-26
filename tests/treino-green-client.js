@@ -3,10 +3,12 @@
 import {$,safe,frame,home,action,link,icon,mascot,kicker} from './ui.js';
 
 let montada=false;
-export function montarTreinoFixture(){
+export function montarTreinoFixture({planejado=false}={}){
+if(typeof planejado!=='boolean')throw new TypeError('Modo de treino inválido');
 if(montada)throw new TypeError('Controller de fixture já montado');
 montada=true;
 const main=$('main'),prefixo='/v1/local/treino/';
+const voltarPlano=(t='Voltar ao plano semanal')=>'<a class="btn outline" href="/#planejar">'+t+icon('list-checks')+'</a>';
 let vista=null,rascunho=null,pendente=null,resultado=null,treinoConhecido=null,confirmacaoPropria=null;
 let erro='',ocupado=false,incerto=false,reconciliado=false,seq=0,refreshPendente=false;
 // Estado visual efêmero do motivo, nunca uma segunda fonte de progresso.
@@ -104,6 +106,7 @@ function moldura(){
    document.querySelectorAll('header nav a').forEach(a=>{
     if(!['#painel','#progresso'].includes(a.getAttribute('href')))a.remove();
    });
+   if(planejado)$('header nav')?.insertAdjacentHTML('beforeend','<a href="/#planejar">'+icon('list-checks')+'Planejar</a>');
    $('header [data-act="tutor"]')?.remove();
  }
  $('footer span').textContent='Bancada privada de QA · Exemplos sintéticos';
@@ -126,7 +129,8 @@ function resumo(t){
  const r=t.resumo;
  return '<section class="panel" aria-label="Resumo do treino">'+kicker('Resumo confirmado','chart-no-axes-column')+
  '<div class="row"><strong>'+r.respondidas+' respostas</strong><strong>'+r.puladas+' pulos</strong><strong>'+r.acertos+' acertos</strong><strong>'+r.erros+' erros</strong><strong>'+r.semCorrecao+' sem correção</strong></div><p class="fine">'+
- t.cursor+' de '+t.total+' atividades concluídas · '+t.segundosRestantes+' segundos estimados restantes</p></section>';
+ t.cursor+' de '+t.total+' atividades concluídas · '+t.segundosRestantes+' segundos estimados restantes</p>'+
+ (planejado?'<p class="fine">Bloco sintético congelado · objetivo '+safe(t.plano.prova)+' · '+t.plano.segundos/60+' min planejados. Não é uma prova oficial.</p>':'')+'</section>';
 }
 function entrada(){
  // A hero e imagem são as do green; adaptar somente as frases/ações do
@@ -134,12 +138,12 @@ function entrada(){
  main.innerHTML=home(false);
  main.querySelectorAll('.strip,.method,.deep,.end').forEach(e=>e.remove());
  $('.hero h1').innerHTML='Experimente<br><em>um treino.</em>';
- $('.hero .copy p').textContent='Três questões de exemplo nesta bancada, com progresso confirmado pela sessão de teste.';
+ $('.hero .copy p').textContent=planejado?'Atividades sintéticas do bloco confirmado no seu plano, com progresso desta sessão de teste.':'Três questões de exemplo nesta bancada, com progresso confirmado pela sessão de teste.';
  $('.hero .fine').textContent='Bancada privada · Exercícios sintéticos · Sem cadastro';
  const row=$('.hero .copy .row');
  if(!vista)row.innerHTML=erro?lerBtn():'<p role="status">Consultando treino…</p>';
  else if(vista.treino?.estado==='ativo')row.innerHTML=link('diagnostico','Retomar estudo','arrow-right')+link('painel','Meu painel','house','plain');
- else row.innerHTML=action('iniciar-A','Experimentar agora','arrow-right','primary');
+ else row.innerHTML=planejado?voltarPlano('Planejar bloco de teste'):action('iniciar-A','Experimentar agora','arrow-right','primary');
  if(erro)row.insertAdjacentHTML('afterend',alerta());
  $('.hero .copy').insertAdjacentHTML('beforeend',aviso());
 }
@@ -215,15 +219,15 @@ function pintar(foco=true){
   paginaBase('<h1>Função fora da bancada</h1>'+link('painel','Voltar ao painel')+aviso());
  }else if(!vista.treino){
   paginaBase('<h1>Nenhum treino ativo</h1><p>Você pode começar voluntariamente um treino de exemplo.</p>'+
-    alerta()+action('iniciar-A','Começar treino','arrow-right','primary')+aviso());
+    alerta()+(planejado?voltarPlano('Planejar bloco de teste'):action('iniciar-A','Começar treino','arrow-right','primary'))+aviso());
  }else{
   const t=vista.treino;
   if(rota()==='painel'||rota()==='progresso'||rota()==='resultado'){
    paginaBase('<h1>'+(rota()==='painel'?'Meu painel':'Meu progresso')+'</h1>'+resumo(t)+alerta()+
     '<div class="row">'+(t.estado==='ativo'?link('diagnostico','Retomar estudo'):
-     action('iniciar-B','Começar outro treino','arrow-right','outline'))+
+     (planejado?voltarPlano('Planejar outro bloco de teste'):action('iniciar-B','Começar outro treino','arrow-right','outline')))+
     (vista.ultimoTerminal?link('diagnostico','Consultar última atividade','arrow-right','plain'):'')+
-    link('inicio','Voltar à entrada','arrow-left','plain')+'</div>'+aviso());
+    link('inicio','Voltar à entrada','arrow-left','plain')+(planejado&&t.estado==='ativo'?voltarPlano():'')+'</div>'+aviso());
   }else if(vista.atividade){questao(t,vista.atividade)}
   else{
    paginaBase(progresso(t)+(vista.ultimoTerminal?fichaTerminal(t,vista.ultimoTerminal):
@@ -248,7 +252,7 @@ async function abrir(){
  await encerrarAcao();
 }
 async function iniciar(plano){
- if(ocupado||vista?.treino?.estado==='ativo')return;
+ if(planejado||ocupado||vista?.treino?.estado==='ativo')return;
  comecarAcao();
  try{
   const r=await pedir('iniciar',{operacao:crypto.randomUUID(),plano});

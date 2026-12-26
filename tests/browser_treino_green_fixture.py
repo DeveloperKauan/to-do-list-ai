@@ -15,7 +15,7 @@ from playwright.sync_api import sync_playwright, expect
 
 APP_SHA="9b25efa1f672fa4ef83582e83bda15b2f7ef3057"
 BOOT_SHA="f05c0b5425dcd0ac9143e308ca019baa3b87f263"
-CLIENT_SHA="59ba0f6a2299ac1335e26d89e333dd6dc457212b"
+CLIENT_SHA="d2eb909e136c0ec97217f981f6c16cb005101709"
 
 def git_blob(b):
     return hashlib.sha1(b"blob "+str(len(b)).encode()+b"\0"+b).hexdigest()
@@ -77,13 +77,13 @@ def rodar(browser, repo, largura, altura):
         if not linha: raise RuntimeError("Fixture interrompida (verificar blobs/porta)")
         f=json.loads(linha)
         base=f"http://127.0.0.1:{porta}"
-        assert f["url"]==base and f["pinos"]==29
+        assert f["url"]==base and f["pinos"]==30
         token=f["token"]
         reqs,externos,erros=[],[],[]
         recursos=set()
         controle={"segurar":False,"retido":None}
         def etapa(nome): print(f"QA {largura}x{altura}: {nome}",flush=True)
-        etapa("fixture/29 blobs aceitos, app.js real")
+        etapa("fixture/30 blobs aceitos, app.js real")
         ctx=browser.new_context(viewport={"width":largura,"height":altura})
         try:
             ctx.add_init_script(INIT)
