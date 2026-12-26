@@ -1,0 +1,510 @@
+{
+  "schema": "prepara-acervo-unificado-manifesto-v1",
+  "artefato": {
+    "nome": "prepara-banco-questoes-unificado-privado-v1.sqlite",
+    "sha256": "c55f1a9e13ace394f10f3d8a6af801286eb44c1c409a2a0e7abee140882b018b",
+    "tamanho_bytes": 416501760,
+    "audiencia": "privada, editorial; sem distribuição pública de conteúdo"
+  },
+  "cobertura": {
+    "estados": {
+      "anulada": 2,
+      "exclusao_documental": 16,
+      "hold_candidata": 145,
+      "hold_reserva": 128,
+      "montada_privada": 3333,
+      "montada_privada_hold": 1,
+      "reserva": 877
+    },
+    "hold_overlay": 275,
+    "linhas_originais": 14913,
+    "montagens_fisicas": 3334,
+    "nominal": 4502,
+    "pontuavel": 0,
+    "por_exame": {
+      "enem": 1850,
+      "fuvest": 540,
+      "provao": 2112
+    },
+    "publicado": 0,
+    "tabelas_originais": 104,
+    "treino_ativo": 0
+  },
+  "cobertura_por_edicao": [
+    {
+      "exame": "enem",
+      "edicao": 2017,
+      "nominal": 185,
+      "montadas": 143,
+      "montadas_retidas": 0,
+      "reservas": 42,
+      "hold_ou_falta": 0,
+      "excluidas": 0,
+      "treino_ativo": 0,
+      "pontuavel": 0
+    },
+    {
+      "exame": "enem",
+      "edicao": 2018,
+      "nominal": 185,
+      "montadas": 112,
+      "montadas_retidas": 0,
+      "reservas": 72,
+      "hold_ou_falta": 0,
+      "excluidas": 1,
+      "treino_ativo": 0,
+      "pontuavel": 0
+    },
+    {
+      "exame": "enem",
+      "edicao": 2019,
+      "nominal": 185,
+      "montadas": 141,
+      "montadas_retidas": 0,
+      "reservas": 44,
+      "hold_ou_falta": 0,
+      "excluidas": 0,
+      "treino_ativo": 0,
+      "pontuavel": 0
+    },
+    {
+      "exame": "enem",
+      "edicao": 2020,
+      "nominal": 185,
+      "montadas": 128,
+      "montadas_retidas": 0,
+      "reservas": 55,
+      "hold_ou_falta": 0,
+      "excluidas": 2,
+      "treino_ativo": 0,
+      "pontuavel": 0
+    },
+    {
+      "exame": "enem",
+      "edicao": 2021,
+      "nominal": 185,
+      "montadas": 146,
+      "montadas_retidas": 0,
+      "reservas": 38,
+      "hold_ou_falta": 0,
+      "excluidas": 1,
+      "treino_ativo": 0,
+      "pontuavel": 0
+    },
+    {
+      "exame": "enem",
+      "edicao": 2022,
+      "nominal": 185,
+      "montadas": 120,
+      "montadas_retidas": 0,
+      "reservas": 64,
+      "hold_ou_falta": 0,
+      "excluidas": 1,
+      "treino_ativo": 0,
+      "pontuavel": 0
+    },
+    {
+      "exame": "enem",
+      "edicao": 2023,
+      "nominal": 185,
+      "montadas": 50,
+      "montadas_retidas": 0,
+      "reservas": 45,
+      "hold_ou_falta": 89,
+      "excluidas": 1,
+      "treino_ativo": 0,
+      "pontuavel": 0
+    },
+    {
+      "exame": "enem",
+      "edicao": 2024,
+      "nominal": 185,
+      "montadas": 0,
+      "montadas_retidas": 0,
+      "reservas": 0,
+      "hold_ou_falta": 184,
+      "excluidas": 1,
+      "treino_ativo": 0,
+      "pontuavel": 0
+    },
+    {
+      "exame": "enem",
+      "edicao": 2025,
+      "nominal": 185,
+      "montadas": 149,
+      "montadas_retidas": 0,
+      "reservas": 33,
+      "hold_ou_falta": 0,
+      "excluidas": 3,
+      "treino_ativo": 0,
+      "pontuavel": 0
+    },
+    {
+      "exame": "enem",
+      "edicao": 2026,
+      "nominal": 185,
+      "montadas": 146,
+      "montadas_retidas": 0,
+      "reservas": 38,
+      "hold_ou_falta": 0,
+      "excluidas": 1,
+      "treino_ativo": 0,
+      "pontuavel": 0
+    },
+    {
+      "exame": "fuvest",
+      "edicao": 2018,
+      "nominal": 90,
+      "montadas": 68,
+      "montadas_retidas": 0,
+      "reservas": 22,
+      "hold_ou_falta": 0,
+      "excluidas": 0,
+      "treino_ativo": 0,
+      "pontuavel": 0
+    },
+    {
+      "exame": "fuvest",
+      "edicao": 2019,
+      "nominal": 90,
+      "montadas": 71,
+      "montadas_retidas": 0,
+      "reservas": 19,
+      "hold_ou_falta": 0,
+      "excluidas": 0,
+      "treino_ativo": 0,
+      "pontuavel": 0
+    },
+    {
+      "exame": "fuvest",
+      "edicao": 2021,
+      "nominal": 90,
+      "montadas": 74,
+      "montadas_retidas": 0,
+      "reservas": 16,
+      "hold_ou_falta": 0,
+      "excluidas": 0,
+      "treino_ativo": 0,
+      "pontuavel": 0
+    },
+    {
+      "exame": "fuvest",
+      "edicao": 2022,
+      "nominal": 90,
+      "montadas": 67,
+      "montadas_retidas": 0,
+      "reservas": 22,
+      "hold_ou_falta": 0,
+      "excluidas": 1,
+      "treino_ativo": 0,
+      "pontuavel": 0
+    },
+    {
+      "exame": "fuvest",
+      "edicao": 2024,
+      "nominal": 90,
+      "montadas": 71,
+      "montadas_retidas": 0,
+      "reservas": 19,
+      "hold_ou_falta": 0,
+      "excluidas": 0,
+      "treino_ativo": 0,
+      "pontuavel": 0
+    },
+    {
+      "exame": "fuvest",
+      "edicao": 2026,
+      "nominal": 90,
+      "montadas": 74,
+      "montadas_retidas": 0,
+      "reservas": 15,
+      "hold_ou_falta": 0,
+      "excluidas": 1,
+      "treino_ativo": 0,
+      "pontuavel": 0
+    },
+    {
+      "exame": "provao",
+      "edicao": 2023,
+      "nominal": 540,
+      "montadas": 461,
+      "montadas_retidas": 1,
+      "reservas": 78,
+      "hold_ou_falta": 0,
+      "excluidas": 1,
+      "treino_ativo": 0,
+      "pontuavel": 0
+    },
+    {
+      "exame": "provao",
+      "edicao": 2024,
+      "nominal": 540,
+      "montadas": 452,
+      "montadas_retidas": 0,
+      "reservas": 88,
+      "hold_ou_falta": 0,
+      "excluidas": 0,
+      "treino_ativo": 0,
+      "pontuavel": 0
+    },
+    {
+      "exame": "provao",
+      "edicao": 2025,
+      "nominal": 540,
+      "montadas": 451,
+      "montadas_retidas": 0,
+      "reservas": 85,
+      "hold_ou_falta": 0,
+      "excluidas": 4,
+      "treino_ativo": 0,
+      "pontuavel": 0
+    },
+    {
+      "exame": "provao",
+      "edicao": 2026,
+      "nominal": 492,
+      "montadas": 410,
+      "montadas_retidas": 0,
+      "reservas": 82,
+      "hold_ou_falta": 0,
+      "excluidas": 0,
+      "treino_ativo": 0,
+      "pontuavel": 0
+    }
+  ],
+  "disponibilidade_por_exame": [
+    {
+      "exame": "enem",
+      "nominal": 1850,
+      "enunciados_textuais": 11,
+      "questoes_opcoes_textuais": 11,
+      "primeiros_passos": 1135,
+      "dicas_progressivas": 1135,
+      "resolucoes": 1135,
+      "erros_comuns": 1135,
+      "vinculos_assets": 1197,
+      "vinculos_contextos_materiais": 50,
+      "recortes_contexto": 0,
+      "vinculos_contextos_documentais": 0,
+      "acessibilidade_explicitamente_pendente": null
+    },
+    {
+      "exame": "fuvest",
+      "nominal": 540,
+      "enunciados_textuais": 425,
+      "questoes_opcoes_textuais": 423,
+      "primeiros_passos": 425,
+      "dicas_progressivas": 425,
+      "resolucoes": 425,
+      "erros_comuns": 425,
+      "vinculos_assets": 488,
+      "vinculos_contextos_materiais": 0,
+      "recortes_contexto": 0,
+      "vinculos_contextos_documentais": 0,
+      "acessibilidade_explicitamente_pendente": 195
+    },
+    {
+      "exame": "provao",
+      "nominal": 2112,
+      "enunciados_textuais": 763,
+      "questoes_opcoes_textuais": 763,
+      "primeiros_passos": 1774,
+      "dicas_progressivas": 1774,
+      "resolucoes": 1774,
+      "erros_comuns": 1009,
+      "vinculos_assets": 1706,
+      "vinculos_contextos_materiais": 0,
+      "recortes_contexto": 390,
+      "vinculos_contextos_documentais": 316,
+      "acessibilidade_explicitamente_pendente": null
+    }
+  ],
+  "bancos_origem": [
+    {
+      "slot": "enem",
+      "exame": "enem",
+      "edicao_ingresso": null,
+      "arquivo_original": "banco-questoes-enem-privado-v23.sqlite",
+      "sha256": "3d5728ce387baa80ba75b9a803156b6d9188597e0289d5907bd4c1893d950594",
+      "tamanho_bytes": 145485824,
+      "funcao": "conteudo_privado",
+      "tabelas": 12,
+      "linhas": 4793
+    },
+    {
+      "slot": "fuvest2018",
+      "exame": "fuvest",
+      "edicao_ingresso": 2018,
+      "arquivo_original": "banco-questoes-fuvest-2018-privado-v2.sqlite",
+      "sha256": "f876af633e5eba34a219d27b1e556dcb9ef137e95da9b09709071015e992c66d",
+      "tamanho_bytes": 8851456,
+      "funcao": "conteudo_privado",
+      "tabelas": 14,
+      "linhas": 980
+    },
+    {
+      "slot": "fuvest2019",
+      "exame": "fuvest",
+      "edicao_ingresso": 2019,
+      "arquivo_original": "banco-questoes-fuvest-2019-privado-v2.sqlite",
+      "sha256": "8aca1411347ec714763722ccfc82b11c18dffaead85837b2c9f412b55dc714ff",
+      "tamanho_bytes": 3289088,
+      "funcao": "conteudo_privado",
+      "tabelas": 14,
+      "linhas": 861
+    },
+    {
+      "slot": "fuvest2021",
+      "exame": "fuvest",
+      "edicao_ingresso": 2021,
+      "arquivo_original": "banco-questoes-fuvest-2021-privado-v2.sqlite",
+      "sha256": "301319201329bafa46b55d0712020424798b7bf5bd288a0935a5dbe4c485e3f7",
+      "tamanho_bytes": 13971456,
+      "funcao": "conteudo_privado",
+      "tabelas": 14,
+      "linhas": 1042
+    },
+    {
+      "slot": "fuvest2022",
+      "exame": "fuvest",
+      "edicao_ingresso": 2022,
+      "arquivo_original": "banco-questoes-fuvest-2022-privado-v2.sqlite",
+      "sha256": "6cccc87b7177c71e1b0947de9e4a2b41be076e6fe2b83d412c9c5b594b1328a2",
+      "tamanho_bytes": 5804032,
+      "funcao": "conteudo_privado",
+      "tabelas": 13,
+      "linhas": 835
+    },
+    {
+      "slot": "fuvest2024",
+      "exame": "fuvest",
+      "edicao_ingresso": 2024,
+      "arquivo_original": "banco-questoes-fuvest-privado-v3.sqlite",
+      "sha256": "4c10624ccf0997b6806cdbe6a9defd699db4f793245efa75c85ddc801c7e7056",
+      "tamanho_bytes": 8785920,
+      "funcao": "conteudo_privado",
+      "tabelas": 11,
+      "linhas": 904
+    },
+    {
+      "slot": "fuvest2026",
+      "exame": "fuvest",
+      "edicao_ingresso": 2026,
+      "arquivo_original": "banco-questoes-fuvest-2026-privado-v2.sqlite",
+      "sha256": "fdc137092009cf5ac9eaace3f5100478c20efa44ace7f900c9ed6eab422e1a11",
+      "tamanho_bytes": 8081408,
+      "funcao": "conteudo_privado",
+      "tabelas": 13,
+      "linhas": 919
+    },
+    {
+      "slot": "hold_enem",
+      "exame": "enem",
+      "edicao_ingresso": null,
+      "arquivo_original": "indice-hold.sqlite",
+      "sha256": "49b81a72f0eb382dce179637cad2868063a33b2b8e50b4ae722d98f87dbbc2ad",
+      "tamanho_bytes": 151552,
+      "funcao": "hold_sobreposto",
+      "tabelas": 5,
+      "linhas": 300
+    },
+    {
+      "slot": "provao",
+      "exame": "provao",
+      "edicao_ingresso": null,
+      "arquivo_original": "banco-questoes-provao-privado-v30.sqlite",
+      "sha256": "90e1c41f775d8c6212327a05a0a81f033bf3ea1989befad7b14bcd468111c760",
+      "tamanho_bytes": 216780800,
+      "funcao": "conteudo_privado",
+      "tabelas": 8,
+      "linhas": 4279
+    }
+  ],
+  "catalogos": [
+    {
+      "edicao": 2023,
+      "arquivo": "2023-v1-consulta.json",
+      "sha256": "6224e5f9dded1d23054360ec17c765c88970c5ce457d727f3562d64e8731039e",
+      "commit_origem": "000731dc7e9d56df0091fa0d4c8b01614d04aa42"
+    },
+    {
+      "edicao": 2024,
+      "arquivo": "2024-v1-consulta.json",
+      "sha256": "9a74c9fe5dbb8c9f18ec370941bfd2b98d2ae096fc599b0bebdd649457ca3798",
+      "commit_origem": "000731dc7e9d56df0091fa0d4c8b01614d04aa42"
+    },
+    {
+      "edicao": 2025,
+      "arquivo": "2025-v1-consulta.json",
+      "sha256": "953629444d108fb4016c19fa36530984bcc09075f93a9fda1fae355ea508d235",
+      "commit_origem": "000731dc7e9d56df0091fa0d4c8b01614d04aa42"
+    },
+    {
+      "edicao": 2026,
+      "arquivo": "2026-v1-consulta.json",
+      "sha256": "468121e007df21b1212e30d4006913490c6e93c202f28ab0685c451a8581d5e0",
+      "commit_origem": "000731dc7e9d56df0091fa0d4c8b01614d04aa42"
+    }
+  ],
+  "limites": [
+    "Os números são posições das fontes incorporadas, não acervo nacional completo.",
+    "HOLD Enem tem 275 anotações sobrepostas (273 aguardando fonte e duas exclusões já contadas).",
+    "1 montagem física de Provão está sob HOLD editorial; 3333 restantes também são apenas privadas.",
+    "Imagem recortada e texto auxiliar não equivalem a enunciado ou alternativas textuais acessíveis.",
+    "Todos os gates de QA humana, folha definitiva, treino, pontuação e publicação permanecem desligados.",
+    "Nenhuma nota de aluno ou PII integra este banco. Não contém artefatos de origem de notas.",
+    "Nenhum endpoint, credencial, login, cobrança ou envio real é ativado.",
+    "Não colocar o SQLite em GitHub, pasta pública, CDN ou servidor de estáticos."
+  ],
+  "reprodutibilidade": {
+    "controles_integridade": "integrity_check ok; foreign_key_check sem violacoes; 104 digests de fonte, 3 digests de portabilidade e oito tabelas de metadados identicos em nova compilacao independente com CLI",
+    "digest_logico": "hash SHA-256 por tabela, serializacao tipada e ordenacao por PK; blobs permanecem na tabela de origem namespaced",
+    "sha_rebuild_logico": "afa56a99c865bfc6251729313110d54a2e0aaa6845b0c32b7b08ccc3fd585bba",
+    "observacao": "A organização de páginas SQLite pode diferir; equivalência lógica por digest e EXCEPT verificada."
+  },
+  "privacidade_portabilidade": {
+    "campos_substituidos": 19,
+    "tabelas_com_locadores_sanitizados": [
+      {
+        "slot": "enem",
+        "nome": "reserva_revisao",
+        "campos_substituidos": 1,
+        "digest_original": "af848c5336007d9ba0bafd9a4b1e709e8ae40084667c5503855634b46506eb70",
+        "digest_portatil": "22d08eb52e9aace40d1c4a032bbf0d29c1297957b8342362e21f3d53e5bf2009"
+      },
+      {
+        "slot": "hold_enem",
+        "nome": "hold_caderno",
+        "campos_substituidos": 3,
+        "digest_original": "9c8e483b787981645af49f8a38186ec4dcf562370542dbd238aa5fedecea74e4",
+        "digest_portatil": "97e214e03e8fd7e3fcc70edbd3914e321fccc505b7d645ed98d80a955c00d68f"
+      },
+      {
+        "slot": "hold_enem",
+        "nome": "hold_pino",
+        "campos_substituidos": 15,
+        "digest_original": "c9f857ff1fe892188e860daebfd66eab4903a00d93129bb1e1cc3d8b3dbdebcb",
+        "digest_portatil": "3b4ce48e522b505f8eaf0ebd66723fa16c6139cd1a6cfde363b0481cfcee3d15"
+      }
+    ],
+    "mudanca": "Apenas locadores de arquivo convertidos em SHA de evidência, sem alterar enunciados, opções, resoluções, imagens, chaves, classificações ou flags. Dados e metadados restantes permanecem iguais. VACUUM e verificação de bytes sem locadores anteriores."
+  },
+  "consulta_editorial_offline": {
+    "schema": "somente-leitura-editorial-unificado-v1",
+    "testes_sinteticos": 11,
+    "ocorrencias_listadas_unicas": 4502,
+    "montagens_resolvidas_privadamente": 3327,
+    "por_exame": {
+      "enem": 1135,
+      "fuvest": 425,
+      "provao": 1767
+    },
+    "indisponiveis_esperadas": 1175,
+    "montagens_fisicas_retidas": 7,
+    "consultas_de_apoio_ok": 13308,
+    "vinculos_de_midia_sha_ok": 3384,
+    "contextos_materiais_sha_ok": 50,
+    "falhas_inesperadas": 0,
+    "notas": "Testes locais no SQLite portável exato, sem imprimir conteúdo. O leitor não é uma autorização de acesso público ou motor de correção."
+  }
+}
