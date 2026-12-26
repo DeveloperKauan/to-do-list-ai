@@ -126,7 +126,7 @@ class GuardTests(unittest.TestCase):
                 with self.assertRaisesRegex(M.Refusa,"pino_tamanho"):M.preflight_cli(ns([[q,big]]))
                 with patch.object(M,"hashfile",side_effect=AssertionError("invalid args precede even base hash")):
                     with self.assertRaisesRegex(M.Refusa,"lotes_args"):M.preflight_cli(ns([[q]]))
-                    with self.assertRaisesRegex(M.Refusa,"lotes_args"):M.preflight_cli(ns([[q,a],[q,a]]))
+                    with self.assertRaisesRegex(M.Refusa,"lotes_args"):M.preflight_cli(ns([[q,a],[q,a],[q,a]]))
                     git=root/".git";git.mkdir();(git/"HEAD").write_text("synthetic")
                     with self.assertRaisesRegex(M.Refusa,"destino_git"):M.preflight_cli(ns([[q,a]],out))
                 self.assertFalse(out.exists())
@@ -175,5 +175,29 @@ class GuardTests(unittest.TestCase):
             invalid("total_lote",lambda:d.execute("UPDATE lote SET total=99 WHERE qa_sha256=?",(qa1,)))
             self.assertEqual(M.verify_sidecar(d)["representacoes"],2)
         finally:d.close()
+
+    def test_generation_c161_table_and_normalization_synthetic(self):
+        # Synthetic arbitrary table/visual glyphs, no literal exam content.
+        table={"tipo":"tabela_textual","cabecalhos":["Synthetic left","Synthetic right"],
+               "linhas":[["row "+str(i),"value "+str(i)] for i in range(5)]}
+        payload={"blocos_enunciado":[{"tipo":"paragrafo","texto":"synthetic z²"},table],
+                 "alternativas":[{"rotulo":c,"texto":"synthetic "+c} for c in "ABCDE"],"figura":None}
+        x={"caderno_id":M.C161_CADERNO,"posicao":2,"modo":"texto_nativo_cotejado_visual",
+           "normalizacoes_visuais":[{"campo":"enunciado","nativo":"z2","visual":"z²"}]}
+        count,scope=M.check_pv_payload(payload,allow_table=True)
+        self.assertEqual((count,scope),(0,"tabela_textual"))
+        self.assertEqual(M.check_c161_normalizacoes(x,payload,scope),x["normalizacoes_visuais"])
+        with self.assertRaisesRegex(M.Refusa,"tipo_bloco"):M.check_pv_payload(payload)
+        malformed=__import__("copy").deepcopy(payload);malformed["blocos_enunciado"][1]["linhas"][0].pop()
+        with self.assertRaisesRegex(M.Refusa,"tabela_linha"):M.check_pv_payload(malformed,allow_table=True)
+        wrong=__import__("copy").deepcopy(x);wrong["normalizacoes_visuais"][0]["visual"]="absent"
+        with self.assertRaisesRegex(M.Refusa,"c161_normalizacao_span"):M.check_c161_normalizacoes(wrong,payload,scope)
+        fake_qas=[b"synthetic prior1",b"synthetic prior2",b"synthetic prior3",b"synthetic additional4"]
+        fake_sha=[M.sha(b) for b in fake_qas];prior="f"*64;batches=[(qa,[]) for qa in fake_qas]
+        with patch.multiple(M,LOTE1=fake_sha[0],LOTE2=fake_sha[1],LOTE3=fake_sha[2],LOTE4=fake_sha[3],ACESSIBILIDADE_47_SHA=prior):
+            M.validar_geracao_cli(batches,prior)
+            with self.assertRaisesRegex(M.Refusa,"c161_requer_anterior47"):M.validar_geracao_cli(batches,None)
+            with self.assertRaisesRegex(M.Refusa,"c161_requer_anterior47"):M.validar_geracao_cli(batches,"0"*64)
+            with self.assertRaisesRegex(M.Refusa,"c161_requer_anterior47"):M.validar_geracao_cli(batches[-1:],prior)
 
 if __name__=="__main__":unittest.main()

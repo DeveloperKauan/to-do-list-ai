@@ -21,3 +21,10 @@ python -B -m unittest -q test_materializar_erro_comum
 ```
 
 As fixtures são sintéticas. Verificações contra os pinos e o banco reais ocorreram apenas na custódia privada, sem logs de conteúdo. Artefatos complementares selados: acessibilidade 204.800 B, SHA-256 `29b38e7e1cc895a4e9a82b5ecf9f207889754af859cd6fce301cb4f49a7bcb09`; erro comum 86.016 B, SHA-256 `691fad663c05adab285ae98e6227108dc37a5d84a2fcdbeb829404eb68c2f46a`. Tamanho/hash físico podem variar após uma reconstrução em outra versão de SQLite; valide novamente a custódia e as linhas por digest.
+
+## Segunda geração dos complementos (26/12)
+
+- Acessibilidade: 57 representações, 52 transcrições e 5 descrições visuais parciais; acrescenta 10 do C161/2024 (9 originais e uma descrição visual corrigida por CAS e QA independente, sem alterar o restante). Requer o sidecar anterior selado, verifica todas as linhas antigas e registra geração 2. Uma tabela textual de 2×5 e normalizações visuais são tipos explícitos; não as confundir com integral concordância na camada PDF ou atestado de leitor de tela. Arquivo privado 249.856 bytes, SHA-256 `0e5dc0ccfb62edb862bfbbb8f955392b5c298e355e7dc5cf206c02f5a5a814aa`. Versão do materializador V5, 5 testes sintéticos e 12 contraprovas independentes; 508 controles físicos QA, zero flags.
+- Erro comum: 57 complementos (45 preservados e 12 C261/2024). Veja `ERRO-COMUM.md` para a extensão V4. Arquivo privado 106.496 bytes, SHA-256 `835782666a7efa0bb370cbae5bd75c30ab9ba4c449d9608d9d65d9cc0a06a09f`. Sem alterar a base ou o arquivo anterior.
+
+Os pinos do leitor são por geração; não misture conjuntos. O leitor publicado para v1 permanece estritamente vinculado aos dois arquivos v1. Integração de v2 exige revisão separada do novo contrato.
