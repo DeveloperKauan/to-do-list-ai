@@ -13,7 +13,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright, expect
 
-APP_SHA="5cd94e1be0376481998dfe0b54788b9bfcc06190"
+APP_SHA="b2e4370f7d9497349e170b8c97c27692b19f3bf4"
 BOOT_SHA="f05c0b5425dcd0ac9143e308ca019baa3b87f263"
 CLIENT_SHA="59ba0f6a2299ac1335e26d89e333dd6dc457212b"
 
@@ -77,13 +77,13 @@ def rodar(browser, repo, largura, altura):
         if not linha: raise RuntimeError("Fixture interrompida (verificar blobs/porta)")
         f=json.loads(linha)
         base=f"http://127.0.0.1:{porta}"
-        assert f["url"]==base and f["pinos"]==28
+        assert f["url"]==base and f["pinos"]==29
         token=f["token"]
         reqs,externos,erros=[],[],[]
         recursos=set()
         controle={"segurar":False,"retido":None}
         def etapa(nome): print(f"QA {largura}x{altura}: {nome}",flush=True)
-        etapa("fixture/28 blobs aceitos, app.js real")
+        etapa("fixture/29 blobs aceitos, app.js real")
         ctx=browser.new_context(viewport={"width":largura,"height":altura})
         try:
             ctx.add_init_script(INIT)

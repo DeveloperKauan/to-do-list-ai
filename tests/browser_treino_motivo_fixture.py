@@ -38,7 +38,7 @@ def rodar(browser,repo,largura,altura,ensaio):
         linha=proc.stdout.readline()
         if not linha: raise RuntimeError('Fixture interrompida: verificar pins')
         f=json.loads(linha);base='http://127.0.0.1:'+str(porta)
-        assert f['url']==base and f['pinos']==28
+        assert f['url']==base and f['pinos']==29
         token=f['token']  # credencial sintética do próprio harness, nunca exposta
         controle={'modo':'normal','retido':None,'replay':None,'perda':None}
         externos,erros,reqs=[],[],[]

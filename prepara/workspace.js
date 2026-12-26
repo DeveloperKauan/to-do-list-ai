@@ -1,7 +1,7 @@
 import { report } from './report.js';
 import { subjects, topics, bank, questions, essayTopic } from './demo.js';
 import { state, diagnostic, overview, persistent, correct, tentativaHistorica, escolhaValida, rascunhoObjeto } from './state.js';
-import { action, link, icon, mascot, safe, kicker, tutorButton, retomarPraticas } from './ui.js';
+import { action, link, icon, mascot, safe, kicker, tutorButton, retomarPraticas, contextoPlano } from './ui.js';
 const title = (tag, t, desc, i) => `<div class="intro">${kicker(tag, i)}<h1>${t}</h1><p>${desc}</p></div>`;
 const date = (t) => new Date(t).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' });
 const square = (i) => `<span class="square">${icon(i)}</span>`;
@@ -49,7 +49,7 @@ export function praticasEmAndamento() {
   // Ordem estável do catálogo, nunca uma suposição sobre a mais recente.
   return bank.filter(praticaEmAndamento).map(q => ({ id: q.id, titulo: topics[q.topic].title }));
 }
-export function dashboard(result = false) {
+export function dashboard(result = false, leituraPlano = null) {
   const list = overview();
   const main = list[0];
   const firstDraft = hasFirstDiagnosticDraft();
@@ -77,6 +77,7 @@ export function dashboard(result = false) {
   }[main.stage];
   return `<div class="between lead"><div>${kicker(result ? 'Rodada de exemplo' : 'Meu cursinho', 'graduation-cap')}<h1>${result ? 'Você acertou ' + n + ' de ' + diagnostic.length + ' exemplos.' : 'Bora estudar?'}</h1></div>
  ${result ? link('painel', 'Meu painel', 'arrow-up-right', 'outline small') : link('planejar', 'Planejar minha semana', 'list-checks', 'outline small')}</div>
+ ${result ? '' : contextoPlano(leituraPlano, true)}
  <div class="layout">
  <div class="stack">
  ${rodadaEmCurso ? '' : blocoPraticas}

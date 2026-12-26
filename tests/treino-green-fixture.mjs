@@ -11,14 +11,15 @@ import {criarLaboratorioTreinoFixture} from './treino-local-fixture.mjs';
 
 const pins=Object.freeze({
  'prepara/index.html':'ad21a8d2a3c1cded047ce1dd22483d53d62db0e4',
- 'prepara/app.js':'5cd94e1be0376481998dfe0b54788b9bfcc06190',
+ 'prepara/app.js':'b2e4370f7d9497349e170b8c97c27692b19f3bf4',
  'prepara/boot.js':'f05c0b5425dcd0ac9143e308ca019baa3b87f263',
  'prepara/demo.js':'270eeb5abbdc553359a6ff9236cb6c050ea14c9b',
  'prepara/state.js':'d9a90a527ff160f53cc8691760c9fa43dc0226f8',
- 'prepara/workspace.js':'7775be6a9a994fa189e8e3b9f1163d5c77fccb49',
+ 'prepara/workspace.js':'1d8cbf8f8d39ad03f761520d53381159e1e6c826',
  'prepara/practice.js':'1d3de35cea80db450d026b57cb4ad315d52aead3',
  'prepara/report.js':'865c0124b595f04d4562ecd1b51f8b2ba87d5313',
- 'prepara/ui.js':'a5c6bd8804369c7abb26a05a2a902757689d02a7',
+ 'prepara/ui.js':'722df532a470943d7f5b81ec54415a15574917fa',
+ 'prepara/plano-semanal.js':'c202010c59e5236187b6025cd7f358aa455ef891',
  'prepara/style.css':'ed23f97868a6206b6fe8abe0e40c5ed30ba88c1f',
  'prepara/motion.css':'760310c5d91869688d1575f3f56dd251ba0da1ff',
  'prepara/acervo.css':'2fa4a507f5db870b2566a9bed9298d54ed6db3c2',

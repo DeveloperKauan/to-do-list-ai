@@ -3,6 +3,7 @@ import { state, fresh, save, load, persistent, diagnostic, record, overview, ten
 import { $, safe, frame, home, action } from './ui.js';
 import { dashboard, hasFirstDiagnosticDraft, praticasEmAndamento, catalog, matches, lesson, progress, writing, words, filters } from './workspace.js';
 import { practice, tutorContent } from './practice.js';
+import { lerPlano } from './plano-semanal.js';
 import * as boot from './boot.js';
 const { montarTreinoFixture } = boot;
 
@@ -49,6 +50,13 @@ function valorMarcado(radio, q) {
   if (!radio) return null;
   const escolha = Number(radio.value);
   return String(escolha) === radio.value && escolhaValida(q, escolha) ? escolha : null;
+}
+// O plano é uma preferência separada. Relê na entrada, sem tocar
+// no progresso, sem inferir edição ou substituir as questões da demo.
+function lerPreferenciaLocal() {
+  let storage = null;
+  try { storage = window.localStorage; } catch {}
+  return lerPlano(storage);
 }
 function etapaDaRodada() {
   if (state.pending || hasFirstDiagnosticDraft() || (state.run.length > 0 && state.run.length < diagnostic.length))
@@ -106,9 +114,9 @@ function render() {
     inicio: () => {
       const etapa = etapaDaRodada();
       return home(state.answers.length || state.read.length || etapa === 'concluida',
-        hasFirstDiagnosticDraft(), etapa === 'em-andamento', praticasEmAndamento());
+        hasFirstDiagnosticDraft(), etapa === 'em-andamento', praticasEmAndamento(), lerPreferenciaLocal());
     },
-    painel: () => dashboard(),
+    painel: () => dashboard(false, lerPreferenciaLocal()),
     resultado: () => dashboard(true),
     aulas: () => catalog(false),
     exemplos: () => catalog(true),
