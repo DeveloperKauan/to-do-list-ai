@@ -1,0 +1,53 @@
+--- a/tests/acceptance.mjs
++++ b/tests/acceptance.mjs
+@@ -65,7 +65,7 @@
+   assert.equal(r.status,status,kind);assert.equal(r.headers.get('Cache-Control'),'private, no-store');
+   const h=r.headers.get('Set-Cookie');
+   if(wantCookie){assert.ok(/^__Host-prepara-qa-grant=[a-f0-9]{64}; Path=\/; Max-Age=[1-9][0-9]{0,2}; Secure; HttpOnly; SameSite=Strict$/.test(h));}
+-  else if(kind==='revoke'&&status===204)assert.equal(h,cookieName+'=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Strict');
++  else if(['revoke','forget-browser'].includes(kind)&&status===204)assert.equal(h,cookieName+'=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Strict');
+   else assert.equal(h,null);
+   const body=await r.text();
+   if(status===200){
+@@ -123,6 +123,16 @@
+   // different grants; a valid signature for A's challenge cannot be replayed in B.
+   const bSame=(await enroll(tb,d1)).cookie;
+   assert.ok(bSame!==a1&&bSame!==b1);
++  // Explicit browser-local cleanup cannot read/confirm/mutate the other owner.
++  await expected('challenge',tb,a1,bootHeaders(dB),403);
++  await expected('revoke',tb,a1,{},403);
++  for(const prior of [null,a1,b1,cookieName+'=invalid',a1+'; '+b1])
++   await expected('forget-browser',tb,prior,{},204);
++  await expected('forget-browser',null,a1,{},403);
++  await expected('forget-browser',tb,a1,{Origin:'https://else.invalid'},403);
++  await expected('forget-browser',tb,a1,bootHeaders(dB),404);
++  await expected('forget-browser',tb,a1,{'X-Prepara-Train':'invalid'},404);
++  assert.equal((await enroll(tb,dB)).cookie,b1);
+   await expected('start',tb,a1,{},403);await expected('start',ta1,bSame,{},403);
+   const at=(await expected('start',ta1,a1,{},200)).train;
+   assert.equal((await expected('resume',ta2,a2,{},200)).train,at);
+@@ -132,7 +142,15 @@
+   const resumed=await expected('resume',ta2,a2,{},200);
+   const repeated=await expected('open',ta2,a2,tr(at,0),200);
+   assert.equal(repeated.transition,'repetida');assert.equal(repeated.receipt,resumed.currentReceipt);
++  // Discard initial successful revoke response; old cookie still sent by client.
++  const lostRevoke=await req('revoke',ta1,a1,{});
++  assert.equal(lostRevoke.status,204);
++  assert.equal(lostRevoke.headers.get('Set-Cookie'),cookieName+'=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Strict');
++  await lostRevoke.body?.cancel();
+   await expected('revoke',ta1,a1,{},204);
++  await expected('revoke',ta2,a1,{},204);
++  await expected('revoke',tb,a1,{},403);
++  await expected('revoke',ta1,null,{},403);
+   await expected('resume',ta1,a1,{},403);
+   // Revoked bootstrap ID cannot be recovered, even with its original key.
+   await expected('challenge',ta1,null,bootHeaders(d1),403);
+@@ -160,6 +178,8 @@
+   await mf.dispose();mf=start();
+   assert.equal((await expected('resume',ta2,a2,{},200)).position,1);
+   await expected('resume',ta1,a1,{},403);
++  await expected('revoke',ta1,a1,{},204); // known revoked grant, even after physical restart.
++  await expected('revoke',tb,a1,{},403);
+   // Raw storage only verified on synthetic test files after dispose.
+   await mf.dispose();mf=null;
+   const refs=s=>'qa1-'+createHmac('sha256',Buffer.from(bindings.PARTITION_KEY,'hex'))

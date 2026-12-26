@@ -1,0 +1,95 @@
+--- a/worker/index.mjs
++++ b/worker/index.mjs
+@@ -5,6 +5,7 @@
+ export {PreparaQAAccountLedgerV2};
+ const COOKIE='__Host-prepara-qa-grant';
+ const cookieRegex=/^[a-f0-9]{64}$/;
++const CLEAR_COOKIE=COOKIE+'=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Strict';
+ const common={'Cache-Control':'private, no-store','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff'};
+ function reply(status,body,extra={}){
+  return body?Response.json(body,{status,headers:{...common,...extra}}):
+@@ -25,7 +26,7 @@
+  if(r.method!=='POST'||u.search||u.hash||r.headers.get('X-Prepara-Check')!=='qa-progress-v2')return null;
+  const kind=u.pathname.startsWith('/_qa/conta/')?u.pathname.slice('/_qa/conta/'.length):'';
+  const train=r.headers.get('X-Prepara-Train'),p=r.headers.get('X-Prepara-Position'),receipt=r.headers.get('X-Prepara-Receipt');
+- if(['challenge','admit','revoke','start','resume'].includes(kind)&&train===null&&p===null&&receipt===null)return {kind,train:null,position:null,receipt:null};
++ if(['challenge','admit','revoke','forget-browser','start','resume'].includes(kind)&&train===null&&p===null&&receipt===null)return {kind,train:null,position:null,receipt:null};
+  if(['skip','open'].includes(kind)&&train&&(p==='0'||p==='1')&&(kind==='skip'?receipt!==null:receipt===null))
+   return {kind,train,position:Number(p),receipt};
+  return null;
+@@ -40,11 +41,18 @@
+  const cmd=parse(r);if(!cmd)return reply(404);
+  const auth=await authorizeQA(r,env);if(auth.status!==204)return reply(auth.status);
+  if(!await empty(r))return reply(400);
+- const parsed=cookie(r);const boot=cmd.kind==='challenge'||cmd.kind==='admit';
+- if(!parsed.valid||(!boot&&!parsed.value))return reply(403);
++ const boot=cmd.kind==='challenge'||cmd.kind==='admit';
++ const forget=cmd.kind==='forget-browser';
++ const parsed=forget?null:cookie(r);
++ if(!forget&&(!parsed.valid||(!boot&&!parsed.value)))return reply(403);
+  if(!boot&&credentialHeaders.some(n=>r.headers.has(n)))return reply(404);
+  try{
+   const cfg=await context(auth.accountRef,env);if(!cfg)return reply(503);
++  // Explicit local browser cleanup, not identity or device revocation. This
++  // operation never reads a cookie or contacts a namespace/DO. The response
++  // is identical for absent, expired, foreign, malformed or valid cookies.
++  // Access JWT, exact Origin, POST, request marker and empty body still apply.
++  if(forget)return reply(204,null,{'Set-Cookie':CLEAR_COOKIE});
+   const hash=parsed.value?await digestGrant(parsed.value):null;
+   const ns=env.ACCOUNT_QA_LEDGER_V2;
+   if(!ns)return reply(503);
+@@ -67,7 +75,7 @@
+    return reply(204,null,{'Set-Cookie':cookie});
+   }
+   const result=await stub.execute(auth.accountRef,cfg.tag,hash,cmd);
+-  if(result.status===204)return reply(204,null,result.clear?{'Set-Cookie':COOKIE+'=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Strict'}:{});
++  if(result.status===204)return reply(204,null,result.clear?{'Set-Cookie':CLEAR_COOKIE}:{});
+   if(result.status===200&&result.body)return reply(200,result.body);
+   return reply([403,404,503].includes(result.status)?result.status:503);
+  }catch{return reply(503);}
+--- a/worker/ledger-qa.mjs
++++ b/worker/ledger-qa.mjs
+@@ -71,11 +71,14 @@
+   exigir(a.length===1&&a[0].mode===MODE&&isRef(a[0].owner)&&isHash(a[0].key_tag)&&a[0].key_tag===tag);
+   return a[0].owner===ref;
+  }
+- #grant(hash){
++ #boundGrant(hash){
+   const g=this.#rows('SELECT g.expires,g.revoked FROM prepara_qa_grant g JOIN prepara_qa_bootstrap b ON b.grant_hash=g.hash WHERE g.hash=?',hash);
+   exigir(g.length<=1);
+-  return g.length===1&&g[0].revoked===0&&g[0].expires>Date.now();
+- }
++  if(!g.length)return null;
++  exigir(Number.isSafeInteger(g[0].expires)&&g[0].expires>=1&&[0,1].includes(g[0].revoked));
++  return g[0];
++ }
++ #grant(hash){return this.#live(this.#boundGrant(hash));}
+  #core(ref,tag,hash){
+   const fenced=fn=>this.#st.transactionSync(()=>{
+    exigir(this.#assertOwner(ref,tag)&&this.#grant(hash));
+@@ -170,13 +173,22 @@
+   if(!isRef(ref)||!isHash(tag)||!isHash(hash)||!command(o))return deny();
+   try{
+    const r=this.#st.transactionSync(()=>{
+-    if(!this.#assertOwner(ref,tag)||!this.#grant(hash))return deny();
+-    // Fence and writer share the SAME authority storage and synchronous transaction.
++    if(!this.#assertOwner(ref,tag))return deny();
++    // Revocation acknowledgement is idempotent ONLY for the exact known
++    // grant bound to the verified owner. A foreign, unknown or merely expired
++    // (unrevoked) cookie cannot receive confirmation or cause a change.
+     if(o.kind==='revoke'){
++     const row=this.#boundGrant(hash);
++     if(!row)return deny();
++     if(row.revoked===1)return {status:204,clear:true};
++     if(!this.#live(row))return deny();
+      this.#rows('UPDATE prepara_qa_grant SET revoked=1 WHERE hash=? AND revoked=0',hash);
+-     exigir(this.#changes()===1&&!this.#grant(hash));
++     exigir(this.#changes()===1&&this.#boundGrant(hash)?.revoked===1);
+      return {status:204,clear:true};
+     }
++    // Other operations still require the same live, owner-bound grant within
++    // the SAME authority storage and synchronous transaction.
++    if(!this.#grant(hash))return deny();
+     const c=this.#core(ref,tag,hash);
+     switch(o.kind){
+      case 'start':return c.start();
