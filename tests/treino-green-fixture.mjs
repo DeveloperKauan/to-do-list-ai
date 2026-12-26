@@ -10,7 +10,7 @@ import {fonte} from './fonte-ficticia.mjs';
 import {criarLaboratorioTreinoFixture} from './treino-local-fixture.mjs';
 
 const pins=Object.freeze({
- 'prepara/index.html':'ad21a8d2a3c1cded047ce1dd22483d53d62db0e4',
+ 'prepara/index.html':'cd2bb670522956c04531a588f36a3ed93e7759c0',
  'prepara/app.js':'b2e4370f7d9497349e170b8c97c27692b19f3bf4',
  'prepara/boot.js':'f05c0b5425dcd0ac9143e308ca019baa3b87f263',
  'prepara/demo.js':'270eeb5abbdc553359a6ff9236cb6c050ea14c9b',
