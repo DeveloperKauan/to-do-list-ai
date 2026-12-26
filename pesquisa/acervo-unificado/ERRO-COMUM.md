@@ -1,0 +1,28 @@
+# Complementos didáticos privados — sidecar erro comum V1
+
+Escopo estritamente offline: adicionar, em **novo arquivo SQLite separado**, 45 propostas autorais de erro comum (C012/2023, C151/2025, C361/2025), revisadas independentemente. Não sobrescreve NULL na base, não aplica CAS ao banco original, não altera índice ou reader e não abre treino, score, direitos ou publicação.
+
+Base portátil única: esquema `prepara-banco-privado-unificado-v1`, SHA-256 `c55f1a9e13ace394f10f3d8a6af801286eb44c1c409a2a0e7abee140882b018b`. Origem Provão v30 SHA `90e1c41f775d8c6212327a05a0a81f033bf3ea1989befad7b14bcd468111c760`. A leitura SQLite é mode=ro, immutable=1, query_only; SHA do arquivo inteiro e stat antes/depois. Não consulta chave, não retorna texto/resolução/pacote/asset bruto. UDF local recebe temporariamente texto, resolução, pacote e BLOB em RAM exclusivamente para calcular SHA; o SELECT retorna só digest e metadados, sem log/cópia do conteúdo ou BLOB serializado no destino. A presença de arquivos -wal/-shm/-journal (incluindo symlink pendente) reprova antes/depois, apesar de immutable. Não lê folhas, PDFs, reservas ou notas pessoais. O join de reserva consulta exclusivamente count por caderno/posição.
+
+V3 exige allowlist dos três pares de SHA de autor/QA abaixo, além de conferir os seis arquivos JSON SHA integral, esquema QA específico, contagens, estado, IDs, posição/página, par de fonte próprio, hashes da prova/folha/texto/resolução/pacote/asset, QA didática e anti-spoiler documentada e pré-imagem **SQL NULL** nas duas camadas da base (raw e indicador normalizado zero). O rótulo C361 `extra` na ocorrência e `reaplicacao` na fonte são exigidos separadamente, com check QA applicationLabels. Não há alias geral. Hash recebido do operador não basta para admitir par novo; adicionar outro lote requer revisão e pin explícito novo. Nenhuma heurística de texto prova direitos ou ausência universal de PII; guarda adicional recusa localizadores/credenciais e caracteres de controle. Pinos são evidências de QA de erro comum, não assinatura digital/identidade/autorização pública.
+
+## Invocação (nomes de exemplo; arquivos privados owner-only)
+
+Use o script com arquivos JSON exatamente selados, sem reformatar. Todos inputs regulares, sem hardlink/symlink, sem permissões de grupo/outros; diretório de saída privado preexistente. Não aponte para checkout, site estático, compartilhamento público. V3 recusa diretório de saída em checkout real em qualquer ancestral (.git arquivo/worktree, symlink ou .git/HEAD); sentinela de infraestrutura vazia sem HEAD não é considerada checkout. Não lê conteúdo Git, não modifica sentinelas. Caminhos canônicos explícitos. A saída nova (0600, criação exclusiva, sem sobrescrita) só surge após todos os lotes terem passado em RAM. Cardinalidade 1–3, allowlist e duplicatas dos argumentos são verificadas antes de abrir qualquer arquivo de pino, também na função construir antes da base.
+
+```sh
+python -B materializar_erro_comum.py \
+  --base banco-questoes-unificado-privado-v1.sqlite \
+  --par autor012.json 3e8629715f12c6e6434633731a7a365a126ae5a8fbbe705570367660aecf6615 qa012.json f39e790df24b9f56a29df37420ebd12900bd0d5f7173a42378bd6cf52816c981 \
+  --par autor151.json c961be720518ef7e952dca336c1b639c9e4920f8ef0fbab1129018ff54efac73 qa151.json 55c426ba909a67610ce2104aaac6cebd95f6c7c91cde6010f886023db5a543ae \
+  --par autor361.json 3605d0e1c42d06c2061b00247f3aacd7fdb9923f7a5144fa68bd0e950f63ada8 qa361.json 37dc08c10002fc90131e893bcee1cce6e7e8464dfe761616abccb763b00924e6 \
+  --saida complemento-erro-comum-privado.sqlite
+```
+
+Alternativa `--somente-verificar` em vez de `--saida` valida/constrói em RAM sem criar arquivo. É permitido selecionar subconjunto de lotes já aceitos; não duplicar pares ou ocorrências. Não recebe sidecar prévio, não importa DDL de terceiros e nunca faz append/merge. Não chamar a partir de HTTP; processo e operador já confiáveis, sem promessa de isolamento contra processo hostil do mesmo UID. stdout somente contagens, hash/bytes, schema/gates ou código de recusa, não linhas nem caminhos.
+
+Três tabelas, foreign keys, ID e caderno+posição únicos, relação de autor/QA/caderno e count exato por lote. Apenas payload novo `erro_comum` + evidência hashes, IDs documentais/posição/página, comprimento do asset, indicação de pré-imagem SQL NULL. Sem texto/alternativas/resolução/chave/PNG/pack/locadores anteriores. Schema output `prepara-erro-comum-privado-sidecar-v1`; gates humanos, direitos, folha definitiva, aplicado base, treino, score e publicação INTEGER NOT NULL CHECK 0. QA de erro comum própria e restrita à redação revisada. A base permanece fonte original; consumidor futuro deve validar SHA e bindings e ler overlay explicitamente, não elevar `tem_erro_comum` na base nem dizer acessibilidade avaliada. Depois de serialize, reopen RAM, FK, integridade, contagens por lote e SHA de cada proposta revalidados.
+
+## Evidência
+
+28/28 testes 100% sintéticos RAM (`python -B -m unittest -v test_materializar_erro_comum`), cobrindo os dois QA schemas, alias C361, controles, journal/WAL/SHM, ancestral Git, no-read pré-validação do CLI e contraexemplos. Smoke RAM real dos 45/45 (15 por lote), 45 únicos e 45 hashes pós-imagem exatos, FK zero, integrity_check=ok, todos gates 0. Com a ordem C012/C151/C361 e versão SQLite executada, 86.016 bytes, SHA `691fad663c05adab285ae98e6227108dc37a5d84a2fcdbeb829404eb68c2f46a`. Hash de arquivo serializado pode mudar se a versão/ordem mudar; sempre conferir o readback e selar o produzido. O smoke não escreveu arquivo (ambiente read-only); teste físico de saída 0600 e recusa overwrite é do operador. Esta documentação não atribui QA independente geral, chave definitiva, direito, release ou novos itens de acervo.
