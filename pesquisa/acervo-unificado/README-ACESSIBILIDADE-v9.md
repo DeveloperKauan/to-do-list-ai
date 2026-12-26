@@ -1,0 +1,9 @@
+# Sidecar de acessibilidade privado — geração 6 (V9)
+
+Materialização aditiva e privada de 158 representações (153 transcrições + cinco descrições parciais); 78 Provão, 75 ENEM e cinco Fuvest. As 131 anteriores preservadas, 403 linhas de quatro relações iguais. Adiciona 14 ocorrências C012 2023 e 13 C151 2025, com 24 normalizações e sete inserções exclusivamente visuais. Não afirma acessibilidade integral nem promove questões, chaves, treino ou pontuação. O banco de questões não é alterado.
+
+Fonte base SHA-256 `c55f1a9e13ace394f10f3d8a6af801286eb44c1c409a2a0e7abee140882b018b`; predecessor geração 5 `f05420e04f752f8564a78d852d1617d4beee4425b702b851fa2b15bf49583639`; candidato físico `aa8d233df92eb0075c5c6dd2e5bc0a0ad2711d914b798ef77a830ac20c27f252`, 634880 bytes. Pino manifesto `0c7519c272478ab5d2440d1223a0b00cc05d4dcbb17766424b8c54fb9bfd438e`; QA independente `a4259003e6b176927c10784dc7c6106a75c51468651c3923eabdc518069fc01d`. Nenhum desses dados, pinos de conteúdo ou artefato SQLite integra este diretório.
+
+Materializador offline `materializar_acessibilidade_v9.py`, SHA-256 `88c9a5c624c07e7e35697d9e465deb0eb5a879a809324f0a541baac6854ee1ce`. Usar 12 lotes selados, origens exatas do manifesto, predecessor obrigatório, caminhos absolutos e destino privado 0700, arquivo novo exclusivo 0600. CLI recusará lotes mistos ou predecessor errado. Sem HTTP, importação pública, arquivo bruto, pontuação, escopo integral ou alteração de base.
+
+Testes: `PREPARA_SIDECAR_SCRIPT=$PWD/materializar_acessibilidade_v9.py python -B -m unittest test_sidecar_guards_v9.py` (15/15 no executor, 33 contraprovas de autor, 1261 controles +8 negativos independentes; gates zero). Preservar gerações anteriores. Leitor V6 precisa aceitar explicitamente os pinos novos e não promover vínculos por coincidência.
