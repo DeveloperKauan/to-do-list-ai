@@ -190,6 +190,12 @@ def extrair_f2_autoral(e):
         out.append(r)
     return out
 
+PEDAGOGIA_PREIMAGE=('id','prova_id','posicao','idioma','estado_origem','tipo_representacao','disciplina','tema','habilidade','autoridade_json','prompt','como_comecar','dica1','dica2','solucao','erro_comum','observacao','contexto_json','complemento_json','estado_direitos','literalidade')
+def pedagogia_preimage(c,pid):
+    row=c.execute('SELECT '+','.join(PEDAGOGIA_PREIMAGE)+' FROM questoes WHERE id=?',(pid,)).fetchone()
+    require(row is not None,'Pedagogia anterior ausente')
+    body=dict(zip(PEDAGOGIA_PREIMAGE,row))
+    return body,hashlib.sha256(sj(body).encode('utf-8')).hexdigest()
 def materializar_rows(c,rows,append=False):
     """One insert per canonical parent, children/options separate; source refs only."""
     coortes={}
@@ -215,6 +221,16 @@ def materializar_rows(c,rows,append=False):
         if kind=='CONDICIONAL_HOLD':require(not opts,'Condicional não oferece alternativa')
         if kind=='FATUAL_HOLD':require(body[0] and (body[4] or als),'Apoio factual incompleto')
         if kind=='TEXTO_PRIVADO_HOLD_DECLARADO':require(body[0] and (opts or als),'Texto local sem enunciado/opções ou alíneas')
+        modelo=False
+        if 'preimage_pedagogia_sha256' in r:
+            anterior,sha=pedagogia_preimage(c,pid)
+            require(append and kind=='FATUAL_HOLD' and anterior['tipo_representacao']=='PEDAGOGIA_HOLD_SEM_ENUNCIADO' and anterior['prompt'] is None and sha==r['preimage_pedagogia_sha256'],'Preimagem de modelo factual incompatível')
+            r=dict(r);complemento=r.get('complemento')
+            require(complemento is None or isinstance(complemento,dict),'Complemento do modelo inválido')
+            complemento=dict(complemento or {})
+            require('pedagogia_anterior' not in complemento,'Complemento histórico já declarado')
+            complemento['pedagogia_anterior']={'sha256':sha,'campos':anterior}
+            r['complemento']=complemento;modelo=True
         auth=sj(r.get('autoridade') or 'HOLD')
         rights='DECLARADO_TITULAR_NAO_VERIFICADO' if kind=='TEXTO_PRIVADO_HOLD_DECLARADO' else 'NAO_CONFIRMADO'
         literal='TEXTO_LOCAL_DECLARADO_NAO_ATESTADO_INTEGRAL' if kind=='TEXTO_PRIVADO_HOLD_DECLARADO' else 'NAO_ATESTADA_OU_TRANSFERIDA'
@@ -228,7 +244,7 @@ def materializar_rows(c,rows,append=False):
             # or prior empty-prompt pedagogy -> local structured text while preserving its teaching.
             meta=prev[3]=='META_HOLD' and kind in ('FATUAL_HOLD','PEDAGOGIA_HOLD_SEM_ENUNCIADO','TEXTO_PRIVADO_HOLD_DECLARADO')
             texto_local=prev[3]=='PEDAGOGIA_HOLD_SEM_ENUNCIADO' and kind=='TEXTO_PRIVADO_HOLD_DECLARADO' and prev[8] is None and tuple(prev[4:8])==vals[4:8] and tuple(prev[9:14])==body[1:]
-            require(append and tuple(prev[:3])==vals[1:4] and (meta or texto_local) and not c.execute('SELECT 1 FROM alternativas WHERE questao_id=?',(pid,)).fetchone() and not c.execute('SELECT 1 FROM alineas WHERE questao_id=?',(pid,)).fetchone(),'ID repetido ou promoção não autorizada')
+            require(append and tuple(prev[:3])==vals[1:4] and (meta or texto_local or modelo) and not c.execute('SELECT 1 FROM alternativas WHERE questao_id=?',(pid,)).fetchone() and not c.execute('SELECT 1 FROM alineas WHERE questao_id=?',(pid,)).fetchone(),'ID repetido ou promoção não autorizada')
             c.execute('UPDATE questoes SET '+','.join(k+'=?' for k in cols[4:])+' WHERE id=?',(*vals[4:],pid))
         for o in opts:
             require(text(o.get('rotulo')) and text(o.get('texto')),'Opção textual incompleta')
