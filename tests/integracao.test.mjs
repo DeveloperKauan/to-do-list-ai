@@ -192,3 +192,44 @@ test('não há fonte implícita e um adaptador inconsistente não inicia a jorna
   const itens=[{id:'fantasma',ocorrencias:[azul]}];
   assert.throws(()=>preparar(acervo,quebrada({itens,proximo:null})),/ocorrência/i);
 });
+
+// O localizador do caderno pode se repetir em outras edições.
+function loteComColisao() {
+  const atual=ficticio(azul);
+  const anterior={...atual,id:'outra-edicao',edicao:atual.edicao-1,anoAplicacao:atual.anoAplicacao-1};
+  const lote=prepararLote([atual,anterior]);
+  const itens=lote.itensDaSessao();
+  const busca=lote.buscar({filtros:{edicao:[atual.edicao]}});
+  assert.equal(busca.total,1);
+  assert.equal(busca.itens[0].id,atual.id);
+  assert.equal(itens.length,2);
+  const {evento,correcao}=lote.corrigir(tentativa(atual,'t-colisao',t0),'A');
+  assert.equal(evento.acertou,false);
+  return {atual,anterior,itens,evento,correcao};
+}
+
+test('sessão preserva a ordem e a explicação ao repetir um localizador em outra edição',()=>{
+  const {atual,anterior,itens,evento,correcao}=loteComColisao();
+  const passo=(tentativas,explicacao)=>proximoPasso({agora:t0,segundosRestantes:300,
+    prova:atual.prova,trilha,itens,tentativas,explicacao});
+  assert.equal(passo([]).id,atual.id);
+  assert.equal(passo([evento]).motivo,'sem_explicacao_revisada');
+  const apoio={revisada:true,tentativaId:evento.tentativaId,texto:correcao.explicacao,segundos:20};
+  assert.equal(passo([evento],apoio).acao,'explicar');
+  const seguinte=passo([{...evento,explicacaoEm:t0}]);
+  assert.equal(seguinte.etapa,'transferencia');
+  assert.equal(seguinte.id,anterior.id);
+});
+
+test('caderno restaurado mantém a origem exata apesar de localizadores iguais entre edições',()=>{
+  const {atual,itens,evento}=loteComColisao();
+  const salvo=exportarCaderno(registrarTentativa(criarCaderno(),evento));
+  const caderno=importarCaderno(salvo);
+  const opcoes=itens.flatMap(i=>i.ocorrencias);
+  const ref={id:atual.id,versao:atual.versao,ocorrencia:atual.ocorrencia};
+  for(const lista of [opcoes,[...opcoes].reverse()])
+    assert.deepEqual(proximoEstudo(caderno,t0,lista)?.origem,ref);
+  assert.equal(proximoEstudo(caderno,t0,opcoes.slice(1)),null);
+  assert.equal(proximoEstudo(caderno,t0,[{...opcoes[0],versao:'v2'}]),null);
+  assert.equal(exportarCaderno(caderno),salvo);
+});

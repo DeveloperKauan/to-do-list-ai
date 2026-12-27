@@ -96,6 +96,19 @@ export function criarApi({
     createHmac('sha256',segredo).update(JSON.stringify([tipo,...args])).digest('hex');
   const lote = prepararLote(registros, fonte);
   const liberadas = new Map(lote.itensDaSessao().flatMap(i=>i.ocorrencias).map(o=>[chave(o),o]));
+  // A aprovação editorial pertence à ocorrência privada, não ao DTO do catálogo.
+  const politicas = new Map();
+  for (const r of registros) {
+    if (r.publicado!==true || r.permissao!=='metadados') continue;
+    const k=chave(r);
+    if (politicas.has(k)) throw new TypeError('Ocorrência privada duplicada');
+    politicas.set(k,structuredClone(r));
+  }
+  for (const [k,o] of liberadas) {
+    const p=politicas.get(k);
+    if (!p || ['tipo','correcao','resolucao'].some(c=>p[c]!==o[c]))
+      throw new TypeError('Política editorial incompatível com a ocorrência');
+  }
   const referenciaPublica = o => {
     const r = escolher(o,campos);
     const trilhas = o.trilhas.map(t=>escolher(t,['disciplina','assunto','habilidade']));
@@ -106,13 +119,41 @@ export function criarApi({
     }
     return {...r,trilhas,url};
   };
-  const correcoes = new Map([...liberadas].filter(([,o])=>o.tipo==='objetiva' && o.correcao==='oficial'));
+  // Só a fonte privada atesta direitos e completude, inclusive dos apoios.
+  // Uma decisão por operação, sempre antes de emitir ou gravar.
+  function autorizada(ref) {
+    const k=chave(ref), r=politicas.get(k);
+    if (!liberadas.has(k) || r?.tipo!=='objetiva' || r.correcao!=='oficial' ||
+        typeof fonte.autorizarTentativa!=='function') return null;
+    const texto=x=>typeof x==='string' && x.trim()!=='';
+    if (!texto(r.enunciado) || !Array.isArray(r.opcoes)) return null;
+    const a=fonte.autorizarTentativa(structuredClone(r),versaoLote);
+    if (a?.autorizada!==true || a.completa!==true || a.versaoLote!==versaoLote ||
+        chave(a)!==k) return null;
+    const letras=a.perfilAlternativas==='A-E'?'ABCDE':a.perfilAlternativas==='A-D'?'ABCD':null;
+    if (!letras || (/^enem$/i.test(r.prova) && letras!=='ABCDE') ||
+        r.opcoes.length!==letras.length || ![...letras].includes(r.gabarito)) return null;
+    const vistos=new Set();
+    for (let i=0;i<letras.length;i++) {
+      const o=r.opcoes[i];
+      if (o?.id!==letras[i] || !texto(o.texto)) return null;
+      vistos.add(o.texto.trim().normalize('NFC'));
+    }
+    return vistos.size===letras.length ? {letras,resolucao:r.resolucao} : null;
+  }
   const invalida = () => negar(404,'tentativa_indisponivel');
-  function confirmar(row, ms) {
+  function confirmar(row, ms, {aprovada,alternativa}={}) {
     if (row && laboratorio?.bloqueia(row.dono,row.item,ms)) negar(409,'avaliacao_em_andamento');
     if (!row) invalida();
     if (ms<row.aberta) negar(503,'relogio_indisponivel');
-    if (row.lote!==versaoLote || !correcoes.has(chave(recRef(row)))) negar(409,'questao_atualizada');
+    const atual=aprovada ?? autorizada(recRef(row));
+    if (row.lote!==versaoLote || !atual) negar(409,'questao_atualizada');
+    if (alternativa && !atual.letras.includes(alternativa)) negar(400,'pedido_invalido');
+    // Defesa em profundidade: nem um recibo persistido pode restituir
+    // explicação cuja revisão editorial deixou de estar vigente.
+    if (row.digest && atual.resolucao!=='revisada' &&
+        JSON.parse(row.resultado).explicacao!==null)
+      negar(409,'questao_atualizada');
     if (!row.digest && ms-row.aberta>=duasHoras) negar(410,'tentativa_expirada');
     return row;
   }
@@ -153,8 +194,12 @@ export function criarApi({
       if (req.method !== 'POST' || searchParams.size ||
           (!local && !['/v1/tentativas','/v1/tentativas/responder','/v1/tentativas/consultar'].includes(pathname)))
         negar(404,'rota_indisponivel');
-      const dono = await privado(req);
+      // Revalidar após receber o corpo: a credencial pode ter sido revogada
+      // ou remapeada durante a leitura. Não trocar o titular do pedido.
+      const donoInicial = await privado(req);
       const corpo = await ler(req);
+      const dono = await privado(req);
+      if (dono !== donoInicial) negar(401,'sessao_necessaria');
       const ms = agora();
       if (!Number.isSafeInteger(ms) || ms<0) throw new Error('Relógio inválido');
       if (local) return enviar(200,laboratorio.agir(pathname,dono,corpo,ms));
@@ -164,11 +209,12 @@ export function criarApi({
             !['id','versao','ocorrencia'].every(k=>typeof corpo[k]==='string' && codigo.test(corpo[k])))
           negar(400,'pedido_invalido');
         if (laboratorio?.bloqueia(dono,corpo.id,ms)) negar(409,'avaliacao_em_andamento');
-        if (!correcoes.has(chave(corpo))) negar(404,'questao_indisponivel');
+        const aprovada=autorizada(corpo);
+        if (!aprovada) negar(404,'questao_indisponivel');
         const r = tentativas.emitir(dono,corpo.operacao,versaoLote,corpo,ms);
         if (!r) negar(429,'limite_de_tentativas');
         if (chave(recRef(r))!==chave(corpo)) negar(409,'operacao_em_uso');
-        const vista = resposta(confirmar(r,ms));
+        const vista = resposta(confirmar(r,ms,{aprovada}));
         laboratorio?.expor(dono,corpo.id,r.recibo);
         return enviar(200,vista);
       }
@@ -179,7 +225,7 @@ export function criarApi({
       if (typeof corpo.alternativa!=='string' || !/^[A-E]$/.test(corpo.alternativa) || typeof corpo.chute!=='boolean')
         negar(400,'pedido_invalido');
       const r=tentativas.responder(dono,corpo.recibo,row=>{
-        confirmar(row,ms);
+        confirmar(row,ms,{alternativa:corpo.alternativa});
         const digest=hmac('resposta',dono,row.recibo,corpo.alternativa,corpo.chute);
         if (row.digest) {
           if (row.digest!==digest) negar(409,'resposta_ja_registrada');
@@ -187,6 +233,10 @@ export function criarApi({
         }
         const {evento,correcao} = lote.corrigir({...recRef(row),tentativaId:row.recibo,
           em:new Date(ms).toISOString(),ambiente:'treino',dica:false,chute:corpo.chute},corpo.alternativa);
+        // O avaliador não pode contrariar a chave da ocorrência que foi aprovada.
+        if (correcao.estado!=='oficial' ||
+            correcao.acertou!==(politicas.get(chave(recRef(row))).gabarito===corpo.alternativa))
+          negar(503,'temporariamente_indisponivel');
         // Devolver apenas o feedback já autorizado, nunca entradas subjetivas ou metadados internos.
         return {evento,correcao:{estado:correcao.estado,acertou:correcao.acertou,
           explicacao:typeof correcao.explicacao==='string'?correcao.explicacao:null},digest,agora:ms};

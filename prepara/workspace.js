@@ -1,7 +1,7 @@
 import { report } from './report.js';
 import { subjects, topics, bank, questions, essayTopic } from './demo.js';
 import { state, diagnostic, overview, persistent, correct, tentativaHistorica, escolhaValida, rascunhoObjeto } from './state.js';
-import { action, link, icon, mascot, safe, kicker, tutorButton, retomarPraticas } from './ui.js';
+import { action, link, icon, mascot, safe, kicker, tutorButton, retomarPraticas, contextoPlano } from './ui.js';
 const title = (tag, t, desc, i) => `<div class="intro">${kicker(tag, i)}<h1>${t}</h1><p>${desc}</p></div>`;
 const date = (t) => new Date(t).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' });
 const square = (i) => `<span class="square">${icon(i)}</span>`;
@@ -19,12 +19,11 @@ const stats = () => {
     .join('')}</div>`;
 };
 const focusList = (list) =>
-  list
-    .map(
-      (l) =>
-        `<a class="item" href="#aula/${l.id}">${square(l.icon)}<div><small>${l.subject}</small><strong>${l.title}</strong></div>${tag(l)}${icon('chevron-right')}</a>`,
-    )
-    .join('');
+  list.map((l) => {
+    const q = l.sample;
+    const acao = praticaEmAndamento(q) ? 'Retomar exemplo' : l.last ? 'Refazer exemplo' : 'Resolver exemplo';
+    return `<a class="item" href="#questao/${q.id}" aria-label="${safe(acao + ' · ' + l.title + ' · ' + l.subject + ' · ' + l.label)}">${square(l.icon)}<div><small>${l.subject}</small><strong>${l.title}</strong><small>${acao}</small></div>${tag(l)}${icon('chevron-right')}</a>`;
+  }).join('');
 // Abrir a primeira questão cria um draft vazio; só uma escolha ou ajuda real indica retomada.
 export function hasFirstDiagnosticDraft() {
   if (state.run.length || state.pending) return false;
@@ -50,7 +49,7 @@ export function praticasEmAndamento() {
   // Ordem estável do catálogo, nunca uma suposição sobre a mais recente.
   return bank.filter(praticaEmAndamento).map(q => ({ id: q.id, titulo: topics[q.topic].title }));
 }
-export function dashboard(result = false) {
+export function dashboard(result = false, leituraPlano = null) {
   const list = overview();
   const main = list[0];
   const firstDraft = hasFirstDiagnosticDraft();
@@ -59,6 +58,11 @@ export function dashboard(result = false) {
   const rodadaEmCurso = !!state.pending || (!done() && started);
   const praticas = result ? [] : praticasEmAndamento();
   const blocoPraticas = praticas.length ? `<section class="panel" aria-label="Práticas em andamento">${retomarPraticas(praticas, rodadaEmCurso)}</section>` : '';
+  // O mesmo controle local, antes enterrado no fim do painel, fica ao
+  // lado da retomada real; não cria conta, persistência ou progresso.
+  const guardarPerto = started || any || praticas.length > 0;
+  const praticaPrimeiro = !rodadaEmCurso && praticas.length > 0;
+  const retencao = () => `<div data-remember-continuacao>${remember()}</div>`;
   const showDiagnostic = (!done() && (started || !any)) || (!result && !!state.pending);
   const n = state.run.filter(correct).length;
   const reviewAll = main.stage === 'acerto';
@@ -73,20 +77,23 @@ export function dashboard(result = false) {
   }[main.stage];
   return `<div class="between lead"><div>${kicker(result ? 'Rodada de exemplo' : 'Meu cursinho', 'graduation-cap')}<h1>${result ? 'Você acertou ' + n + ' de ' + diagnostic.length + ' exemplos.' : 'Bora estudar?'}</h1></div>
  ${result ? link('painel', 'Meu painel', 'arrow-up-right', 'outline small') : link('planejar', 'Planejar minha semana', 'list-checks', 'outline small')}</div>
+ ${result ? '' : contextoPlano(leituraPlano, true)}
  <div class="layout">
  <div class="stack">
  ${rodadaEmCurso ? '' : blocoPraticas}
+ ${guardarPerto && praticaPrimeiro ? retencao() : ''}
  <section class="focus panel">
  <div>${kicker(showDiagnostic ? (started ? 'Em andamento' : 'Comece aqui') : 'Sugestão de prática', 'target')}
  <h2>${showDiagnostic ? (started ? 'Retome de onde parou.' : 'Experimente a rodada.') : reviewAll ? 'Escolha o que rever.' : main.title}</h2>
  <p>${showDiagnostic ? (state.pending ? 'Sua correção está aberta. Continue para ver o próximo passo.' : firstDraft ? 'Sua primeira questão está em andamento. Nenhuma resposta da rodada foi conferida ainda.' : started ? state.run.length + ' de ' + diagnostic.length + ' exemplos respondidos. Seu próximo assunto é ' + topics[diagnostic[state.run.length].topic].title + '.' : 'Responda um exemplo por disciplina e acompanhe as correções.') : practiceReason}</p>
  ${showDiagnostic ? '' : '<p class="fine">A sugestão considera exemplos ainda não respondidos e a última resposta dos demais, inclusive fora da rodada. Não mede domínio.</p>'}
  ${showDiagnostic ? link('diagnostico', firstDraft ? 'Retomar primeira questão' : started ? 'Continuar diagnóstico' : 'Fazer diagnóstico') : link(practiceRoute, practiceLabel)}</div>${mascot}</section>
+ ${guardarPerto && !praticaPrimeiro ? retencao() : ''}
  ${rodadaEmCurso ? blocoPraticas : ''}
  ${
    result
      ? report()
-     : `<section class="panel"><div class="between"><h3>${any ? 'Por onde seguir' : 'Conheça as aulas'}</h3>${link('aulas', 'Ver todas', 'arrow-right', 'plain small')}</div>
+     : `<section class="panel"><div class="between"><h3>${any ? 'Por onde seguir' : 'Outros exemplos para praticar'}</h3>${link('exemplos', 'Ver todos os exemplos', 'arrow-right', 'plain small')}</div>
  ${focusList(list.filter((l) => showDiagnostic || l !== main).slice(0, 3))}</section>`
  }
  </div>
@@ -97,7 +104,7 @@ export function dashboard(result = false) {
  </div>
  <div class="between note"><span>Prévia · Nas sugestões, aparecem primeiro os exemplos errados e depois os acertados com dica.</span>
  ${result ? action('restart', 'Refazer diagnóstico', 'rotate-ccw', 'plain') : link(done() ? 'resultado' : 'diagnostico', done() ? 'Ver diagnóstico' : 'Ir ao diagnóstico', 'arrow-right', 'plain')}</div>
- ${remember()}`;
+ ${guardarPerto ? '' : remember()}`;
 }
 export const filters = { subject: '', status: '', search: '' };
 const norm = (s) =>
@@ -171,20 +178,23 @@ function linhaHistorico(a, n) {
   const titulo = topics[questions[a.id].topic].title, resultado = correct(a) ? 'Acerto' : 'Erro';
   return `<a class="item" href="#historico/${a.historicoId}" aria-label="Ver correção anterior · ${safe(titulo)} · Resposta ${n} · ${resultado}">${icon(correct(a) ? 'circle-check' : 'rotate-ccw')}<div>${safe(titulo)}<small>${resultado} · Resposta ${n}</small></div><small>${date(a.time)}</small></a>`;
 }
-export function progress() {
+export function progress(retornoHistorico = null) {
   const list = overview().filter((l) => l.last);
   const count = list.filter((l) => correct(l.last)).length;
   const notes = Object.entries(state.notes).filter(([id, n]) => topics[id] && n.trim());
+  // Ordem de registro, não timestamp (duas respostas podem ter a mesma hora).
+  const respostas = state.answers.map((a, i) => ({ a, n: i + 1 })).reverse();
+  const recentes = respostas.slice(0, 5), anteriores = respostas.slice(5);
+  // Um retorno da leitura da tentativa mais antiga deve revelar o link
+  // exato antes de o app restaurar o foco. Nenhum estado novo é persistido.
+  const voltarAAnterior = retornoHistorico !== null && anteriores.some(({ a }) =>
+    a.historicoId === retornoHistorico && tentativaHistorica(retornoHistorico) === a);
   return `${title('Desempenho', 'Seu progresso', 'Veja sua última tentativa em cada assunto e escolha o que retomar.', 'chart-no-axes-column')}
- <div class="layout"><div class="stack"><section class="panel"><h3>Mapa de habilidades</h3>
+ <div class="layout"><div class="stack"><section class="panel"><h3>Assuntos praticados</h3>
  ${list.length ? `<p>${count} acertos nos ${list.length} assuntos praticados</p><progress value="${count}" max="${list.length}" aria-label="Assuntos com acerto"></progress>${focusList(list)}` : `<div class="empty">${mascot}<p>Responda ao diagnóstico para ver suas primeiras pistas.</p>${link('diagnostico', 'Começar')}</div>`}</section>
  ${notes.length ? `<section class="panel"><h3>Meu caderno</h3>${notes.map(([id, n]) => `<a class="item" href="#aula/${id}"><div><b>${topics[id].title}</b><p>${safe(n)}</p></div>${icon('arrow-up-right')}</a>`).join('')}</section>` : ''}
- </div><aside class="stack"><section class="panel">${kicker('Histórico', 'clock')}${stats()}${state.answers
-   .map((a, i) => ({ a, n: i + 1 }))
-   .slice(-5)
-   .reverse()
-   .map(({ a, n }) => linhaHistorico(a, n))
-   .join('')}${link('exemplos', 'Abrir questões de exemplo', 'arrow-right', 'plain')}</section>
+ </div><aside class="stack"><section class="panel">${kicker('Histórico', 'clock')}${stats()}${recentes.map(({ a, n }) => linhaHistorico(a, n)).join('')}
+ ${anteriores.length ? `<details id="historico-anteriores" ${voltarAAnterior ? 'open' : ''}><summary>Ver ${anteriores.length} ${anteriores.length === 1 ? 'resposta anterior' : 'respostas anteriores'}</summary>${anteriores.map(({ a, n }) => linhaHistorico(a, n)).join('')}</details>` : ''}${link('exemplos', 'Abrir questões de exemplo', 'arrow-right', 'plain')}</section>
  <section class="panel"><h3>Meus dados</h3>${remember()}${action('reset', 'Apagar progresso da demonstração', 'trash-2', 'plain')}</section></aside></div>`;
 }
 export function writing() {

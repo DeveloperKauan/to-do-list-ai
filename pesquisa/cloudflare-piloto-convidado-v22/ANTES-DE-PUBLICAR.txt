@@ -1,0 +1,21 @@
+PREPARA | PILOTO SEM CONTA | CLOUDFLARE WORKERS FREE
+Este pacote serve o piloto convidado: landing, Hoje, Planner, treino, Evolução, simulado e oficina de redação demonstrativos. O progresso só fica no navegador. Os exercícios demonstrativos são autorais; links documentais não viram questões oficiais. Não recebe redações reais, não abre cadastro e não cobra.
+
+Não é o banco de questões privado nem o backend com sincronização. O pacote não inclui a área de revisão editorial. Não compartilhe credenciais, não habilite plano pago e não conecte o domínio atual.
+
+Se for publicar pelo computador:
+1. Descompacte e abra um terminal na pasta que contém dist e wrangler.jsonc. É preciso Node.js e npm.
+2. No painel Cloudflare da sua conta Free, confira que há um subdomínio workers.dev ativo e que o nome prepara-convidado-v22-cacc60f ainda não está em uso. Se já existir, pare: não sobrescreva outro serviço.
+3. Execute um comando por vez:
+   npx wrangler@4.177.0 login
+   npx wrangler@4.177.0 whoami
+   npx wrangler@4.177.0 deploy --dry-run --config wrangler.jsonc
+   Verifique a conta, o nome do novo projeto e a ausência de bindings; se o painel pedir upgrade, não prossiga.
+4. Somente quando quiser tornar essa demonstração pública:
+   npx wrangler@4.177.0 deploy --config wrangler.jsonc
+5. Envie à sua Dot só o endereço HTTPS *.workers.dev gerado. Não envie senha, dados de login, cookie ou token. A nova origem não herda progresso do site anterior.
+6. Se o aceite falhar: no painel deste Worker, Settings > Domains & Routes, desabilite o endereço workers.dev deste piloto. Não altere o DNS, o Netlify nem os outros sites.
+
+Antes de divulgar: abra o endereço e o treino diretamente, pule a primeira questão, informe o motivo, pause na segunda e volte pelo Hoje no mesmo navegador. A Evolução precisa mostrar um pulo, não um erro. Uma URL inexistente deve dar 404. Acesso por URL pública não é proteção de conteúdo; noindex apenas desestimula indexação.
+
+O que já foi testado localmente: Wrangler 4.177.0 completou o dry-run. O runtime Miniflare/workerd serviu os 40 arquivos da versão cacc60f sem alterar seus bytes e devolveu 404 para sete caminhos ausentes, inclusive /revisao/, /api/login e wrangler.jsonc. A política de conteúdo e noindex foram observadas nas respostas. Não é evidência de deploy hospedado: o teste do site público continua pendente.

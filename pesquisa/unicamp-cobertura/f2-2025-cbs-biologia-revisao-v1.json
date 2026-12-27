@@ -1,0 +1,31 @@
+{
+  "schema": "prepara.cobertura.unicamp.f2.cbs.metadata/1",
+  "edicao_ingresso": 2025,
+  "aplicacao": "2024-12-02",
+  "fase": 2,
+  "dia": 2,
+  "caderno": "CBS",
+  "modalidade": "regular",
+  "escopo": "Coorte nominal documental de Ciências Biológicas/Saúde distinta do recorte CET 2025; outras áreas e dias não abrangidos. Não afirmar questões únicas equivalentes entre coortes.",
+  "totais": {
+    "nominais": 20,
+    "pais_factuais_hold": 2,
+    "reservas": 18,
+    "alineas_factuais_hold": 4,
+    "liberadas": 0,
+    "treino_ativo": 0,
+    "pontuaveis": 0,
+    "publicadas": 0
+  },
+  "snapshot_sha256": "9959f13e30fd5885560f6d7be255d76a559714a09003ff8f0af3d9f67fd71083",
+  "observacao": "Duas representações factuais autorais privadas de Biologia com QA conceitual independente; um caso de divergência entre fontes permanece em reserva. As quatro alíneas são filhos, não novas questões. Não somar automaticamente às 198 posições do manifesto F2 CET/COMUM/CBS anterior; denominação por coorte distinta, sem equivalência de questões ou variantes, sem guia oficial e sem literalidade.",
+  "gates": {
+    "prova_integral": false,
+    "guia_definitiva": false,
+    "literalidade": false,
+    "direitos_publicacao_confirmados": false,
+    "treino_ativo": false,
+    "pontuavel": false,
+    "publicado": false
+  }
+}

@@ -31,9 +31,12 @@ export function montarPlanejar(raiz, { objetivoLegado, rodadaEmCurso, rodadaConc
         <small id="plano-legado" hidden></small>
         <fieldset aria-describedby="plano-minutos-ajuda">
           <legend><b>Minutos por dia</b></legend>
-          <p id="plano-minutos-ajuda" class="fine">Preencha os sete dias, de 0 a 1.440 minutos inteiros. Use 0 nos dias sem estudo. Vazio não vale zero.</p>
+          <p id="plano-minutos-ajuda" class="fine">Preencha os sete dias, de 0 a 1.440 minutos inteiros. Use 0 nos dias sem estudo. Vazio não vale zero. Se quiser, repita o valor de segunda só nos dias vazios e ajuste cada dia antes de salvar.</p>
           <div class="planner-dias">
-            ${DIAS_PLANO.map((dia, i) => '<label for="plano-' + dia + '">' + nomes[i] + ' (min)<input type="number" id="plano-' + dia + '" min="0" max="1440" step="1" inputmode="numeric" required></label>').join('')}
+            ${DIAS_PLANO.map((dia, i) => {
+              const campo = '<label for="plano-' + dia + '">' + nomes[i] + ' (min)<input type="number" id="plano-' + dia + '" min="0" max="1440" step="1" inputmode="numeric" required></label>';
+              return i === 0 ? '<div class="planner-primeiro-dia">' + campo + '<button class="btn plain small full" type="button" id="plano-repetir" aria-describedby="plano-minutos-ajuda" disabled>Repetir segunda nos dias vazios</button></div>' : campo;
+            }).join('')}
           </div>
         </fieldset>
         <p class="planner-total"><b>Tempo planejado por semana</b><output id="plano-total" aria-live="off">Preencha os sete dias.</output></p>
@@ -67,7 +70,7 @@ export function montarPlanejar(raiz, { objetivoLegado, rodadaEmCurso, rodadaConc
   const ver = id => raiz.querySelector('#' + id);
   const form = ver('plano-form'), objetivo = ver('plano-objetivo'), dias = DIAS_PLANO.map(d => ver('plano-' + d));
   const status = ver('plano-status'), erro = ver('plano-erro'), salvar = ver('plano-salvar'),
-    cancelar = ver('plano-cancelar'), soma = ver('plano-total'), resumo = ver('plano-resumo'),
+    cancelar = ver('plano-cancelar'), repetir = ver('plano-repetir'), soma = ver('plano-total'), resumo = ver('plano-resumo'),
     tituloResumo = ver('plano-resumo-titulo'), legado = ver('plano-legado');
   let confirmado = null, bloqueado = false, linhaBase, falha = null;
   if (OBJETIVOS_PLANO.includes(objetivoLegado)) {
@@ -78,6 +81,9 @@ export function montarPlanejar(raiz, { objetivoLegado, rodadaEmCurso, rodadaConc
   const assinatura = () => JSON.stringify([objetivo.value, ...dias.map(no => no.value)]);
   const numero = no => no.value !== '' && minutosValidos(no.valueAsNumber) ? no.valueAsNumber : null;
   const numeros = () => dias.map(numero);
+  // Um campo numérico com edição inválida pode ter value vazio e badInput.
+  // Não sobrescrever essa edição, um zero escolhido ou qualquer dia já preenchido.
+  const diasVazios = () => dias.slice(1).filter(no => no.value === '' && !no.validity.badInput);
   const candidato = () => {
     const ns = numeros();
     if (!OBJETIVOS_PLANO.includes(objetivo.value) || ns.some(n => n === null)) return null;
@@ -111,6 +117,7 @@ export function montarPlanejar(raiz, { objetivoLegado, rodadaEmCurso, rodadaConc
         'Não sabemos se existe um plano guardado.') : 'Nenhum plano semanal salvo.');
     legado.hidden = !!confirmado || !OBJETIVOS_PLANO.includes(objetivoLegado);
     salvar.disabled = bloqueado;
+    repetir.disabled = numero(dias[0]) === null || diasVazios().length === 0;
     aviso(cancelar, bloqueado ? 'Reler plano guardado' : 'Cancelar alterações');
   }
   function preencher(plano) {
@@ -143,6 +150,14 @@ export function montarPlanejar(raiz, { objetivoLegado, rodadaEmCurso, rodadaConc
   }
   form.addEventListener('input', atualizar);
   form.addEventListener('change', atualizar);
+  repetir.addEventListener('click', () => {
+    const minutos = numero(dias[0]), vazios = diasVazios();
+    if (minutos === null || !vazios.length) return;
+    for (const dia of vazios) dia.value = String(minutos);
+    atualizar(); // apenas o rascunho: nunca aciona salvarPlano.
+    // O botão fica desabilitado; ofereça o primeiro dia preenchido para ajuste.
+    vazios[0].focus({preventScroll:true});
+  });
   cancelar.addEventListener('click', reler);
   form.addEventListener('submit', event => {
     event.preventDefault();

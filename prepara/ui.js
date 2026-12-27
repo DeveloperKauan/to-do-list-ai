@@ -49,7 +49,25 @@ export function retomarPraticas(praticas = [], secundaria = false) {
         <p class="fine">Estas práticas ainda não foram conferidas.</p><div class="stack">${praticas.map(abrir).join('')}</div></details>`}
     </div>`;
 }
-export function home(resume, firstDraft = false, rodadaEmCurso = false, praticas = []) {
+// A leitura vem de lerPlano, que já valida o enum e os sete dias.
+// A consulta documental é uma ação separada, nunca uma oferta de treino
+// ou inferência de edição/edital. Não há fallback para outro exame.
+export function contextoPlano(leitura, mostrarInconclusivo = false) {
+  if (!leitura || leitura.estado === 'ausente') return '';
+  if (leitura.estado !== 'valido') return mostrarInconclusivo ?
+    `<div class="row" data-contexto-plano role="group" aria-label="Preferência semanal local"><small>Não foi possível ler o plano neste navegador.</small>${link('planejar', 'Conferir plano', 'list-checks', 'plain small')}</div>` : '';
+  const { objetivo, semana } = leitura.plano;
+  const minutos = semana.reduce((n, d) => n + d.minutos, 0);
+  const h = Math.floor(minutos / 60), m = minutos % 60;
+  const tempo = h ? h + ' h' + (m ? ' ' + m + ' min' : '') : m + ' min';
+  const consulta = objetivo === 'ENEM' ? ['questoes', 'Consultar referências do Enem'] :
+    objetivo === 'Provão Paulista' ? ['questoes/provao', 'Consultar referências do Provão Paulista'] : null;
+  return `<div class="row" data-contexto-plano role="group" aria-label="Preferência semanal local">
+    <small><b>Objetivo local: ${safe(objetivo)}</b> · ${safe(tempo)} planejados por semana.<br>O plano não muda os oito exemplos da demonstração.${consulta ? ' Consulta oficial separada, sem correção.' : objetivo === 'Vestibulares' ? '' : ' Ainda não há consulta deste objetivo nesta prévia.'}</small>
+    ${consulta ? link(consulta[0], consulta[1], 'arrow-right', 'plain small') : ''}
+  </div>`;
+}
+export function home(resume, firstDraft = false, rodadaEmCurso = false, praticas = [], leituraPlano = null) {
   const rodadaPrioritaria = firstDraft || rodadaEmCurso;
   const blocoPraticas = retomarPraticas(praticas, rodadaPrioritaria);
   const estiloPrincipal = !rodadaPrioritaria && praticas.length ? 'outline' : 'primary';
@@ -61,6 +79,7 @@ export function home(resume, firstDraft = false, rodadaEmCurso = false, praticas
  ${rodadaPrioritaria ? '' : blocoPraticas}
  <div class="row">${firstDraft ? link('diagnostico', 'Retomar primeira questão') : rodadaEmCurso ? link('diagnostico', 'Retomar rodada de exemplos') : resume ? link('painel', 'Continuar estudando', 'arrow-right', estiloPrincipal) : link('diagnostico', 'Experimentar agora', 'arrow-right', estiloPrincipal)}${link('exemplos', 'Treinar por assunto', 'layers', 'plain')}${link('planejar', 'Planejar minha semana', 'list-checks', 'plain')}</div>
  ${rodadaPrioritaria ? blocoPraticas : ''}
+ ${contextoPlano(leituraPlano)}
  <div class="fine">${icon('clock')} Prévia interativa · 8 questões de exemplo · Sem cadastro</div>
  </div>
  <div class="illustration" aria-hidden="true"><img src="assets/studio.svg" alt=""><img class="miolo" src="assets/miolo.svg" alt=""><span class="sticker">${icon('sparkles')} Oi, sou o Miolo!</span></div>

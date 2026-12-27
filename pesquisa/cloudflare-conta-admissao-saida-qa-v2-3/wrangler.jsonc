@@ -1,0 +1,12 @@
+{
+  "name": "prepara-qa-conta-bootstrap-v2",
+  "main": "worker/index.mjs",
+  "compatibility_date": "2026-12-17",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [],
+  "observability": {"enabled": false},
+  "d1_databases": [{"binding":"QA_D1","database_name":"prepara-qa-progresso"}],
+  "durable_objects": {"bindings":[{"name":"ACCOUNT_QA_LEDGER_V2","class_name":"PreparaQAAccountLedgerV2"}]},
+  "migrations": [{"tag":"qa-account-bootstrap-v2","new_sqlite_classes":["PreparaQAAccountLedgerV2"]}]
+}

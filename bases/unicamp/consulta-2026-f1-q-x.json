@@ -1,0 +1,26 @@
+{
+  "schema": "prepara.inventario-caderno-documental.v1",
+  "prova": "unicamp",
+  "edicao_ingresso": "2026",
+  "titulo": "Vestibular Unicamp 2026 · 1ª fase (Q e X)",
+  "recorte": "Um único caderno da primeira fase, publicado pela Comvest com a identificação Q e X.",
+  "somente_consulta_documental": true,
+  "observado_no_caderno": {
+    "fase": 1,
+    "data_aplicacao": "2025-10-26",
+    "versao_publicada": "Q e X",
+    "paginas_pdf": 27,
+    "posicoes_numeradas": 72
+  },
+  "nota": "As 72 posições pertencem ao documento Q e X e não são contadas duas vezes. A edição de ingresso é 2026, com aplicação em 2025. Outras versões e equivalências não integram esta ficha. Ela não avalia etiquetas e não habilita exercícios nem correção.",
+  "fontes": [
+    {
+      "papel": "indice_oficial",
+      "url": "https://www.comvest.unicamp.br/ingresso-2026/vestibular-2026/"
+    },
+    {
+      "papel": "caderno_oficial",
+      "url": "https://www.comvest.unicamp.br/vest2026/F1/f12026Q_X.pdf"
+    }
+  ]
+}

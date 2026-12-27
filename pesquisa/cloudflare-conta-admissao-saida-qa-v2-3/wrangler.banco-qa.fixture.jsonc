@@ -1,0 +1,42 @@
+{
+  "name": "prepara-qa-banco-sintetico-nao-implantar",
+  "main": "worker/index.mjs",
+  "compatibility_date": "2026-12-17",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [],
+  "observability": {
+    "enabled": false
+  },
+  "vars": {
+    "QA_BANCO_MODO": "consulta-editorial-qa-privada"
+  },
+  "d1_databases": [
+    {
+      "binding": "QA_D1",
+      "database_name": "progresso-fixture-only",
+      "database_id": "00000000-0000-4000-8000-000000000001"
+    },
+    {
+      "binding": "QA_BANCO_D1",
+      "database_name": "editorial-fixture-only",
+      "database_id": "00000000-0000-4000-8000-000000000002"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "ACCOUNT_QA_LEDGER_V2",
+        "class_name": "PreparaQAAccountLedgerV2"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "qa-account-bootstrap-v2",
+      "new_sqlite_classes": [
+        "PreparaQAAccountLedgerV2"
+      ]
+    }
+  ]
+}

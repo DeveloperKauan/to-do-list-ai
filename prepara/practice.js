@@ -1,4 +1,4 @@
-import { topics } from './demo.js';
+import { bank, topics } from './demo.js';
 import { state, diagnostic, correct, escolhaValida, rascunhoObjeto } from './state.js';
 import { action, link, icon, mascot, safe, kicker, tutorButton } from './ui.js';
 import { bookmark, praticaEmAndamento } from './workspace.js';
@@ -40,6 +40,11 @@ export function practice({ q, exam, attempt, draft, historico = false }) {
 }
 
 export function tutorContent({ q, l, attempt, writing, recommendation }) {
+  // O assunto da recomendação já tem um exemplo autoral no catálogo.
+  // Entrar por aqui é uma escolha de prática, não uma nova resposta.
+  const exemplo = recommendation && l ? bank.find(item => item.topic === l.id) : null;
+  const rotuloPratica = exemplo && (praticaEmAndamento(exemplo) ? 'Retomar exemplo' :
+    attempt?.id === exemplo.id ? 'Refazer exemplo' : 'Resolver exemplo');
   const options = writing
     ? [
         [
@@ -70,7 +75,7 @@ export function tutorContent({ q, l, attempt, writing, recommendation }) {
                   ],
                 ]
               : []),
-            ['Resumir a aula', l.body + ' ' + l.rule],
+            [recommendation ? 'Relembrar o assunto' : 'Resumir a aula', l.body + ' ' + l.rule],
             ['Ver um exemplo', l.example],
             ['Onde posso errar?', l.trap],
           ]
@@ -81,11 +86,11 @@ export function tutorContent({ q, l, attempt, writing, recommendation }) {
             ],
             [
               'Como tirar dúvidas?',
-              'Abra uma aula ou questão e toque em Miolo. Vou mostrar pistas relacionadas ao assunto.',
+              'Abra uma questão de exemplo e toque em Miolo. Vou mostrar pistas relacionadas ao assunto.',
             ],
             [
               'Como retomar um erro?',
-              'Em Questões, escolha o filtro “Para rever”. Depois de acertar, o exemplo sai dessa lista.',
+              'No painel, abra “Ver todos os exemplos”. Em Questões de exemplo, escolha o filtro “Para rever”. Depois de acertar, o exemplo sai dessa lista.',
             ],
           ];
   return {
@@ -93,6 +98,6 @@ export function tutorContent({ q, l, attempt, writing, recommendation }) {
     html: `<div class="between"><div class="row">${mascot}<div><h2 id="tutor-title">Miolo</h2><small>${writing ? 'Redação' : l ? safe(l.subject) + ' · ' + safe(l.title) : 'Guia do cursinho'}</small></div></div><button class="save" aria-label="Fechar" data-act="close">${icon('x')}</button></div>
  <div class="dialogBody"><div class="bubble">${recommendation ? 'Vamos olhar para ' + l.title + '? Escolha uma dúvida abaixo.' : writing ? 'Em que parte da redação você está?' : q && !attempt ? 'Vou te dar uma pista sem entregar a resposta.' : attempt ? 'Vamos entender o raciocínio desta questão?' : 'O que você quer entender agora?'}</div><div id="chat" role="log" aria-live="polite"></div>
  </div><div class="prompts">${options.map(([label], i) => action('prompt-' + i, label, '', 'outline small')).join('')}</div><small>Prévia do tutor de IA · Respostas de exemplo, sem envio de dados.</small>
- ${recommendation ? link('aula/' + l.id, 'Estudar ' + l.title, 'book-open', 'primary full') : !q && !l && !writing ? link('diagnostico', 'Abrir rodada de exemplos', 'arrow-right', 'primary full') : ''}`,
+ ${exemplo ? link('questao/' + exemplo.id, rotuloPratica + ' · ' + safe(l.title), 'arrow-right', 'primary full') : !q && !l && !writing ? link('diagnostico', 'Abrir rodada de exemplos', 'arrow-right', 'primary full') : ''}`,
   };
 }

@@ -1,0 +1,399 @@
+{
+  "schema": "prepara.unicamp.f1.cobertura-consolidada.metadata/3",
+  "estado": "Inventário físico documental HOLD; não banco de questões completo",
+  "escopo": "Um par canônico regular por prova/dia identificado; 2021 D1/D2 são provas distintas. F2 excluída.",
+  "predecessor_manifest_sha256": "855f25974c130f55a62e87273a7776854d967db03c60ec565c73e119e36a566b",
+  "contagens": {
+    "edicoes": 10,
+    "coortes": 11,
+    "nominais": 846,
+    "factual": 100,
+    "condicional": 4,
+    "visual": 25,
+    "reserva_mista": 45,
+    "documental": 667,
+    "anulacao_primaria": 3,
+    "anulacao_espelho": 2,
+    "factual_qa_conceitual_materializado": 100,
+    "condicional_qa_conceitual_materializado": 4,
+    "literal_integral_confirmado": 0,
+    "publicado": 0,
+    "treino_ativo": 0,
+    "pontuavel": 0
+  },
+  "particoes": [
+    {
+      "periodo": "2018–19",
+      "nominais": 180,
+      "factual": 18,
+      "condicional": 2,
+      "visual": 5,
+      "reserva_mista": 0,
+      "documental": 154,
+      "anulacao_primaria": 0,
+      "anulacao_espelho": 1
+    },
+    {
+      "periodo": "2020–22",
+      "nominais": 306,
+      "factual": 34,
+      "condicional": 0,
+      "visual": 8,
+      "reserva_mista": 0,
+      "documental": 262,
+      "anulacao_primaria": 2,
+      "anulacao_espelho": 0
+    },
+    {
+      "periodo": "2023–25",
+      "nominais": 216,
+      "factual": 27,
+      "condicional": 0,
+      "visual": 12,
+      "reserva_mista": 0,
+      "documental": 175,
+      "anulacao_primaria": 1,
+      "anulacao_espelho": 1
+    },
+    {
+      "periodo": "2026–27",
+      "nominais": 144,
+      "factual": 21,
+      "condicional": 2,
+      "visual": 0,
+      "reserva_mista": 45,
+      "documental": 76,
+      "anulacao_primaria": 0,
+      "anulacao_espelho": 0
+    }
+  ],
+  "coortes": [
+    {
+      "edicao": 2018,
+      "fase": 1,
+      "dia": 1,
+      "par": "QX",
+      "data_aplicacao": "2017-11-19",
+      "nominais": 90,
+      "contagens": {
+        "factual": 10,
+        "condicional": 1,
+        "visual": 2,
+        "reserva_mista": 0,
+        "documental": 77,
+        "anulacao_primaria": 0,
+        "anulacao_espelho": 0
+      },
+      "ids_sha256": "6e0e972c41e8c7a512bab223984f013c9e310a9214c8262bf20eecdb60377bba",
+      "qa_factual_conceitual": 10,
+      "pendencias": "Espelhos próprios 2018 Q/X, não primária/definitiva. Q19 condicional, duas visuais, 77 documentais."
+    },
+    {
+      "edicao": 2019,
+      "fase": 1,
+      "dia": 1,
+      "par": "QX",
+      "data_aplicacao": "2018-11-18",
+      "nominais": 90,
+      "contagens": {
+        "factual": 8,
+        "condicional": 1,
+        "visual": 3,
+        "reserva_mista": 0,
+        "documental": 77,
+        "anulacao_primaria": 0,
+        "anulacao_espelho": 1
+      },
+      "ids_sha256": "e9bf2399c7c507f7015b562a6f786e90ce243f6c789b7ba309e18c9eee37f209",
+      "qa_factual_conceitual": 8,
+      "pendencias": "Espelhos Q/X, Q60 anulação espelho HOLD. Q62 condicional, três visuais, 77 documentais. CAS3 aplicado."
+    },
+    {
+      "edicao": 2020,
+      "fase": 1,
+      "dia": 1,
+      "par": "QX",
+      "data_aplicacao": "2019-11-17",
+      "nominais": 90,
+      "contagens": {
+        "factual": 10,
+        "condicional": 0,
+        "visual": 3,
+        "reserva_mista": 0,
+        "documental": 77,
+        "anulacao_primaria": 0,
+        "anulacao_espelho": 0
+      },
+      "ids_sha256": "6b766143d930deebc78a59ab94c0180aa1968772637c5134c1b9ec35540116e8",
+      "qa_factual_conceitual": 10,
+      "pendencias": "Dois espelhos próprios, não primária/final. 77 documentais, três visuais. CAS4 aplicado (Q32 obrigatório + três refinamentos)."
+    },
+    {
+      "edicao": 2021,
+      "fase": 1,
+      "dia": 1,
+      "par": "EG",
+      "data_aplicacao": "2021-01-06",
+      "nominais": 72,
+      "contagens": {
+        "factual": 9,
+        "condicional": 0,
+        "visual": 1,
+        "reserva_mista": 0,
+        "documental": 62,
+        "anulacao_primaria": 0,
+        "anulacao_espelho": 0
+      },
+      "ids_sha256": "b1c8f814bc91c75b9759fc95dd34aaf15c47b404057ed5dd6b864577386ddc51",
+      "qa_factual_conceitual": 9,
+      "pendencias": "Primária documental publicada E/G e espelho; oito apoios novos incorporados em V2 GO física. 62 documentais, uma visual, Q23 visual candidata e Q32 abstida."
+    },
+    {
+      "edicao": 2021,
+      "fase": 1,
+      "dia": 2,
+      "par": "QZ",
+      "data_aplicacao": "2021-01-07",
+      "nominais": 72,
+      "contagens": {
+        "factual": 8,
+        "condicional": 0,
+        "visual": 2,
+        "reserva_mista": 0,
+        "documental": 61,
+        "anulacao_primaria": 1,
+        "anulacao_espelho": 0
+      },
+      "ids_sha256": "f5c80c11293bdd5b734a9d3cab8eace2420263cca93f02f140dfe9a25c9de264",
+      "qa_factual_conceitual": 8,
+      "pendencias": "Primária histórica Q/Z para sete IDs prévios e espelho atual; Q45 incorporado como espelho próprio sem primária nominal, V2 GO física. 61 documentais, duas visuais, Q43 abstido, Q48 anulação histórica preservada."
+    },
+    {
+      "edicao": 2022,
+      "fase": 1,
+      "dia": 1,
+      "par": "QX",
+      "data_aplicacao": "2021-11-07",
+      "nominais": 72,
+      "contagens": {
+        "factual": 7,
+        "condicional": 0,
+        "visual": 2,
+        "reserva_mista": 0,
+        "documental": 62,
+        "anulacao_primaria": 1,
+        "anulacao_espelho": 0
+      },
+      "ids_sha256": "0d2030994588df9ead6aa2ad2cc2fdb484879f0fed800a57c31e0b8f3b2aec3c",
+      "qa_factual_conceitual": 7,
+      "pendencias": "Primária documental publicada e espelho; Q42 exclusão primária. Q17/18 contexto retido, Q24 visual candidata. Sem outra lacuna matemática segura."
+    },
+    {
+      "edicao": 2023,
+      "fase": 1,
+      "dia": 1,
+      "par": "QZ",
+      "data_aplicacao": null,
+      "nominais": 72,
+      "contagens": {
+        "factual": 7,
+        "condicional": 0,
+        "visual": 5,
+        "reserva_mista": 0,
+        "documental": 59,
+        "anulacao_primaria": 0,
+        "anulacao_espelho": 1
+      },
+      "ids_sha256": "25652ff20c5b511d9c420ec433bf1e4dd24aeabb3f722f45e317737b5ae9c5a3",
+      "qa_factual_conceitual": 7,
+      "pendencias": "7 apoios factuais HOLD, 59 documentais, 5 visuais; 1 apoio(s) factual(is) novo(s) no staging V4. Fonte individual educacional; literalidade e folha oficial não atestadas para o novo lote. Demais reservas e exclusões anteriores intactas."
+    },
+    {
+      "edicao": 2024,
+      "fase": 1,
+      "dia": 1,
+      "par": "QY",
+      "data_aplicacao": null,
+      "nominais": 72,
+      "contagens": {
+        "factual": 10,
+        "condicional": 0,
+        "visual": 3,
+        "reserva_mista": 0,
+        "documental": 59,
+        "anulacao_primaria": 0,
+        "anulacao_espelho": 0
+      },
+      "ids_sha256": "a93b0d46a1a0d113b7bead68b0e8f2d3d99c0df40f1b999071d7613c98d8ddf8",
+      "qa_factual_conceitual": 10,
+      "pendencias": "10 apoios factuais HOLD, 59 documentais, 3 visuais; 1 apoio(s) factual(is) novo(s) no staging V4. Fonte individual educacional; literalidade e folha oficial não atestadas para o novo lote. Demais reservas e exclusões anteriores intactas."
+    },
+    {
+      "edicao": 2025,
+      "fase": 1,
+      "dia": 1,
+      "par": "QZ",
+      "data_aplicacao": "2024-10-20",
+      "nominais": 72,
+      "contagens": {
+        "factual": 10,
+        "condicional": 0,
+        "visual": 4,
+        "reserva_mista": 0,
+        "documental": 57,
+        "anulacao_primaria": 1,
+        "anulacao_espelho": 0
+      },
+      "ids_sha256": "e149de19e6f2577cdb69bdb2896dd5e0cefa7b3e0446fcea9922c28f4295749e",
+      "qa_factual_conceitual": 10,
+      "pendencias": "10 apoios factuais HOLD, 57 documentais, 4 visuais; 3 apoio(s) factual(is) novo(s) no staging V4. Fonte individual educacional; literalidade e folha oficial não atestadas para o novo lote. Demais reservas e exclusões anteriores intactas."
+    },
+    {
+      "edicao": 2026,
+      "fase": 1,
+      "dia": 1,
+      "par": "QX",
+      "data_aplicacao": "2025-10-26",
+      "nominais": 72,
+      "contagens": {
+        "factual": 9,
+        "condicional": 2,
+        "visual": 0,
+        "reserva_mista": 22,
+        "documental": 39,
+        "anulacao_primaria": 0,
+        "anulacao_espelho": 0
+      },
+      "ids_sha256": "cb197f3869186a4add3135f31acef150d7b6d948d64eb489fc66f293f7403012",
+      "qa_factual_conceitual": 9,
+      "pendencias": "Folha publicada, fechamento não comprovado. 72 locadores históricos não são correções; 39 metadados, 22 reservas mistas, 2 condicionais."
+    },
+    {
+      "edicao": 2027,
+      "fase": 1,
+      "dia": 1,
+      "par": "QY",
+      "data_aplicacao": "2026-10-18",
+      "nominais": 72,
+      "contagens": {
+        "factual": 12,
+        "condicional": 0,
+        "visual": 0,
+        "reserva_mista": 23,
+        "documental": 37,
+        "anulacao_primaria": 0,
+        "anulacao_espelho": 0
+      },
+      "ids_sha256": "2e50355bf83fdd54429c866fb581691bdd1554875da5c158366ce68701f10925",
+      "qa_factual_conceitual": 12,
+      "pendencias": "Folha publicada, fechamento não comprovado. 71 apoios históricos +1 limitado não somados: 12 normalizados são subconjunto; 37 histórico pendente e 23 reservas mistas."
+    }
+  ],
+  "baseline_artefatos": [
+    {
+      "key": "2018-qx-hold-v1",
+      "sha256": "3cc1c14b8c55beb8bbf054c0d39fefd28a324c27c49c1f37e0ebb8c08278f72d"
+    },
+    {
+      "key": "2019-qx-hold-v1",
+      "sha256": "9be2122151638b564c4a1ec3f16ab6c324b682a3278ec4fe05662d5816d9a823"
+    },
+    {
+      "key": "2020-qx-hold-v1",
+      "sha256": "90442ab7cea7032e0fb4a6b294b255bed45c91d471eddc4f9f4805adcd2adac3"
+    },
+    {
+      "key": "2021-2022-dias-hold-v2",
+      "sha256": "bfb57290e144cd900bd85b8f3fce034215d50c23becfa10102976f979236f4d8"
+    },
+    {
+      "key": "2023-2025-hold-v4",
+      "sha256": "6d62a2beb0ae9246b320bbe3076cc599d464da740faa63ce381afa1054f773cc"
+    },
+    {
+      "key": "2026-2027-slot-v5-f1-only",
+      "sha256": "0a8139da5e1efe9a45adba529acb8ea8a5cfc7c6d42795caed8403f1f46efd6c"
+    }
+  ],
+  "deltas_aplicados": [
+    {
+      "edicao": 2021,
+      "dia": 1,
+      "par": "EG",
+      "count": 8,
+      "estado": "GO editorial e GO físico V2; incorporado sem novo ID"
+    },
+    {
+      "edicao": 2021,
+      "dia": 2,
+      "par": "QZ",
+      "count": 1,
+      "estado": "GO editorial e GO físico V2; incorporado sem novo ID"
+    },
+    {
+      "edicao": 2023,
+      "dia": 1,
+      "par": "QZ",
+      "count": 1,
+      "estado": "Apoio factual autoral HOLD com QA essencial, materializado no V4; sem novo ID ou folha oficial"
+    },
+    {
+      "edicao": 2024,
+      "dia": 1,
+      "par": "QY",
+      "count": 1,
+      "estado": "Apoio factual autoral HOLD com QA essencial, materializado no V4; sem novo ID ou folha oficial"
+    },
+    {
+      "edicao": 2025,
+      "dia": 1,
+      "par": "QZ",
+      "count": 3,
+      "estado": "Apoio factual autoral HOLD com QA essencial, materializado no V4; sem novo ID ou folha oficial"
+    }
+  ],
+  "deltas_nao_aplicados": [],
+  "transicao_v2": {
+    "substitui_sha256": "fea9816c9ad5b4c32f7cdcff82e268bdce890d2d568f5427a9e550bb75079b1b",
+    "sucessor_sha256": "bfb57290e144cd900bd85b8f3fce034215d50c23becfa10102976f979236f4d8",
+    "qa_fisica_sha256": "a836f207ac639da22fc2e0c139a56773589bc7d34facd91d171e6e89c4be4106",
+    "checks": 1117,
+    "novos_apoios": 9,
+    "novos_ids_nominais": 0,
+    "nota": "V2 substitui V1 no inventário; V1 permanece intocada e nunca é somada. Q45 mantém apenas espelho nominal."
+  },
+  "fingerprint": "b1936ac685ce00b8ad69c72763d267c0a4c84df4fc810c96052dae68b846d64c",
+  "limites": [
+    "QA física valida arquivo exato, QA conceitual não é direitos, literalidade, QA humana, treino ou folha definitiva.",
+    "25 HOLD visual explicitamente classificados e 45 reservas mistas (2026/27); não classificar todas as mistas como visuais.",
+    "667 documentais incluem não tratados, histórico não reconciliado, locadores. 71 históricos QY2027 não somar aos 12 normalizados; 72 locadores QX2026 não são resoluções.",
+    "Três exclusões primárias documentais, sendo uma primária histórica, e duas anulações espelho HOLD; não somar variantes ou inferir equivalência.",
+    "36 pais e 34 alíneas F2 no slot V3.1 não entram nas 846 F1.",
+    "2018/19 snapshots têm GO físico exato, não validador de arquivo arbitrário; usar hash/authority de confiança.",
+    "Nenhum corpo, opções, letras, BLOB ou links documentais nesta saída; não publicar os bancos privados."
+  ],
+  "checklist": [
+    "Selecionar posição nominal sem duplicar, verificar preimagem e snapshot vigente.",
+    "Exigir fonte individual segura e legível, duas evidências quando possível, preservar crédito e autoridade documental própria.",
+    "Reserva se figura indispensável, tema sensível, hipótese ausente ou fonte conflitante; não reabrir bloqueios nem reconstruir.",
+    "Cálculo e opções únicos, primeiro passo, duas dicas graduais, resolução separada; folha própria, distinguir primária atual, histórica, espelho e ausência de versão final.",
+    "QA por ID e pino, CAS só em novo arquivo, conferir SHA/disjunção/gates, sem liberar treino, score ou publicação.",
+    "Se lacuna segura esgotada, parar sem inventar trabalho; avançar integração e validação do produto."
+  ],
+  "gates": {
+    "literal": 0,
+    "publicacao": 0,
+    "treino": 0,
+    "score": 0,
+    "qa_liberacao": 0,
+    "folha_definitiva": 0,
+    "direitos_confirmados": 0
+  },
+  "transicao_v3": {
+    "staging_2023_2025_predecessor": "43d992dfe05c22e90dbf1cf9542ea5a234ec9d67c2a16285026a2086ca52ac69",
+    "staging_2023_2025_sucessor": "6d62a2beb0ae9246b320bbe3076cc599d464da740faa63ce381afa1054f773cc",
+    "novos_apoios": 5,
+    "novos_ids_nominais": 0,
+    "nota": "V4 substitui V2/V3 para a cobertura deste recorte, não soma sucessores. V5 físico mantém as contagens F1 com três refinamentos didáticos, sem alterar o nominal."
+  }
+}
