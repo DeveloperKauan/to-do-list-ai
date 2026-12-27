@@ -10,7 +10,7 @@ const { montarTreinoFixture } = boot;
 const main = $('main');
 const dialog = $('#tutor');
 let page, context, options, toastTimer, acervo;
-let redacaoFixture = null, conversaoFixture = null, jornadaConvidadaFixture = null;
+let redacaoFixture = null, conversaoFixture = null, jornadaConvidadaFixture = null, bancoPrivado = null;
 const has = (dict, key) => Object.hasOwn(dict, key);
 function toast(text) {
   clearTimeout(toastTimer);
@@ -68,7 +68,9 @@ function render() {
   redacaoFixture?.sair();
   conversaoFixture?.sair();
   jornadaConvidadaFixture?.sair();
+  bancoPrivado?.sair();
   const [route, id, ...subrota] = location.hash.slice(1).split('/');
+  const consultaPrivada = bancoPrivado && route === 'questoes' && id === 'banco' && !subrota.length;
   const retornoHistorico = page === 'historico' && route === 'progresso' ? context.attempt?.historicoId : null;
 
   if (dialog.open) dialog.close();
@@ -79,7 +81,7 @@ function render() {
     planejar: 'Meu plano semanal',
     aulas: 'Aulas',
     aula: 'Aula',
-    questoes: id === 'provao' ? 'Referências do Provão Paulista' : 'Referências do Enem',
+    questoes: consultaPrivada ? 'Banco de questões · Consulta privada' : id === 'provao' ? 'Referências do Provão Paulista' : 'Referências do Enem',
     exemplos: 'Questões da demonstração',
     questao: 'Prática',
     diagnostico: 'Diagnóstico',
@@ -177,6 +179,11 @@ function render() {
     main.innerHTML = '<div class="wrap workspace acervo"><p role="status">Abrindo acervo…</p></div>';
     const cont = main.firstElementChild;
     main.focus({ preventScroll: true });
+    if (consultaPrivada) {
+      bancoPrivado.montar(cont);
+      return;
+    }
+    if (bancoPrivado) main.insertAdjacentHTML('afterbegin', '<div class="wrap"><a class="btn outline small" href="#questoes/banco">Consultar banco privado</a></div>');
     if (acervo) acervo.abrir(cont, id, subrota);
     else import('./acervo.js').then(({ criarAcervo }) => {
       if (cont.isConnected) (acervo ||= criarAcervo()).abrir(cont, id, subrota);
@@ -458,6 +465,13 @@ if (montarTreinoFixture === null) {
     jornadaConvidadaFixture = boot.montarJornadaConvidadaFixture();
     if (!jornadaConvidadaFixture || ['montar', 'montarEntrada', 'sair'].some(k => typeof jornadaConvidadaFixture[k] !== 'function'))
       throw new TypeError('Fixture de convidado inválida');
+  }
+  // O banco SQLite é servido somente pela entrada local explícita.
+  if (boot.montarBancoPrivado !== undefined && boot.montarBancoPrivado !== null) {
+    if (typeof boot.montarBancoPrivado !== 'function') throw new TypeError('Consulta privada inválida');
+    bancoPrivado = boot.montarBancoPrivado();
+    if (!bancoPrivado || ['montar', 'sair'].some(k => typeof bancoPrivado[k] !== 'function'))
+      throw new TypeError('Consulta privada inválida');
   }
   iniciarDemonstracao();
 }

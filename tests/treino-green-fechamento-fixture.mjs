@@ -72,7 +72,7 @@ function criarLeitor({db,lab,caminho}){
 }
 const pins=Object.freeze({
   "prepara/index.html": "cd2bb670522956c04531a588f36a3ed93e7759c0",
-  "prepara/app.js": "0371ab67b823250ae7c2f98dcb0b36ac1ba6e424",
+  "prepara/app.js": "cda3185ca6bb36181ab0c4e8be1a0cdb85245049",
   "prepara/boot.js": "f05c0b5425dcd0ac9143e308ca019baa3b87f263",
   "prepara/demo.js": "270eeb5abbdc553359a6ff9236cb6c050ea14c9b",
   "prepara/state.js": "d9a90a527ff160f53cc8691760c9fa43dc0226f8",
