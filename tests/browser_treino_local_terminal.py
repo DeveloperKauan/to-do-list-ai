@@ -20,7 +20,7 @@ PINS = {
     "tests/treino-local-fixture.mjs": "98c112f19eab95c027af0a162c8af000ddd4f536",
     "tests/treino-api-local.test.mjs": "099e8a40c8df5ec72100fdd7ab77e27a4a5404ba",
     "servidor/tentativas.mjs": "f464ce69825a6273f21df79618df7a308103e7c4",
-    "servidor/api.mjs": "f1dc326dbf465ccb75a3c0c0bfeef515597bb271",
+    "servidor/api.mjs": "ed725a3d2193a49888c747a079b7228cf79f81d1",
     "motor/integracao.mjs": "0b10a6c4bf4b9c270bc6ac3d90ca2872e01c36c7",
     "motor/plano-inicio-treino.mjs": "02c5cfbbcca91a7d266e0dec3564c26e6e32a350",
     "prepara/plano-semanal.js": "c202010c59e5236187b6025cd7f358aa455ef891",
@@ -29,7 +29,7 @@ PINS = {
     "motor/aprendizado.mjs": "d7e9dfcd2986b0d3a960d44f70c3e44687f80f1f",
     "motor/caderno.mjs": "731aeabc165bae077cb42f2afd1f210c35740d8f",
     "motor/rubrica.mjs": "b47e063b4ac0fa729b4b996c1e03a3ae4f506b97",
-    "tests/fonte-ficticia.mjs": "fd6b50808217ff7bc6bdc20c49a61271e8e3243b",
+    "tests/fonte-ficticia.mjs": "0faea94f9ffff5906c511b45208752c1f2e6ba6b",
 }
 
 LAUNCH = """
