@@ -132,6 +132,10 @@ test('local: leitura corrente fenced e saída vinculada, sem mutação de outros
   const read=(tok,c,status=200,headers={})=>expected('progress/resume',tok,c,headers,status);
   const save=(tok,c,data,status=200)=>expected('progress/save',tok,c,
     {'Content-Type':'application/json'},status,false,JSON.stringify(data));
+  const complete=(tok,c,data,status=200)=>expected('progress/complete',tok,c,
+    {'Content-Type':'application/json'},status,false,JSON.stringify(data));
+  const history=(tok,c,status=200)=>expected('progress/history',tok,c,{},status);
+  const emptyLog={proveniencia:'convidado_nao_verificado',historico:[]};
   const blank={revisao:0,rascunho:null};
   const rascunho={ref:{id:'qa-item-1',versao:'v1',ocorrencia:'qa-oc-1'},tentativa:1,
     versaoLote:'qa-canonical-v2',perfilAlternativas:'A-E',escolha:'E',dica:true};
@@ -139,7 +143,15 @@ test('local: leitura corrente fenced e saída vinculada, sem mutação de outros
   await read(ta1,ga,503); // No schema. Do not silently return a new blank account.
   const db=await mf.getD1Database('QA_D1');
   await db.prepare(await readFile(new URL('../migrations/0001_progresso.sql',import.meta.url),'utf8')).run();
+  await history(ta1,ga,503);
+  // Preserve a pre-migration bookmark without assuming which device created it.
+  const prior={revisao:1,rascunho:{...rascunho,escolha:null}};
+  await db.prepare('INSERT INTO prepara_qa_progresso(owner,revision,draft) VALUES(?,1,?)')
+    .bind(accountRef(b),JSON.stringify(prior.rascunho)).run();
+  const migration=await readFile(new URL('../migrations/0002_historico.sql',import.meta.url),'utf8');
+  await db.batch(migration.trim().split(/;\s*\n/).map(q=>db.prepare(q)));
   await mf.dispose();mf=start({...bindings,ACCESS_AUD:''});
+  await history(ta1,ga,503);await complete(ta1,ga,saved,503);
   await read(ta1,ga,503);await save(ta1,ga,first,503);
   await mf.dispose();mf=start(bindings,false);
   await read(ta1,ga,503);await save(ta1,ga,first,503);
@@ -160,11 +172,34 @@ test('local: leitura corrente fenced e saída vinculada, sem mutação de outros
   await mf.dispose();mf=start();
   assert.deepEqual(await read(ta2,ga2),saved);
   await read(tb,ga,403);await save(tb,ga,saved,403);
-  assert.deepEqual(await read(tb,gb),blank);
+  assert.deepEqual(await read(tb,gb),prior);
   await save(ta2,ga2,{...saved,rascunho:{...rascunho,dica:false}},409);
   const next={...rascunho,escolha:'C'},second={revisao:2,rascunho:next};
   assert.deepEqual(await save(ta2,ga2,{revisao:1,rascunho:next}),second);
   await save(ta1,ga,saved,409);assert.deepEqual(await read(ta1,ga),second);
+  await history(null,ga,403);await history(tb,ga,403);await complete(tb,ga,second,403);
+  await complete(tb,gb,second,409);await complete(ta1,ga,saved,409);
+  await complete(ta2,ga2,{...second,origem:'client'},400);
+  await complete(ta2,ga2,{...second,rascunho:{...next,escolha:null}},400);
+  await complete(ta2,ga2,{...second,rascunho:{...next,dica:false}},409);
+  await complete(ta2,ga2,{...second,rascunho},409);
+  assert.deepEqual(await history(ta1,ga),emptyLog);
+  const closed={revisao:3,rascunho:null},one={...emptyLog,historico:[{revisao:3,...next}]};
+  assert.deepEqual(await complete(ta2,ga2,second),closed);
+  await mf.dispose();mf=start();
+  assert.deepEqual(await read(ta1,ga),closed);
+  assert.deepEqual(await complete(ta1,ga,second),closed);
+  assert.deepEqual(await history(ta1,ga),one);assert.deepEqual(await history(ta2,ga2),one);
+  assert.deepEqual(await history(tb,gb),emptyLog);
+  // The creating grant owns number 1 even after a save and completion from A2.
+  await save(ta1,ga,{revisao:3,rascunho:next},409);
+  const other={...rascunho,ref:{id:'qa-item-2',versao:'v1',ocorrencia:'qa-oc-2'}};
+  await save(ta1,ga,{revisao:3,rascunho:other},409);
+  const fresh=await save(ta2,ga2,{revisao:3,rascunho:other});
+  await complete(ta1,ga,second,409);assert.deepEqual(await read(ta1,ga),fresh);
+  const final={revisao:5,rascunho:null},both={...one,historico:[{revisao:5,...other},...one.historico]};
+  assert.deepEqual(await Promise.all([complete(ta1,ga,fresh),complete(ta2,ga2,fresh)]),[final,final]);
+  assert.deepEqual(await history(ta2,ga2),both);
   await current(ta1,ga,valid);await current(ta2,ga2,valid);await current(tb,gb,valid);
   await current(ta1,null,absent);await current(tb,null,absent); // NOT global logout: old grants still valid.
   await current(ta1,'other-cookie=1; '+ga,valid);
@@ -193,7 +228,14 @@ test('local: leitura corrente fenced e saída vinculada, sem mutação de outros
   // response was deliberately discarded. Retry only proves same owner+grant.
   const lost=await req('revoke',ta1,ga);assert.equal(lost.status,204);await lost.body?.cancel();
   await read(ta1,ga,403);await save(ta1,ga,second,403);
-  assert.deepEqual(await read(ta2,ga2),second);assert.deepEqual(await read(tb,gb),blank);
+  await history(ta1,ga,403);await complete(ta1,ga,fresh,403);
+  assert.deepEqual(await history(ta2,ga2),both);assert.deepEqual(await history(tb,gb),emptyLog);
+  assert.deepEqual(await read(ta2,ga2),final);assert.deepEqual(await read(tb,gb),prior);
+  const own=await save(tb,gb,{revisao:1,rascunho});
+  assert.deepEqual(await complete(tb,gb,own),closed);
+  await save(tb,gb,{revisao:3,rascunho},409);
+  assert.deepEqual(await history(tb,gb),{...emptyLog,historico:[{revisao:3,...rascunho}]});
+  assert.deepEqual(await history(ta2,ga2),both);
   await expected('revoke',ta1,ga,{},204);await expected('revoke',ta2,ga,{},204);
   await expected('revoke',tb,ga,{},403);await expected('current',ta1,ga,{},403);
   await current(ta1,null,absent);await current(ta2,ga2,valid);await current(tb,gb,valid);

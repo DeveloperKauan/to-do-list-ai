@@ -247,37 +247,82 @@ export class PreparaQAAccountLedgerV2 extends DurableObject {
    await this.#st.sync();return r;
   }catch{return unavailable();}
  }
- // Serialize with this owner's revoke. D1 stores only the latest bookmark,
- // never a grant or an attempt. No distributed transaction is assumed.
- async progress(ref,tag,hash,expires,input){
+ // Serialize with revoke. D1 holds guest progress, never grants or scored attempts.
+ async progress(ref,tag,hash,expires,kind,input){
   if(!isRef(ref)||!isHash(tag)||!isHash(hash)||!Number.isSafeInteger(expires))return deny();
-  const next=input===null?null:draft(input?.rascunho);
-  if(input!==null&&(!next||!exact(input,['revisao','rascunho'])||
-     !Number.isSafeInteger(input.revisao)||input.revisao<0))return {status:400};
+  const complete=kind==='progress/complete',write=complete||kind==='progress/save';
+  const next=write?draft(input?.rascunho):null;
+  if(write){
+   if(!next||!exact(input,['revisao','rascunho'])||!Number.isSafeInteger(input.revisao)||
+      input.revisao<0||complete&&next.escolha===null)return {status:400};
+  }else if(input!==null||!['progress/resume','progress/history'].includes(kind))return {status:400};
   return this.ctx.blockConcurrencyWhile(async()=>{
    try{
     const g=this.#st.transactionSync(()=>this.#assertOwner(ref,tag)?this.#boundGrant(hash):null);
     if(!this.#live(g)||expires<=Date.now())return deny();
     const until=Math.min(expires,g.expires);
     const db=this.env.QA_D1.withSession('first-primary');
-    const row=await db.prepare('SELECT revision,draft FROM prepara_qa_progresso WHERE owner=?').bind(ref).first();
+    if(kind==='progress/history'){
+     const rows=await db.prepare('SELECT revision,draft FROM prepara_qa_historico WHERE owner=? ORDER BY revision DESC LIMIT 160')
+       .bind(ref).all();
+     exigir(rows.success);
+     const historico=rows.results.map(r=>{
+      const x=draft(JSON.parse(r.draft));
+      exigir(Number.isSafeInteger(r.revision)&&r.revision>1&&x&&x.escolha!==null);
+      return {revisao:r.revision,...x};
+     });
+     if(Date.now()>=until||!this.#grant(hash))return deny();
+     return {status:200,body:{proveniencia:'convidado_nao_verificado',historico}};
+    }
+    const row=await db.prepare('SELECT revision,draft,origin FROM prepara_qa_progresso WHERE owner=?').bind(ref).first();
     if(Date.now()>=until)return deny();
     const revisao=row?row.revision:0,rascunho=row?draft(JSON.parse(row.draft)):null;
-    if(row)exigir(Number.isSafeInteger(revisao)&&revisao>0&&rascunho);
+    if(row)exigir(Number.isSafeInteger(revisao)&&revisao>0&&(row.origin==='legacy'||isHash(row.origin))&&
+      (rascunho||row.draft==='null'));
     const current={status:200,body:{revisao,rascunho}};
     if(!next)return current;
-    const json=JSON.stringify(next);
-    if(input.revisao+1===revisao&&json===JSON.stringify(rascunho))return current;
-    if(input.revisao!==revisao)return {status:409};
-    if(rascunho&&rascunho.tentativa===next.tentativa&&rascunho.versaoLote===next.versaoLote&&
-       JSON.stringify(rascunho.ref)===JSON.stringify(next.ref)&&
-       (rascunho.perfilAlternativas!==next.perfilAlternativas||rascunho.dica&&!next.dica))return {status:409};
+    const json=JSON.stringify(next),same=json===JSON.stringify(rascunho);
     const live="CAST((julianday('now')-2440587.5)*86400000 AS INTEGER) < ?";
+    if(complete){
+     // A retry may acknowledge the identical terminal event, never a stale edit.
+     if(!rascunho&&input.revisao+1===revisao){
+      const done=await db.prepare('SELECT draft FROM prepara_qa_historico WHERE owner=? AND revision=?')
+        .bind(ref,revisao).first();
+      if(Date.now()>=until)return deny();
+      if(done?.draft===json)return current;
+     }
+     if(input.revisao!==revisao||!same)return {status:409};
+     // Both statements run in a single D1 transaction. Copy only the stored
+     // version, then clear the cursor iff that exact event is now durable.
+     const [added,cleared]=await db.batch([
+      db.prepare(`INSERT INTO prepara_qa_historico(owner,origin,attempt,revision,draft)
+        SELECT owner,origin,?,revision+1,draft FROM prepara_qa_progresso
+        WHERE owner=? AND revision=? AND draft=? AND `+live+' ON CONFLICT DO NOTHING')
+        .bind(next.tentativa,ref,revisao,json,until),
+      db.prepare(`UPDATE prepara_qa_progresso SET draft='null',revision=revision+1
+        WHERE owner=? AND revision=? AND draft=? AND EXISTS(
+         SELECT 1 FROM prepara_qa_historico WHERE owner=? AND origin=? AND revision=? AND draft=?)`)
+        .bind(ref,revisao,json,ref,row.origin,revisao+1,json)
+     ]);
+     if(Date.now()>=until||!this.#grant(hash))return deny();
+     exigir(added.success&&cleared.success&&added.meta.changes===cleared.meta.changes);
+     if(added.meta.changes!==1)return {status:409};
+     return {status:200,body:{revisao:revisao+1,rascunho:null}};
+    }
+    if(input.revisao+1===revisao&&same)return current;
+    if(input.revisao!==revisao)return {status:409};
+    const continuing=rascunho&&rascunho.tentativa===next.tentativa;
+    if(continuing&&(rascunho.versaoLote!==next.versaoLote||JSON.stringify(rascunho.ref)!==JSON.stringify(next.ref)||
+       rascunho.perfilAlternativas!==next.perfilAlternativas||rascunho.dica&&!next.dica))return {status:409};
+    // Bind once to the initiating grant. A second device keeps the original
+    // scope. No client origin, cookie digest or device identifier in the DTO.
+    const origin=continuing?row.origin:await digestGrant('prepara:progress:origin:v1:'+hash);
+    const unused="NOT EXISTS(SELECT 1 FROM prepara_qa_historico WHERE owner=? AND origin IN (?,'legacy') AND attempt=?)";
     const stmt=row?
-     db.prepare('UPDATE prepara_qa_progresso SET revision=revision+1,draft=? WHERE owner=? AND revision=? AND '+live)
-       .bind(json,ref,revisao,until):
-     db.prepare('INSERT INTO prepara_qa_progresso(owner,revision,draft) SELECT ?,1,? WHERE '+live+' ON CONFLICT(owner) DO NOTHING')
-       .bind(ref,json,until);
+     db.prepare('UPDATE prepara_qa_progresso SET revision=revision+1,draft=?,origin=? WHERE owner=? AND revision=? AND '+live+' AND '+unused)
+       .bind(json,origin,ref,revisao,until,ref,origin,next.tentativa):
+     db.prepare('INSERT INTO prepara_qa_progresso(owner,revision,draft,origin) SELECT ?,1,?,? WHERE '+live+' AND '+unused+' ON CONFLICT DO NOTHING')
+       .bind(ref,json,origin,until,ref,origin,next.tentativa);
     const result=await stmt.run();
     if(Date.now()>=until||!this.#grant(hash))return deny();
     exigir(result.success);
