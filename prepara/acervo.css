@@ -52,9 +52,7 @@
   padding: 10px;
 }
 .acervo .consulta {
-  border-color: var(--ink);
-  box-shadow: 3px 4px var(--ink);
-  margin-right: 4px;
+  border-color: var(--line);
 }
 .acervo .consulta details {
   margin: 0;
@@ -89,17 +87,17 @@
   align-items: center;
   padding: 8px 12px;
   min-height: 44px;
-  border: 1px solid #82948e;
+  border: 1px solid var(--borda);
   border-radius: 13px;
   font-size: .91rem;
   font-weight: 600;
 }
 .acervo .recortes input:checked + span {
-  background: var(--ink);
-  color: white;
+  background: var(--acento);
+  color: var(--sobre-acento);
 }
 .acervo .recortes input:focus-visible + span {
-  outline: 3px solid #006dd3;
+  outline: 3px solid var(--foco);
   outline-offset: 2px;
 }
 .acervo .respostas h2 {
@@ -122,7 +120,7 @@
   place-items: center;
   min-width: 54px;
   min-height: 54px;
-  background: #b1f4da;
+  background: var(--acento-suave);
   border-radius: 50% 45% 48% 34%;
   font: 800 .97rem/1.2 var(--heading);
   letter-spacing: -.03em;
@@ -131,7 +129,7 @@
   background: var(--peach);
 }
 .acervo .ficha:nth-child(3n) .numero {
-  background: #fff3b3;
+  background: var(--aviso-suave);
 }
 .acervo .ficha h3 {
   margin-top: 4px;
@@ -151,10 +149,8 @@
 .acervo .fonte {
   position: relative;
   padding-right: 20px;
-  background: #b1f4da;
-  border: var(--border);
-  margin-right: 5px;
-  box-shadow: var(--shadow);
+  background: var(--acento-suave);
+  border: 1px solid var(--line);
 }
 .acervo .fonte .face {
   position: absolute;
@@ -174,7 +170,8 @@
   font-size: clamp(1.55rem, 3vw, 2.6rem);
 }
 .acervo .fonte a {
-  background: var(--yellow);
+  background: var(--acento);
+  color: var(--sobre-acento);
   margin: 8px 0 14px;
 }
 .acervo .fonte small {

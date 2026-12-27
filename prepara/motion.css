@@ -2,7 +2,7 @@
 :is(.filters, [data-motion="filter"]) select:has(option[value=""]):not(:has(option[value=""]:checked)),
 :is(.filters, .consulta) .search:has(input:not(:placeholder-shown)) {
   border-color: var(--green);
-  background-color: #ddf9eb;
+  background-color: var(--acento-suave);
 }
 
 @media (prefers-reduced-motion: no-preference) {

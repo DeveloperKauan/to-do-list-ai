@@ -14,7 +14,7 @@ def landing(pg):
     pg.get_by_role('link', name='Pausar e sair', exact=True).press('Enter')
     pg.wait_for_url('**/#painel')
     expect(pg.locator('main h1')).to_have_text('Bora estudar?')
-    expect(nav(pg, 'Painel')).to_have_attribute('aria-current', 'page')
+    expect(nav(pg, 'Hoje')).to_have_attribute('aria-current', 'page')
     pg.locator('header .brand').press('Enter')
     pg.wait_for_url('**/#inicio')
     expect(pg.locator('main .hero h1')).to_contain_text('Descubra onde')

@@ -123,7 +123,7 @@ def pratica(pg,writes):
     assert d['run']==[] and d['pending'] is None and 'practice:'+Q not in d['drafts']
     assert writes[n:]==['tentativa:outro','gravou:outro'],writes[n:]
     bruto=progresso(pg);n=len(writes)
-    nav(pg,'Painel').press('Enter');pg.wait_for_url('**/#painel')
+    nav(pg,'Hoje').press('Enter');pg.wait_for_url('**/#painel')
     expect(pg.locator('main h1')).to_have_text('Bora estudar?')
     assert pg.locator(BLOCO).count()==0 and progresso(pg)==bruto and preferencia(pg) is None
     sem_escritas(writes,n)
@@ -206,7 +206,7 @@ def formatos_legados(pg,writes):
     assert d['drafts']=={'practice:'+Q:{'choice':0},'practice:'+S:{'choice':2,'hint':True,'showHint':False}}
     assert writes[n:]==['tentativa:outro','gravou:outro'],writes[n:]
     bruto=progresso(pg);n=len(writes)
-    nav(pg,'Painel').press('Enter');pg.wait_for_url('**/#painel')
+    nav(pg,'Hoje').press('Enter');pg.wait_for_url('**/#painel')
     expect(pg.locator('main h1')).to_have_text('Bora estudar?')
     assert progresso(pg)==bruto
     sem_escritas(writes,n)
