@@ -3,7 +3,7 @@
 export const LOCK_NAME="prepara-qa-conta-transicao-v1";
 export const GUARD_KEY="prepara-qa-conta-transicao-v1";
 export const GUARD_PENDING="pendente";
-const ACTIONS=new Set(["admit","revoke","forget-browser"]);
+const ACTIONS=new Set(["admit","renovar","revoke","forget-browser"]);
 const CURRENT_ACTIVE="admissao_confirmada";
 const CURRENT_ABSENT="sem_concessao_corrente";
 const CURRENT_403="acesso_nao_confirmado_403"; // Not identity, absence, or permission to admit/revoke.
@@ -73,7 +73,7 @@ export function criarTransicaoContaFixture({locks,storage,transport,publicar=()=
      const before=estado,g=geracao;
      const expectedBefore=action==="admit"?CURRENT_ABSENT:
        action==="forget-browser"&&before===CURRENT_403?CURRENT_403:CURRENT_ACTIVE;
-     const expectedAfter=action==="admit"?CURRENT_ACTIVE:CURRENT_ABSENT;
+     const expectedAfter=(action==="admit"||action==="renovar")?CURRENT_ACTIVE:CURRENT_ABSENT;
      // A status-only previous read is not identity; require another fresh read under lock.
      // In this fixture the injected transport is fixed to one synthetic authority per tab.
      // Only a fresh, explicit forget gesture in the revalidated 403 state is added.

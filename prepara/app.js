@@ -10,7 +10,7 @@ const { montarTreinoFixture } = boot;
 const main = $('main');
 const dialog = $('#tutor');
 let page, context, options, toastTimer, acervo;
-let redacaoFixture = null, conversaoFixture = null, jornadaConvidadaFixture = null, bancoPrivado = null;
+let redacaoFixture = null, conversaoFixture = null, jornadaConvidadaFixture = null, bancoPrivado = null, contaQa = null;
 const has = (dict, key) => Object.hasOwn(dict, key);
 function toast(text) {
   clearTimeout(toastTimer);
@@ -69,6 +69,7 @@ function render() {
   conversaoFixture?.sair();
   jornadaConvidadaFixture?.sair();
   bancoPrivado?.sair();
+  contaQa?.sair();
   const [route, id, ...subrota] = location.hash.slice(1).split('/');
   const consultaPrivada = bancoPrivado && route === 'questoes' && id === 'banco' && !subrota.length;
   const retornoHistorico = page === 'historico' && route === 'progresso' ? context.attempt?.historicoId : null;
@@ -198,6 +199,7 @@ function render() {
   main.innerHTML =
     page === 'inicio' ? content[page]() : `<div class="wrap workspace">${content[page]()}</div>`;
   if (redacaoFixture && (page === 'painel' || page === 'redacao')) redacaoFixture.montar({ pagina: page, raiz: main });
+  if (contaQa && page === 'painel') contaQa.montarEntrada({ raiz: main });
   if (jornadaConvidadaFixture && ['inicio', 'painel', 'exemplos', 'progresso'].includes(page))
     jornadaConvidadaFixture.montarEntrada({ pagina: page, raiz: main });
   if (page === 'historico') {
@@ -472,6 +474,12 @@ if (montarTreinoFixture === null) {
     bancoPrivado = boot.montarBancoPrivado();
     if (!bancoPrivado || ['montar', 'sair'].some(k => typeof bancoPrivado[k] !== 'function'))
       throw new TypeError('Consulta privada inválida');
+  }
+  // Só a bancada privada Workerd fornece este ponto de conta de teste.
+  if (boot.montarContaQa !== undefined && boot.montarContaQa !== null) {
+    if (typeof boot.montarContaQa !== 'function') throw new TypeError('Conta QA inválida');
+    contaQa = boot.montarContaQa();
+    if (!contaQa || ['montarEntrada', 'sair'].some(k => typeof contaQa[k] !== 'function')) throw new TypeError('Conta QA inválida');
   }
   iniciarDemonstracao();
 }

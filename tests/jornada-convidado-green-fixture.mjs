@@ -8,7 +8,7 @@ import { once } from 'node:events';
 const MODO='somente-fixture-jornada-convidado-green-v1';
 const PINS=Object.freeze({
   "prepara/index.html": "cd2bb670522956c04531a588f36a3ed93e7759c0",
-  "prepara/app.js": "cda3185ca6bb36181ab0c4e8be1a0cdb85245049",
+  "prepara/app.js": "7dbce0b07ff435ec40ef7c93f16ecab94a476769",
   "prepara/boot.js": "f05c0b5425dcd0ac9143e308ca019baa3b87f263",
   "prepara/demo.js": "270eeb5abbdc553359a6ff9236cb6c050ea14c9b",
   "prepara/state.js": "d9a90a527ff160f53cc8691760c9fa43dc0226f8",
@@ -32,7 +32,7 @@ const PINS=Object.freeze({
   "prepara/assets/inter.woff2": "58255ad0e6248b24619ed9b4cd37a2643f2020e1",
   "prepara/assets/plus-jakarta-sans.woff2": "133a785937f8333448efcc836946983a320f0c8a",
   "motor/jornada-convidado.mjs": "2e4651ff3829afcbcd4531ff0552d0d239a65cd3",
-  "motor/progresso-convidado.mjs": "6f49b0093f103cd0dd559865e8962881c36e068f",
+  "motor/progresso-convidado.mjs": "7363b8a2152d9c3ca54ddcf1900e4d03bc5f0a37",
   "tests/banco-convidado-fixture.mjs": "22d36b18daadedb037e07a9f77abf42e05ecda80",
   "tests/jornada-convidado-green-client.mjs": "50f79ff23e31f30af3831f71606ba85ba176ba28"
 });

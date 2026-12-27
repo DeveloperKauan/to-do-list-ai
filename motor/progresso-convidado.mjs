@@ -133,6 +133,13 @@ export function criarProgressoConvidado({armazenamento, autorizar}) {
     },
     historico() {
       return ler().estado.historico.filter(x => confere(x, vigente(x.ref)));
+    },
+    // Fotografia explícita para consentimento; preserva todos os registros,
+    // sem invalidar ou transferir material cuja autorização mudou.
+    fotografiaImportavel() {
+      const {estado}=ler();
+      exigir([...estado.rascunhos,...estado.historico].every(x => confere(x,vigente(x.ref))));
+      return structuredClone(estado);
     }
   });
 }

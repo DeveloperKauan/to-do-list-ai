@@ -19,7 +19,7 @@ from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
 
-MODULE_SHA="34da96998f5b9d4b8e64e03c7ea0e0fda5615756c7437d05ff496a34c9d28a6d"
+MODULE_SHA="d92ac4e2424839b2da36a61d8c930512a7a42bd27196821719400fe2fb6572c5"
 KEY="prepara-qa-conta-transicao-v1"
 ACTS=("current","admit","revoke","forget-browser")
 HTML="""<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>QA sintética de transição</title>
