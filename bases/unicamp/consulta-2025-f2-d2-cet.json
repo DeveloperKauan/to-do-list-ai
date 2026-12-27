@@ -1,0 +1,27 @@
+{
+  "schema": "prepara.inventario-caderno-documental.v1",
+  "prova": "unicamp",
+  "edicao_ingresso": "2025",
+  "titulo": "Vestibular Unicamp 2025 · 2ª fase, 2º dia (CET)",
+  "recorte": "Caderno de Ciências Exatas / Tecnológicas (CET) do segundo dia da segunda fase, publicado pela Comvest.",
+  "somente_consulta_documental": true,
+  "observado_no_caderno": {
+    "fase": 2,
+    "dia": 2,
+    "data_aplicacao": "2024-12-02",
+    "versao_publicada": "CET",
+    "paginas_pdf": 23,
+    "posicoes_numeradas": 20
+  },
+  "nota": "As 20 posições correspondem às questões-pai numeradas deste caderno. As alíneas não aumentam essa contagem. A aplicação ocorreu em 2024 para ingresso em 2025. Esta ficha se limita ao caderno CET dessa edição e não habilita exercícios nem correção.",
+  "fontes": [
+    {
+      "papel": "indice_oficial",
+      "url": "https://www.comvest.unicamp.br/ingresso-2025/vestibular-2025/"
+    },
+    {
+      "papel": "caderno_oficial",
+      "url": "https://www.comvest.unicamp.br/vest2025/F2/provas/2025F2CE.pdf"
+    }
+  ]
+}

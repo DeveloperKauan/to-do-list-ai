@@ -11,7 +11,8 @@ const esperado=[
   ['Q e Y',2027,1,undefined,'2026-10-18',25,72],
   ['Q e X',2026,1,undefined,'2025-10-26',27,72],
   ['CET',2027,2,2,'2026-11-30',21,18],
-  ['CBS',2026,2,2,'2025-12-01',21,18]
+  ['CBS',2026,2,2,'2025-12-01',21,18],
+  ['CET',2025,2,2,'2024-12-02',23,20]
 ];
 const refs=b=>b.itens.flatMap(g=>g.ocorrencias);
 const ref=({id,versao,ocorrencia})=>({id,versao,ocorrencia});
@@ -43,12 +44,12 @@ async function abrir(t) {
   return {get,recusar,inventarios:lote.inventarios};
 }
 
-test('HTTP devolve quatro IDs de ficha e 180 localizadores vinculados às respectivas revisões',async t=>{
+test('HTTP devolve cinco IDs de ficha e 200 localizadores vinculados às respectivas revisões',async t=>{
   const {get,recusar,inventarios}=await abrir(t);
   const b=await get();
-  assert.equal(b.total,4);assert.equal(b.proximo,null);
-  assert.equal(new Set(b.itens.map(g=>g.id)).size,4);
-  assert.equal(refs(b).length,180);assert.equal(new Set(refs(b).map(r=>r.ocorrencia)).size,180);
+  assert.equal(b.total,5);assert.equal(b.proximo,null);
+  assert.equal(new Set(b.itens.map(g=>g.id)).size,5);
+  assert.equal(refs(b).length,200);assert.equal(new Set(refs(b).map(r=>r.ocorrencia)).size,200);
   for(const [i,[caderno,edicao,fase,dia,data,paginas,n]] of esperado.entries()){
     const g=b.itens[i],f=inventarios.find(d=>d.id===g.id);
     assert.equal(f.observado_no_caderno.data_aplicacao,data);
@@ -71,10 +72,11 @@ test('HTTP devolve quatro IDs de ficha e 180 localizadores vinculados às respec
 test('a página é de cadernos, sem duplicar pares ou criar posições para alíneas',async t=>{
   const {get}=await abrir(t);
   const a=await get({limite:1}),b=await get({limite:1,cursor:a.proximo}),c=await get({limite:1,cursor:b.proximo});
-  const d=await get({limite:1,cursor:c.proximo});
-  assert.deepEqual([a.proximo,b.proximo,c.proximo,d.proximo],[1,2,3,null]);
-  assert.deepEqual([a,b,c,d].map(r=>r.total),[4,4,4,4]);
-  assert.deepEqual([a,b,c,d].flatMap(medir),[['Q e Y',72],['Q e X',72],['CET',18],['CBS',18]]);
+  const d=await get({limite:1,cursor:c.proximo}),e=await get({limite:1,cursor:d.proximo});
+  const paginas=[a,b,c,d,e];
+  assert.deepEqual(paginas.map(r=>r.proximo),[1,2,3,4,null]);
+  assert.ok(paginas.every(r=>r.total===5));
+  assert.deepEqual(paginas.flatMap(medir),[['Q e Y',72],['Q e X',72],['CET',18],['CBS',18],['CET',20]]);
   const cet=await get({fase:2,dia:2,edicao:2027});
   assert.equal(cet.total,1);
   // A dimensão de alíneas de um recorte não amplia a numeração dos pais.
@@ -99,14 +101,36 @@ test('CBS de ingresso 2026 preserva as fontes e conta Q4 a Q6 uma vez por quest�
   for (const o of recorte) await recusar(o);
 });
 
+test('CET 2025 e CET 2027 mantêm posições, fontes e versões próprias',async t=>{
+  const {get,inventarios}=await abrir(t);
+  const p={prova:'Unicamp',fase:2,dia:2,variante:'CET'};
+  const ambos=await get(p);
+  assert.equal(ambos.total,2);
+  const [atual,anterior]=ambos.itens;
+  assert.notEqual(atual.id,anterior.id);
+  assert.notEqual(atual.ocorrencias[0].versao,anterior.ocorrencias[0].versao);
+  assert.equal(new Set(refs(ambos).map(o=>o.ocorrencia)).size,38);
+  const b=await get({...p,edicao:2025,anoAplicacao:2024});
+  assert.equal(b.total,1);assert.deepEqual(b.itens,[anterior]);
+  assert.deepEqual(refs(b).map(o=>o.numero),Array.from({length:20},(_,i)=>String(i+1)));
+  assert.deepEqual(inventarios.find(f=>f.id===anterior.id).fontes,[
+    {papel:'indice_oficial',url:'https://www.comvest.unicamp.br/ingresso-2025/vestibular-2025/'},
+    {papel:'caderno_oficial',url:'https://www.comvest.unicamp.br/vest2025/F2/provas/2025F2CE.pdf'}
+  ]);
+  assert.deepEqual((await get({...p,edicao:2027,anoAplicacao:2026})).itens,[atual]);
+  for(const [edicao,anoAplicacao] of [[2025,2025],[2025,2026],[2027,2024],[2024,2025]])
+    assert.equal((await get({...p,edicao,anoAplicacao})).total,0);
+});
+
 test('filtros simultâneos respeitam a ocorrência, data, dia, variante e idioma ausente',async t=>{
   const {get}=await abrir(t);
-  const qy=['Q e Y',72],qx=['Q e X',72],cet=['CET',18],cbs=['CBS',18];
+  const qy=['Q e Y',72],qx=['Q e X',72],cet=['CET',18],cbs=['CBS',18],cet25=['CET',20];
   for(const [p,grupos] of [
     [{prova:'Unicamp',edicao:2027},[qy,cet]],[{fase:1},[qy,qx]],
     [{edicao:2026,fase:1,variante:'Q e X',anoAplicacao:2025},[qx]],
     [{anoAplicacao:2026,dia:2},[cet]],[{anoAplicacao:2026},[qy,cet]],
-    [{edicao:2026},[qx,cbs]],[{anoAplicacao:2025},[qx,cbs]],[{fase:2,dia:2},[cet,cbs]],
+    [{edicao:2026},[qx,cbs]],[{anoAplicacao:2025},[qx,cbs]],[{fase:2,dia:2},[cet,cbs,cet25]],
+    [{edicao:2025},[cet25]],[{anoAplicacao:2024},[cet25]],[{edicao:2025,dia:1},[]],
     [{edicao:2026,fase:2},[cbs]],[{fase:1,dia:2},[]],[{edicao:2027,caderno:'Q e X'},[]],
     [{edicao:2027,variante:'CBS'},[]],[{edicao:2026,caderno:'CET'},[]],
     [{variante:'CBS',dia:1},[]],[{variante:'CBS',fase:1},[]],[{variante:'CBS',anoAplicacao:2026},[]],
@@ -129,7 +153,7 @@ test('veto e fotografia privada impedem promoção, duplicação e seleção par
   assert.throws(()=>fonte.avaliar(),TypeError);
   assert.throws(()=>lote.corrigir({...ref(primeira),ambiente:'treino'},'A'),TypeError);
   const recorte=prepararLote([...registros,{id:primeira.id,publicado:false,correcao:'anulada'}],fonte);
-  assert.deepEqual(medir(recorte.buscar()),[['Q e X',72],['CET',18],['CBS',18]]);
+  assert.deepEqual(medir(recorte.buscar()),[['Q e X',72],['CET',18],['CBS',18],['CET',20]]);
   assert.throws(()=>fonte.criarCatalogo([primeira,primeira]),TypeError);
   for(const delta of [{tipo:'objetiva'},{dia:2},{idioma:'en'},{correcao:'oficial'},{id:registros.at(-1).id}])
     assert.throws(()=>fonte.criarCatalogo([{...primeira,...delta}]),TypeError);

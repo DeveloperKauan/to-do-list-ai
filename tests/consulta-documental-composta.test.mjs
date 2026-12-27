@@ -87,7 +87,13 @@ test('filtro por ocorrência antecede o agrupamento e a paginação global',asyn
     'prova=Provao+Paulista&edicao=2026&serie=2&aplicacao=principal&dia=1','idioma=undefined'])
     assert.equal((await get(q)).total,0,q);
   assert.equal((await get('prova=ENEM&edicao=2020&anoAplicacao=2021')).total,2);
-  assert.equal((await get('prova=Unicamp&fase=2&dia=2&caderno=CET')).total,1);
+  const cet='prova=Unicamp&fase=2&dia=2&caderno=CET';
+  const ambos=await get(cet);
+  assert.equal(ambos.total,2);
+  assert.deepEqual(ambos.itens.map(g=>[g.ocorrencias[0].edicao,g.ocorrencias.length]),[[2027,18],[2025,20]]);
+  assert.equal(new Set(refs(ambos).map(o=>o.ocorrencia)).size,38);
+  assert.deepEqual((await get(cet+'&edicao=2025&anoAplicacao=2024')).itens,[ambos.itens[1]]);
+  assert.equal((await get(cet+'&edicao=2025&anoAplicacao=2026')).total,0);
   const sp=await get('prova=provao+paulista&edicao=2025&serie=2&dia=2&aplicacao=principal');
   assert.equal(sp.total,1);
   assert.ok(!refs(sp).some(o=>['5','34'].includes(o.numero)));
