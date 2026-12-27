@@ -1,6 +1,7 @@
 // Bancada D1. O servidor de teste estabelece os vínculos fora deste módulo.
 // Nenhuma rota, cookie ou identidade fornecida pelo corpo da requisição.
 import {criarProgressoConvidado} from '../motor/progresso-convidado.mjs';
+import {criarJornadaConvidada} from '../motor/jornada-convidado.mjs';
 
 export const esquemaSincronizacaoFixture = [
   `CREATE TABLE qa_jornada_origem (
@@ -32,7 +33,9 @@ function unir(anteriores, recebidos) {
       exigir(igual(anterior.ref,x.ref) && anterior.versaoLote === x.versaoLote &&
         anterior.perfilAlternativas === x.perfilAlternativas);
       if (anterior.concluida) {
-        exigir(x.concluida && anterior.escolha === x.escolha);
+        // O aparelho de origem ainda pode reenviar a pausa concluída na conta.
+        if (!x.concluida) continue;
+        exigir(anterior.escolha === x.escolha);
       }
       x.dica ||= anterior.dica;
     }
@@ -95,9 +98,9 @@ export function criarSincronizacaoJornadaFixture({db,banco,resolverProvaFixture,
     // uma adoção parcial. Repetir a mesma foto recupera a confirmação original.
     if (revisao > atual.revisao) {
       await d1.prepare(`UPDATE qa_jornada_origem SET revisao=?,registros=?
-        WHERE titular=? AND origem=? AND revisao=? AND
+        WHERE titular=? AND origem=? AND revisao=? AND registros=? AND
         EXISTS(SELECT 1 FROM qa_jornada_sessao s WHERE ${vigente})`)
-        .bind(revisao,registros,v[2],v[3],atual.revisao,...v).run();
+        .bind(revisao,registros,v[2],v[3],atual.revisao,atual.registros,...v).run();
     }
     const ok = await d1.prepare(`SELECT 1 AS ok FROM qa_jornada_origem o
       JOIN qa_jornada_sessao s ON s.titular=o.titular AND s.origem=o.origem
@@ -129,11 +132,57 @@ export function criarSincronizacaoJornadaFixture({db,banco,resolverProvaFixture,
     return {proveniencia:'convidado_nao_verificado',historico,rascunhos};
   }
 
+  // Hook interno. O contexto não sai do servidor. Em outra sessão o titular
+  // pode retomar uma origem sua, sem adotar a tentativa na instalação atual.
+  async function retomar(ctx,{origem,tentativa}) {
+    exigir(id(origem) && positiva(tentativa));
+    const v = prova(ctx);
+    const d1 = db.withSession('first-primary');
+    const ler = () => d1.prepare(`SELECT o.revisao,o.registros FROM qa_jornada_sessao s
+      JOIN qa_jornada_origem o ON o.titular=s.titular
+      WHERE ${vigente} AND o.origem=?`).bind(...v,origem).first();
+    const base = await ler();
+    exigir(base);
+    reconferir(ctx,v);
+    const itens = JSON.parse(base.registros);
+    const i = itens.findIndex(x=>x.tentativa===tentativa && x.concluida===false);
+    exigir(i>=0);
+    const {concluida,...rascunho} = itens[i];
+    // Foto de trabalho de uma única tentativa para a jornada existente.
+    // Nenhum acesso ao armazenamento do segundo aparelho.
+    let foto = JSON.stringify({v:3,sequencia:tentativa,rascunhos:[rascunho],historico:[]});
+    const jornada = criarJornadaConvidada({banco,armazenamento:{
+      getItem:()=>foto, setItem:(_,valor)=>{foto=valor;}
+    }});
+    const volta = jornada.retomar(rascunho.ref);
+    exigir(volta);
+
+    async function confirmar(letra=rascunho.escolha) {
+      reconferir(ctx,v);
+      const escolha = jornada.selecionar(tentativa,letra);
+      itens[i] = {...escolha,concluida:true};
+      const registros = JSON.stringify(itens);
+      // A revisão pertence à foto do convidado. O conteúdo também precisa
+      // coincidir para que duas conclusões concorrentes não se sobrescrevam.
+      const r = await d1.prepare(`UPDATE qa_jornada_origem SET registros=?
+        WHERE titular=? AND origem=? AND revisao=? AND registros=? AND
+        EXISTS(SELECT 1 FROM qa_jornada_sessao s WHERE ${vigente})`)
+        .bind(registros,v[2],origem,base.revisao,base.registros,...v).run();
+      exigir(r.meta.changes===1);
+      const salva = await ler();
+      exigir(salva?.registros===registros);
+      reconferir(ctx,v);
+      // A resolução só pode ser solicitada depois da confirmação no primário.
+      return jornada.confirmar(tentativa);
+    }
+    return {...volta,confirmar};
+  }
+
   async function sair(ctx) {
     const v = prova(ctx);
     const r = await db.withSession('first-primary').prepare(`UPDATE qa_jornada_sessao
       SET revogada=1 WHERE contexto=? AND geracao=? AND titular=? AND origem=?`).bind(...v).run();
     exigir(r.meta.changes===1);
   }
-  return Object.freeze({sincronizar,consultar,sair});
+  return Object.freeze({sincronizar,consultar,retomar,sair});
 }

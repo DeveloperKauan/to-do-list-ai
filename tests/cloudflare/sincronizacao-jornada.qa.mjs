@@ -88,6 +88,49 @@ test('sincronização de jornada no D1 local',async t=>{
     assert.equal(dois.jornada.historico().length,0);
   });
 
+  await t.test('pausa no primeiro aparelho, retomada e conclusão na conta sem duplicar a origem',async()=>{
+    const primeiro = dispositivo(banco), segundo = dispositivo(banco);
+    const inicial = await sessao('fx-inicial','fx-par','fx-primeiro',primeiro);
+    const outra = await sessao('fx-outra-aba','fx-par','fx-segundo',segundo);
+    const j = primeiro.jornada;
+    const {questao,progresso} = j.iniciar(item.ref);
+    const t = progresso.tentativa;
+    j.pedirDica(t);
+    j.selecionar(t,'E');
+    j.pausar(t);
+    const recibo = await s.sincronizar(inicial);
+    const [pendente] = (await criar().consultar(outra)).rascunhos;
+    await assert.rejects(s.retomar(c,pendente));
+    const aberta = await s.retomar(outra,pendente);
+    assert.deepEqual(aberta.questao,questao);
+    assert.deepEqual(aberta.progresso,{...progresso,escolha:'E',dica:true});
+    assert.equal(segundo.jornada.retomar(),null);
+    await s.sair(outra);
+    await assert.rejects(aberta.confirmar());
+    await assert.rejects(s.retomar(outra,pendente));
+    assert.equal((await s.consultar(inicial)).historico.length,0);
+
+    const nova = await sessao('fx-reentrada','fx-par','fx-segundo',segundo);
+    const volta = await criar().retomar(nova,pendente);
+    const atrasada = await s.retomar(inicial,pendente);
+    await assert.rejects(volta.confirmar('F'));
+    const {evento,resolucao} = await volta.confirmar();
+    assert.deepEqual(evento,aberta.progresso);
+    assert.match(resolucao,/5 grupos de 9/);
+    await assert.rejects(atrasada.confirmar('B'));
+    await assert.rejects(s.retomar(nova,pendente));
+    // A foto antiga continua no aparelho de origem. Reenviá-la não reabre
+    // a resposta na conta, nem a copia para a instalação que a concluiu.
+    assert.deepEqual(await s.sincronizar(inicial),recibo);
+    await s.sincronizar(nova);
+    const final = await criar().consultar(nova);
+    assert.deepEqual(await s.consultar(inicial),final);
+    assert.deepEqual(final.rascunhos,[]);
+    assert.deepEqual(final.historico,[pendente]);
+    assert.deepEqual(segundo.jornada.historico(),[]);
+    assert.doesNotMatch(JSON.stringify(final),/resolucao|acertou|dominio|score/);
+  });
+
   await t.test('mesma tentativa local em dois dispositivos não colide nem atravessa contas',async()=>{
     responder(dois.jornada,'D');
     await s.sincronizar(b);
