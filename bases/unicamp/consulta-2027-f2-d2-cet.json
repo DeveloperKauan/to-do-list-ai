@@ -1,0 +1,27 @@
+{
+  "schema": "prepara.inventario-caderno-documental.v1",
+  "prova": "unicamp",
+  "edicao_ingresso": "2027",
+  "titulo": "Vestibular Unicamp 2027 · 2ª fase, 2º dia (CET)",
+  "recorte": "Um único caderno de Ciências Exatas / Tecnológicas (CET) da segunda fase, segundo dia, publicado pela Comvest.",
+  "somente_consulta_documental": true,
+  "observado_no_caderno": {
+    "fase": 2,
+    "dia": 2,
+    "data_aplicacao": "2026-11-30",
+    "versao_publicada": "CET",
+    "paginas_pdf": 21,
+    "posicoes_numeradas": 18
+  },
+  "nota": "As 18 posições são questões-pai numeradas neste caderno, sem somar alíneas ou componentes internos. CET identifica o caderno de Ciências Exatas / Tecnológicas, não uma equivalência de variantes. A edição de ingresso é 2027, com aplicação em 2026. Esta ficha não representa toda a segunda fase, não avalia etiquetas e não habilita exercícios nem correção.",
+  "fontes": [
+    {
+      "papel": "indice_oficial",
+      "url": "https://www.comvest.unicamp.br/ingresso-2027/vestibular-2027/"
+    },
+    {
+      "papel": "caderno_oficial",
+      "url": "https://www.comvest.unicamp.br/vest2027/F2/provas/2027F2CE.pdf"
+    }
+  ]
+}
