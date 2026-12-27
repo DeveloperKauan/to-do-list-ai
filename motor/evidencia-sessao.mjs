@@ -3,6 +3,7 @@
 // A entrada vem da MESMA fonte de verdade privada que confirma a tentativa.
 // Não aceite o corpo de um POST como evidência de captura completa ou ajuda.
 import {proximoPasso} from './sessao.mjs';
+import {diagnosticar} from './aprendizado.mjs';
 
 const camposRef = ['id','versao','ocorrencia'];
 const codigo = x => typeof x === 'string' && /^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}$/u.test(x);
@@ -198,4 +199,92 @@ export function classificarAjudaConfirmada(dados) {
   // O contrato atual exige booleanos; sem a prova não registrar evidência
   // de aprendizagem por este caminho. Não altera o direito à correção.
   return {estado:'indeterminada',dica:null,evidenciaValidada:false};
+}
+
+// Projeção de prioridades por disciplina e assunto da MESMA sessão confirmada.
+// O escopo exige prova e edição explícitas; não equipara rótulos de matrizes
+// diferentes, nem interpreta ausência/pulo/ajuda como erro ou nota.
+export function priorizarRevisaoPorTema(contexto,pulosConfirmados,{edicao}) {
+  exigir(contexto && typeof contexto.prova==='string' && contexto.prova.trim()===contexto.prova &&
+    contexto.prova.length>0 && contexto.prova.length<=120 && !/[\u0000-\u001f\u007f]/u.test(contexto.prova) &&
+    Number.isSafeInteger(edicao) && edicao>=2000 && edicao<=2100,
+    'Informe prova e edição do recorte');
+  const {contexto:c,pulosParaPlanner}=projetarPulos(contexto,pulosConfirmados);
+  const agora=ms(c.agora), inicio=agora-30*86400000;
+  const chaveRef=o=>JSON.stringify(camposRef.map(k=>o[k]));
+  const textoCurto=x=>typeof x==='string' && x.trim()===x && x.length>0 && x.length<=200;
+  const grupos=new Map(), porRef=new Map(), trilhaPorId=new Map(), ambiguos=new Set();
+  for (const item of c.itens) {
+    if (item.ocorrencias.some(o=>o.correcao==='anulada')) continue;
+    for (const o of item.ocorrencias) {
+      if (o.prova!==c.prova || o.edicao!==edicao || o.tipo!=='objetiva' ||
+          o.classificacao!=='revisada' || o.correcao!=='oficial' ||
+          o.resolucao!=='revisada' || !Array.isArray(o.trilhas) || o.trilhas.length!==1) continue;
+      const {disciplina,assunto,habilidade}=o.trilhas[0];
+      exigir([disciplina,assunto,habilidade].every(textoCurto),'Trilha incompleta');
+      const chave=JSON.stringify([disciplina,assunto]), recorte=JSON.stringify([disciplina,assunto,habilidade]);
+      if (trilhaPorId.has(o.id) && trilhaPorId.get(o.id)!==recorte) ambiguos.add(o.id);
+      trilhaPorId.set(o.id,recorte);
+      porRef.set(chaveRef(o),{id:o.id,chave,disciplina,assunto,habilidade});
+    }
+  }
+  for (const r of porRef.values()) {
+    if (ambiguos.has(r.id)) continue;
+    if (!grupos.has(r.chave)) grupos.set(r.chave,{
+      disciplina:r.disciplina,assunto:r.assunto,habilidades:new Set(),
+      eventos:[],pulos:new Map(),ultimaResposta:new Map()
+    });
+    grupos.get(r.chave).habilidades.add(r.habilidade);
+  }
+  for (const t of c.tentativas) {
+    const r=porRef.get(chaveRef(t));
+    if (!r || ambiguos.has(r.id) || t.habilidade!==r.habilidade ||
+        t.classificacao!=='revisada') continue;
+    const grupo=grupos.get(r.chave);
+    grupo.eventos.push(t);
+    // Uma resposta posterior encerra a sinalização anterior de não estudo;
+    // isso não promove a resposta assistida/repetida a evidência independente.
+    const em=ms(t.em);
+    if (em<agora && t.correcao==='oficial' && typeof t.acertou==='boolean')
+      grupo.ultimaResposta.set(r.id,em);
+  }
+  for (const p of pulosParaPlanner) {
+    const r=porRef.get(chaveRef(p)), em=ms(p.em);
+    if (!r || ambiguos.has(r.id) || em<inicio || em>=agora ||
+        p.vinculoNoContexto!=='referencia_conhecida_no_contexto') continue;
+    const grupo=grupos.get(r.chave);
+    const anterior=grupo.pulos.get(r.id);
+    // A contagem de pulos usa IDs canônicos distintos; o motivo do último
+    // pulo determina apenas uma sinalização explícita de estudo pendente.
+    if (!anterior || em>anterior.em) grupo.pulos.set(r.id,{em,motivo:p.motivo});
+    else if (em===anterior.em && p.motivo!==anterior.motivo)
+      grupo.pulos.set(r.id,{em,motivo:null});
+  }
+  const resultados=[];
+  for (const grupo of grupos.values()) {
+    const ds=diagnosticar(grupo.eventos,{agora:c.agora,habilidades:[...grupo.habilidades]});
+    const soma=campo=>ds.reduce((a,d)=>a+d[campo],0);
+    const pendentes=[...grupo.pulos].filter(([id,p])=>(grupo.ultimaResposta.get(id)??-Infinity)<=p.em);
+    const naoEstudado=pendentes.filter(([,p])=>p.motivo==='nao-estudei-conteudo').length;
+    const tem=acao=>ds.some(d=>d.acao===acao);
+    const [prioridade,proximoPasso]=tem('explicar') ? [0,'rever_erro_observado'] :
+      naoEstudado ? [1,'estudar_conteudo_informado'] :
+      ds.some(d=>d.acao==='sondar' && d.assistidas>0) ? [2,'tentar_exemplo_novo_sem_ajuda'] :
+      tem('revisar') ? [3,'revisar_em_exemplo_novo'] :
+      tem('transferir') ? [4,'aplicar_a_ideia_em_outro_contexto'] :
+      pendentes.length ? [5,'retomar_conteudo_pulado'] :
+      tem('sondar') ? [6,'coletar_evidencia'] :
+      tem('agendar') ? [7,'agendar_nova_pratica'] : [8,'escolher_proxima_pratica'];
+    resultados.push({
+      prova:c.prova,edicao,disciplina:grupo.disciplina,assunto:grupo.assunto,
+      acertosSemAjuda:soma('acertos'),errosSemAjuda:soma('independentes')-soma('acertos'),
+      assistidas:soma('assistidas'),repetidas:soma('repetidas'),inaptas:soma('inaptas'),
+      pulados:grupo.pulos.size,naoEstudadoInformadoPendente:naoEstudado,
+      habilidades:ds.length,habilidadesAmostraInsuficiente:ds.filter(d=>d.taxa===null).length,
+      prioridade,proximoPasso
+    });
+  }
+  // Desempate na ordem editorial estável do catálogo, não por uma taxa.
+  // Sugerir um foco não concede autorização para iniciar nova tentativa.
+  return resultados.sort((a,b)=>a.prioridade-b.prioridade);
 }
