@@ -131,6 +131,17 @@ export function criarLaboratorioTreinoFixture({tentativas,chavePrivada,autorizar
  function consultar(dono,id){
   const t=tentativas.consultarTreino(dono,id);verificarTreino(t,dono);return t;
  }
+ // Só colaborador privado da bancada de fechamento: catálogo, ordem e
+ // política vigentes do MESMO treino. Não é rota, DTO ou histórico.
+ function contextoPrioridadesFixture(dono,id){
+  if(planejado)negar(409,'prioridades_indisponiveis');
+  const t=tentativas.consultarTreino(dono,id),fila=verificarTreino(t,dono);
+  const refs=new Set(fila.map(chave));
+  const recorte=itens.map(g=>({...g,ocorrencias:g.ocorrencias.filter(o=>refs.has(chave(o)))}))
+    .filter(g=>g.ocorrencias.length);
+  if(recorte.reduce((n,g)=>n+g.ocorrencias.length,0)!==fila.length)negar(409,'prioridades_indisponiveis');
+  return {treino:t,ordem:fila,itens:structuredClone(recorte)};
+ }
  // O leitor terminal continua privado e a política vigente é a mesma
  // do treino/resultado. Não aceitar trio, identidade de aluno ou referência
  // de ocorrência do corpo: confirmar pelo recibo/posição da autoridade.
@@ -239,7 +250,7 @@ export function criarLaboratorioTreinoFixture({tentativas,chavePrivada,autorizar
     return propostaEstado('pronta');
   }
  return Object.freeze({
-  rotas:rotasAtivas,erro:e=>e instanceof FalhaFixture,bloqueia:()=>false,
+  rotas:rotasAtivas,erro:e=>e instanceof FalhaFixture,bloqueia:()=>false,contextoPrioridadesFixture,
   agir(rota,dono,b,ms){
    if(!rotasAtivas.includes(rota))negar(404,'rota_indisponivel');
    const acao=rota.slice(prefixo.length);

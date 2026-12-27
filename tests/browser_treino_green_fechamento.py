@@ -44,7 +44,7 @@ def rodar(browser,largura):
         if not select.select([proc.stdout],[],[],20)[0]:raise RuntimeError('Fixture não iniciou')
         linha=proc.stdout.readline()
         if not linha:raise RuntimeError('Fixture interrompida (verificar blobs/porta)')
-        f=json.loads(linha);base=f['url'];assert f['pinos']==31 and base=='http://127.0.0.1:'+str(porta)
+        f=json.loads(linha);base=f['url'];assert f['pinos']==32 and base=='http://127.0.0.1:'+str(porta)
         tokenA,tokenB=f['tokens']
         externos,erros,reqs=[],[],[]
         ctx=browser.new_context(viewport={'width':largura,'height':844},is_mobile=largura<=390,has_touch=largura<=390,reduced_motion='reduce')
@@ -106,6 +106,17 @@ def rodar(browser,largura):
         expect(pg.get_by_role('heading',name='Meu progresso',exact=True)).to_be_visible()
         expect(pg.get_by_role('region',name='Resumo do treino')).to_contain_text('2 respostas')
         assert not pg.locator(CARD).count() # a base já tem este resultado
+        # Foco de revisão usa a mesma sessão confirmada, mesmo quando o
+        # resultado base já aparece. Não inicia nova atividade.
+        pri=pg.locator('[data-fixture-prioridades]')
+        expect(pri.get_by_role('button',name='Consultar prioridades de revisão',exact=True)).to_be_visible()
+        antes=contagens(proc);m=mutacoes()
+        pri.get_by_role('button',name='Consultar prioridades de revisão',exact=True).press('Enter')
+        expect(pri.locator('[data-situacao-prioridades]')).to_have_text('Prioridades do último treino encerrado confirmado nesta bancada.')
+        expect(pri).to_contain_text('Operações de exemplo')
+        expect(pri).to_contain_text('Rever o passo que ficou difícil')
+        expect(pri).to_contain_text('A evidência ainda é insuficiente')
+        assert contagens(proc)==antes and mutacoes()==m;tela()
         antes=contagens(proc);m=mutacoes()
         assert antes=={'treinos':1,'etapas':3,'terminais':3,'tentativas':3}
         assert len(m)==7

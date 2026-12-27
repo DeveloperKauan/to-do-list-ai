@@ -22,7 +22,7 @@ test('DTO fechamento apenas resumo coerente, sem recibo, IDs, evento ou alternat
 // Guard puro do cliente servido em URL de fixture, sem montar DOM/base.
 const guardFonte=readFileSync(new URL('./treino-green-fechamento-client.js',import.meta.url),'utf8')
   .replace("import {montarTreinoFixture as montarBase} from './qa-treino-controller.js';","const montarBase=()=>{throw TypeError('Não montar neste teste puro')};");
-const {validarFechamento}=await import('data:text/javascript,'+encodeURIComponent(guardFonte));
+const {validarFechamento,validarPrioridades}=await import('data:text/javascript,'+encodeURIComponent(guardFonte));
 test('guard cliente recusa campos extra, situação desconhecida e somas incoerentes',()=>{
   const d=projetarFechamentoFixture(fim,id);assert.deepEqual(validarFechamento(d),d);
   for(const q of [{...d,recibo:'SENTINELA'},{...d,puladas:0},{...d,acertos:2},{fixture:true,situacao:'sem_encerrado',total:0},{fixture:true,situacao:'inventada'}])
@@ -94,4 +94,55 @@ test('dois últimos terminais com o mesmo horário: não desempatar arbitrariame
   assert.deepEqual(await pedir('ultimo-encerrado',{},1),sem);
   assert.equal((await pedir('retomar')).situacao,'sem_ativa');
   assert.deepEqual(l.contagensDeTeste(),antes);
+});
+
+test('prioridades só dos terminais reais da mesma sessão: motivo confirmado, chute, revisão e nenhuma nota nova',async t=>{
+  let vigente=true;
+  const {l,pedir}=await bancada(t,{autorizarFixture:()=>vigente});
+  assert.deepEqual(await pedir('prioridades'),{fixture:true,situacao:'sem_sessao'});
+  let s=await iniciar(pedir,'A');
+  assert.deepEqual(await pedir('prioridades'),{fixture:true,situacao:'sem_eventos'});
+  const terminar=async(tipo,alternativa,chute=false)=>{
+    const r=await pedir('abrir',{treinoId:s.treinoId,posicao:s.cursor,operacao:randomUUID()});
+    const corpo={treinoId:s.treinoId,posicao:s.cursor,recibo:r.atividade.recibo,operacao:randomUUID(),tipo};
+    if(tipo==='resposta')Object.assign(corpo,{alternativa,chute});
+    s=(await pedir('terminar',corpo)).treino;
+    return {treinoId:corpo.treinoId,posicao:corpo.posicao,recibo:corpo.recibo};
+  };
+  const pulo=await terminar('pulo');
+  let d=validarPrioridades(await pedir('prioridades'));
+  assert.equal(d.situacao,'confirmada');assert.equal(d.origem,'treino_em_andamento');
+  assert.equal(d.prioridades.length,1);assert.equal(d.prioridades[0].sinais.naoEstudei,false);
+  assert.equal(d.prioridades[0].sinais.pulo,true);
+  await pedir('motivo-pulo',{...pulo,motivo:'nao-estudei-conteudo'});
+  const antes=l.contagensDeTeste();
+  d=validarPrioridades(await pedir('prioridades'));
+  assert.equal(d.prioridades[0].acao,'estudar_conteudo_informado');
+  assert.equal(d.prioridades[0].sinais.naoEstudei,true);
+  assert.deepEqual(l.contagensDeTeste(),antes);
+  await terminar('resposta','C',true);
+  d=validarPrioridades(await pedir('prioridades'));
+  assert.equal(d.prioridades[0].sinais.assistida,true);assert.equal(d.prioridades[0].sinais.insuficiente,true);
+  await terminar('resposta','B');
+  assert.equal(s.estado,'concluido');
+  const final=l.contagensDeTeste();
+  d=validarPrioridades(await pedir('prioridades'));
+  assert.equal(d.origem,'ultimo_encerrado');assert.equal(d.prioridades[0].acao,'rever_erro_observado');
+  assert.deepEqual(d.prioridades[0].sinais,{naoEstudei:true,assistida:true,insuficiente:true,pulo:true,erroObservado:true,repetida:false});
+  assert.deepEqual(Object.keys(d).sort(),['fixture','origem','prioridades','situacao']);
+  assert.deepEqual(Object.keys(d.prioridades[0]).sort(),['acao','assunto','disciplina','sinais']);
+  assert.throws(()=>validarPrioridades({...d,recibo:'não_expor'}));
+  assert.deepEqual(await pedir('prioridades',{},1),{fixture:true,situacao:'sem_sessao'});
+  await pedir('prioridades',{treinoId:s.treinoId},0,400);await pedir('prioridades',{},null,401);
+  assert.deepEqual(l.contagensDeTeste(),final);
+  // A sessão ativa seguinte substitui o recorte encerrado, mas uma
+  // questão já vista não se transforma em erro independente.
+  s=await iniciar(pedir,'A');assert.deepEqual(await pedir('prioridades'),{fixture:true,situacao:'sem_eventos'});
+  await terminar('resposta','A');
+  d=validarPrioridades(await pedir('prioridades'));
+  assert.equal(d.origem,'treino_em_andamento');assert.equal(d.prioridades[0].sinais.repetida,true);
+  assert.equal(d.prioridades[0].sinais.erroObservado,false);
+  vigente=false;const agora=l.contagensDeTeste();
+  assert.deepEqual(await pedir('prioridades'),{fixture:true,situacao:'indisponivel'});
+  assert.deepEqual(l.contagensDeTeste(),agora);
 });

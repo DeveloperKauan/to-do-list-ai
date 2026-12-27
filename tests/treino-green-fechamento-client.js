@@ -13,6 +13,32 @@ export function validarFechamento(d){
     throw TypeError('Fechamento de teste incompatível');
   return d;
 }
+const acoesPrioridade=Object.freeze({
+  rever_erro_observado:'Rever o passo que ficou difícil',
+  estudar_conteudo_informado:'Estudar o conteúdo sinalizado',
+  tentar_exemplo_novo_sem_ajuda:'Tentar outro exemplo sem ajuda',
+  revisar_em_exemplo_novo:'Revisar em um exemplo novo',
+  aplicar_a_ideia_em_outro_contexto:'Aplicar a ideia em outro contexto',
+  retomar_conteudo_pulado:'Retomar o conteúdo pulado',
+  coletar_evidencia:'Tentar um exemplo para verificar',
+  agendar_nova_pratica:'Voltar a praticar em outro momento',
+  escolher_proxima_pratica:'Escolher a próxima prática'
+});
+const estadosPrioridade=new Set(['sem_sessao','sem_eventos','sem_evidencia','ambiguo','indisponivel']);
+const sinaisPrioridade=['naoEstudei','assistida','insuficiente','pulo','erroObservado','repetida'];
+const textoCurto=x=>typeof x==='string'&&x.length>0&&x.length<=200&&x===x.trim()&&!/[\u0000-\u001f\u007f]/u.test(x);
+export function validarPrioridades(d){
+  if(exato(d,['fixture','situacao'])&&d.fixture===true&&estadosPrioridade.has(d.situacao))return d;
+  if(!exato(d,['fixture','situacao','origem','prioridades'])||d.fixture!==true||d.situacao!=='confirmada'||
+    !['treino_em_andamento','ultimo_encerrado'].includes(d.origem)||!Array.isArray(d.prioridades)||
+    d.prioridades.length<1||d.prioridades.length>3)throw TypeError('Prioridades incompatíveis');
+  for(const p of d.prioridades){
+    if(!exato(p,['disciplina','assunto','acao','sinais'])||!textoCurto(p.disciplina)||!textoCurto(p.assunto)||
+      !Object.hasOwn(acoesPrioridade,p.acao)||!exato(p.sinais,sinaisPrioridade)||
+      !sinaisPrioridade.every(k=>typeof p.sinais[k]==='boolean'))throw TypeError('Prioridade incompatível');
+  }
+  return d;
+}
 const h=(tag,t,classe)=>{const n=document.createElement(tag);n.textContent=t;if(classe)n.className=classe;return n};
 let montado=false;
 export function montarTreinoFixture(){
@@ -75,9 +101,74 @@ export function montarTreinoFixture(){
     btn.disabled=main.getAttribute('aria-busy')==='true';
     btn.addEventListener('click',()=>consultar(v));d.append(card);
   }
+  // A prioridade é uma consulta distinta, sem repetir resumo nem iniciar
+  // treino. Quando a base já mostra o fechamento, este cartão continua útil.
+  let prioridadeAtual=null,prioridadeSeq=0;
+  function destinoPrioridade(){
+    if(!['painel','progresso','resultado'].includes(rota()))return null;
+    const titulo=main.querySelector('h1')?.textContent;
+    return ['Meu painel','Meu progresso','Nenhum treino ativo'].includes(titulo)?main.querySelector('.wrap .narrow'):null;
+  }
+  function desmontarPrioridade(){++prioridadeSeq;prioridadeAtual?.card.remove();prioridadeAtual=null;}
+  const prioridadeVigente=(v,n)=>prioridadeAtual===v&&prioridadeSeq===n&&v.card.isConnected&&rota()===v.rota;
+  function razoes(s){
+    const r=[];
+    if(s.naoEstudei)r.push('Você sinalizou que ainda não estudou esse conteúdo.');
+    if(s.assistida)r.push('Houve resposta com ajuda ou chute declarado; não tratamos isso como evidência independente.');
+    if(s.insuficiente)r.push('A evidência ainda é insuficiente para avaliar este assunto.');
+    if(s.erroObservado)r.push('Houve um erro observado em um exemplo.');
+    if(s.repetida)r.push('Houve questão já vista; isso não conta como nova evidência.');
+    if(s.pulo&&!s.naoEstudei)r.push('Há pulo registrado nesta sessão; não inferimos o motivo.');
+    return r.length?r:['Há registros desta sessão. Esta é uma sugestão, não uma medida de domínio.'];
+  }
+  async function consultarPrioridades(v){
+    if(prioridadeAtual!==v||v.ocupado||main.getAttribute('aria-busy')==='true')return;
+    const n=++prioridadeSeq;v.ocupado=true;v.btn.disabled=true;
+    v.status.textContent='Consultando as evidências desta sessão…';v.detalhe.replaceChildren();v.status.focus({preventScroll:true});
+    let d=null;
+    try{
+      const r=await fetch('/v1/local/treino/prioridades',{method:'POST',cache:'no-store',
+        headers:{'Content-Type':'application/json'},body:'{}'});
+      if(r.ok)d=validarPrioridades(await r.json());
+    }catch{}
+    if(!prioridadeVigente(v,n))return;
+    v.ocupado=false;v.btn.disabled=main.getAttribute('aria-busy')==='true';
+    if(d?.situacao==='confirmada'){
+      v.status.textContent=d.origem==='treino_em_andamento'?'Prioridades da sessão ativa confirmada nesta bancada.':'Prioridades do último treino encerrado confirmado nesta bancada.';
+      for(const p of d.prioridades){
+        const sec=h('section','','stack');
+        sec.append(h('h4',p.disciplina+' · '+p.assunto),h('strong',acoesPrioridade[p.acao]));
+        for(const r of razoes(p.sinais))sec.append(h('p',r,'fine'));
+        v.detalhe.append(sec);
+      }
+    }else if(d?.situacao==='sem_sessao')v.status.textContent='Nenhuma sessão confirmada nesta bancada.';
+    else if(d?.situacao==='sem_eventos')v.status.textContent='Ainda não há respostas ou pulos confirmados nesta sessão. Nenhuma prioridade inferida.';
+    else if(d?.situacao==='sem_evidencia')v.status.textContent='Há registros, mas ainda não há evidência adequada para sugerir uma prioridade.';
+    else if(d?.situacao==='ambiguo')v.status.textContent='Não foi possível identificar uma sessão única. Nenhuma prioridade inferida.';
+    else v.status.textContent='Não foi possível confirmar as prioridades. Nenhuma conclusão sobre seu estudo.';
+  }
+  function atualizarPrioridade(){
+    const d=destinoPrioridade();
+    if(!d){if(prioridadeAtual)desmontarPrioridade();return;}
+    if(prioridadeAtual?.card.isConnected&&prioridadeAtual.destino===d&&prioridadeAtual.rota===rota()){
+      prioridadeAtual.btn.disabled=prioridadeAtual.ocupado||main.getAttribute('aria-busy')==='true';return;
+    }
+    if(prioridadeAtual)desmontarPrioridade();
+    const card=h('section','','panel');card.dataset.fixturePrioridades='';card.setAttribute('aria-labelledby','prioridades-fixture-titulo');
+    const titulo=h('h3','Prioridades de revisão');titulo.id='prioridades-fixture-titulo';
+    const btn=h('button','Consultar prioridades de revisão','btn outline full');btn.type='button';
+    const status=h('p','');status.dataset.situacaoPrioridades='';status.setAttribute('role','status');status.tabIndex=-1;
+    const detalhe=h('div','','stack');
+    card.append(h('small','Somente evidências da sessão de teste','fine'),titulo,
+      h('p','Uma sugestão de próximo passo baseada apenas em registros confirmados. Não é nota nem medição de domínio.'),btn,status,detalhe);
+    const v={card,btn,status,detalhe,destino:d,rota:rota(),ocupado:false};prioridadeAtual=v;
+    btn.disabled=main.getAttribute('aria-busy')==='true';
+    btn.addEventListener('click',()=>consultarPrioridades(v));d.append(card);
+  }
   // A base desenha todo o conteúdo de main por substituição direta.
-  // Observar apenas essa superfície e aria-busy, não a árvore de todo o app
-  // ou os filhos do cartão. Nenhuma consulta ocorre ao montar/navegar.
-  new MutationObserver(atualizar).observe(main,{childList:true,attributes:true,attributeFilter:['aria-busy']});
-  atualizar();
+  // Observar apenas sua superfície e aria-busy. Nenhuma consulta ocorre
+  // ao montar/navegar, e a resposta atrasada não restaura cartões antigos.
+  const atualizarCartoes=()=>{atualizar();atualizarPrioridade();};
+  new MutationObserver(atualizarCartoes).observe(main,{childList:true,attributes:true,attributeFilter:['aria-busy']});
+  atualizarCartoes();
 }

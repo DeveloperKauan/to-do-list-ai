@@ -11,8 +11,9 @@ import {criarApi} from '../servidor/api.mjs';
 import {abrirTentativasComTreino} from '../servidor/tentativas.mjs';
 import {fonte} from './fonte-ficticia.mjs';
 import {criarLaboratorioTreinoFixture} from './treino-local-fixture.mjs';
+import {priorizarRevisaoPorTema} from '../motor/evidencia-sessao.mjs';
 const modoEsperado='somente-fixture-green-fechamento-v1',lote='fixture-treino-local-v1';
-const rotaFechamento='/v1/local/treino/ultimo-encerrado';
+const rotaFechamento='/v1/local/treino/ultimo-encerrado',rotaPrioridades='/v1/local/treino/prioridades';
 const rotasResumo=['respondidas','puladas','acertos','erros','semCorrecao'];
 const exato=(o,ks)=>o!==null&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===ks.length&&ks.every(k=>Object.hasOwn(o,k));
 const inteiro=(n,min,max)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
@@ -54,7 +55,7 @@ function criarLeitor({db,lab,caminho}){
       return {situacao:'localizado',id:linhas[0].id,terminou:linhas[0].terminou};
     }catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e}
   }
-  return (dono,ms)=>{
+  function ultimo(dono,ms){
     try{
       const ref=localizar(dono);
       if(ref.situacao!=='localizado')return simples(ref.situacao);
@@ -68,7 +69,96 @@ function criarLeitor({db,lab,caminho}){
       exigir(depois.situacao==='localizado'&&depois.id===ref.id&&depois.terminou===ref.terminou);
       return dto;
     }catch{return simples('indisponivel')}
-  };
+  }
+  // MESMO arquivo efêmero, mesma política e sessão. Prioridade nunca usa
+  // os contadores públicos como se fossem eventos, nem completa um histórico ausente.
+  const ativa=db.prepare("SELECT treino AS id,lote FROM main.treino_sessoes WHERE dono=? AND estado='ativo'");
+  const sessao=db.prepare("SELECT treino AS id,lote,plano,ordem,cursor,total,estado,criada FROM main.treino_sessoes WHERE dono=? AND treino=? AND lote=?");
+  const etapas=db.prepare(`SELECT e.posicao,e.recibo,e.terminal,e.terminou,e.motivo_pulo,
+    t.item AS id,t.versao,t.ocorrencia,t.aberta,t.respondida,t.evento,
+    t.digest IS NOT NULL AS tem_digest,t.resultado IS NOT NULL AS tem_resultado
+    FROM main.treino_etapas e JOIN main.tentativas t ON t.recibo=e.recibo AND t.dono=? AND t.lote=?
+    WHERE e.treino=? ORDER BY e.posicao`);
+  const exposicoes=db.prepare(`SELECT t.item AS id,s.criada FROM main.tentativas t
+    JOIN main.treino_etapas e ON e.recibo=t.recibo
+    JOIN main.treino_sessoes s ON s.treino=e.treino AND s.dono=t.dono AND s.lote=t.lote
+    WHERE t.dono=? AND t.lote=? AND s.treino!=? AND s.criada<=? AND t.aberta<=?`);
+  function selecionar(dono){
+    const a=ativa.all(dono);
+    exigir(a.length<=1);
+    if(a.length){exigir(a[0].lote===lote&&uuid(a[0].id));return {situacao:'localizado',id:a[0].id,origem:'treino_em_andamento'};}
+    const u=localizar(dono);
+    if(u.situacao==='sem_encerrado')return {situacao:'sem_sessao'};
+    return u.situacao==='localizado'?{...u,origem:'ultimo_encerrado'}:u;
+  }
+  const mesma=(a,b)=>a?.id===b?.id&&a?.versao===b?.versao&&a?.ocorrencia===b?.ocorrencia;
+  function fotografia(dono,id,ms){
+    db.exec('BEGIN');
+    try{
+      const s=sessao.get(dono,id,lote);
+      exigir(s&&uuid(s.id)&&inteiro(s.criada,0,ms)&&inteiro(s.total,1,20)&&inteiro(s.cursor,0,s.total)&&
+        (s.estado==='ativo'&&s.cursor<s.total||s.estado==='concluido'&&s.cursor===s.total));
+      const ordem=JSON.parse(s.ordem),plano=JSON.parse(s.plano);
+      exigir(Array.isArray(ordem)&&ordem.length===s.total&&new Set(ordem.map(o=>o.id)).size===s.total);
+      const rows=etapas.all(dono,lote,id),tentativas=[],pulos=[];
+      exigir(rows.length===s.cursor||rows.length===s.cursor+1);
+      for(let i=0;i<rows.length;i++){
+        const r=rows[i];
+        exigir(r.posicao===i&&uuid(r.recibo)&&mesma(r,ordem[i])&&inteiro(r.aberta,s.criada,ms));
+        if(i===s.cursor){
+          exigir(r.terminal===null&&r.terminou===null&&r.evento===null&&r.respondida===null&&r.motivo_pulo===null&&!r.tem_digest&&!r.tem_resultado);continue;
+        }
+        exigir(inteiro(r.terminou,r.aberta,ms));
+        const em=new Date(r.terminou).toISOString();
+        if(r.terminal==='pulo'){
+          exigir(r.evento===null&&r.respondida===null&&!r.tem_digest&&!r.tem_resultado&&
+            (r.motivo_pulo===null||r.motivo_pulo==='nao-estudei-conteudo'));
+          pulos.push({tentativaId:r.recibo,id:r.id,versao:r.versao,ocorrencia:r.ocorrencia,em,motivo:r.motivo_pulo});
+        }else{
+          exigir(r.terminal==='resposta'&&r.motivo_pulo===null&&r.tem_digest===1&&r.tem_resultado===1&&r.respondida===r.terminou&&typeof r.evento==='string');
+          const e=JSON.parse(r.evento);
+          exigir(e.tipo==='tentativa'&&e.tentativaId===r.recibo&&mesma(e,r)&&e.em===em);
+          tentativas.push(e);
+        }
+      }
+      // Exposição anterior vem somente de recibo aberto de sessão anterior
+      // do mesmo dono/lote. Empate de criação relevante não inventa precedência.
+      const ids=new Set(ordem.map(o=>o.id)),vistos=new Set();
+      for(const e of exposicoes.all(dono,lote,id,s.criada,s.criada)){
+        if(!ids.has(e.id))continue;
+        exigir(inteiro(e.criada,0,s.criada-1));vistos.add(e.id);
+      }
+      db.exec('COMMIT');
+      return {s,ordem,plano,tentativas,pulos,vistosAntes:[...vistos]};
+    }catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e}
+  }
+  function prioridades(dono,ms){
+    try{
+      exigir(inteiro(ms,0,Number.MAX_SAFE_INTEGER));
+      const ref=selecionar(dono);
+      if(ref.situacao!=='localizado')return simples(ref.situacao);
+      const f=fotografia(dono,ref.id,ms),c=lab.contextoPrioridadesFixture(dono,ref.id);
+      exigir(c.treino.treinoId===ref.id&&c.treino.lote===lote&&c.treino.estado===f.s.estado&&
+        c.treino.cursor===f.s.cursor&&c.treino.total===f.s.total&&JSON.stringify(c.treino.plano)===JSON.stringify(f.plano)&&
+        JSON.stringify(c.ordem)===JSON.stringify(f.ordem));
+      const depois=selecionar(dono),s2=sessao.get(dono,ref.id,lote);
+      exigir(depois.situacao==='localizado'&&depois.id===ref.id&&depois.origem===ref.origem&&s2&&
+        s2.cursor===f.s.cursor&&s2.estado===f.s.estado&&s2.ordem===f.s.ordem);
+      if(!f.tentativas.length&&!f.pulos.length)return simples('sem_eventos');
+      const prioridades=priorizarRevisaoPorTema({
+        prova:c.treino.plano.prova,itens:c.itens,agora:new Date(ms).toISOString(),
+        tentativas:f.tentativas,vistosAntes:f.vistosAntes
+      },f.pulos,{edicao:c.treino.plano.edicao})
+        .filter(q=>q.acertosSemAjuda+q.errosSemAjuda+q.assistidas+q.repetidas+q.inaptas+q.pulados>0)
+        .slice(0,3).map(q=>({disciplina:q.disciplina,assunto:q.assunto,acao:q.proximoPasso,
+          sinais:{naoEstudei:q.naoEstudadoInformadoPendente>0,assistida:q.assistidas>0,
+            insuficiente:q.habilidadesAmostraInsuficiente>0,pulo:q.pulados>0,
+            erroObservado:q.errosSemAjuda>0,repetida:q.repetidas>0}}));
+      if(!prioridades.length)return simples('sem_evidencia');
+      return {fixture:true,situacao:'confirmada',origem:ref.origem,prioridades};
+    }catch{return simples('indisponivel')}
+  }
+  return {ultimo,prioridades};
 }
 const pins=Object.freeze({
   "prepara/index.html": "cd2bb670522956c04531a588f36a3ed93e7759c0",
@@ -89,19 +179,20 @@ const pins=Object.freeze({
   "prepara/assets/studio.svg": "46ea17da6ee6af6822c21f9a5c0e93a8e7fdd2ba",
   "prepara/assets/inter.woff2": "58255ad0e6248b24619ed9b4cd37a2643f2020e1",
   "prepara/assets/plus-jakarta-sans.woff2": "133a785937f8333448efcc836946983a320f0c8a",
-  "tests/treino-local-fixture.mjs": "98c112f19eab95c027af0a162c8af000ddd4f536",
+  "tests/treino-local-fixture.mjs": "9c474fe8c0cfcd621b76b8f09dcbb780351bfd23",
   "tests/treino-green-client.js": "d2eb909e136c0ec97217f981f6c16cb005101709",
   "servidor/tentativas.mjs": "f464ce69825a6273f21df79618df7a308103e7c4",
   "servidor/tentativas-operacoes.mjs": "154a58ccf389d3a144387c5770ffc088add37ae3",
-  "servidor/api.mjs": "f1dc326dbf465ccb75a3c0c0bfeef515597bb271",
+  "servidor/api.mjs": "ed725a3d2193a49888c747a079b7228cf79f81d1",
   "motor/integracao.mjs": "0b10a6c4bf4b9c270bc6ac3d90ca2872e01c36c7",
   "motor/plano-inicio-treino.mjs": "02c5cfbbcca91a7d266e0dec3564c26e6e32a350",
   "motor/simulado.mjs": "f3e17f444f6336e086e89bdd12f05358b1268796",
   "motor/aprendizado.mjs": "d7e9dfcd2986b0d3a960d44f70c3e44687f80f1f",
-  "motor/caderno.mjs": "731aeabc165bae077cb42f2afd1f210c35740d8f",
+  "motor/evidencia-sessao.mjs": "c6447eafaa1e6f9fd1ad3a68ee5165563aeb5df6",
+  "motor/caderno.mjs": "3c48459e3ef82659f146891ef8fb668c06d00fa0",
   "motor/rubrica.mjs": "b47e063b4ac0fa729b4b996c1e03a3ae4f506b97",
-  "tests/fonte-ficticia.mjs": "fd6b50808217ff7bc6bdc20c49a61271e8e3243b",
-  "tests/treino-green-fechamento-client.js": "7749dec26e7037f83cd3c48639b3fed85eef1303"
+  "tests/fonte-ficticia.mjs": "0faea94f9ffff5906c511b45208752c1f2e6ba6b",
+  "tests/treino-green-fechamento-client.js": "a22e393f432a585bfb4c1c79d248033aee1ec80d"
 });
 const hash=b=>createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
 const tipo=p=>p.endsWith('.html')?'text/html; charset=utf-8':p.endsWith('.js')?'text/javascript; charset=utf-8':
@@ -141,13 +232,13 @@ export async function iniciarGreenFechamentoFixture({modo,repo,porta,agora=Date.
     leitura.exec('PRAGMA query_only=ON');
     const lab=criarLaboratorioTreinoFixture({tentativas:writer,chavePrivada:segredo,
       ...(autorizarFixture===undefined?{}:{autorizarFixture})});
-    const ultimo=criarLeitor({db:leitura,lab,caminho});
-    const laboratorio=Object.freeze({...lab,rotas:Object.freeze([...lab.rotas,rotaFechamento]),
+    const {ultimo,prioridades}=criarLeitor({db:leitura,lab,caminho});
+    const laboratorio=Object.freeze({...lab,rotas:Object.freeze([...lab.rotas,rotaFechamento,rotaPrioridades]),
       erro:e=>e instanceof FalhaPedido||lab.erro(e),
       agir(rota,dono,b,ms){
-        if(rota!==rotaFechamento)return lab.agir(rota,dono,b,ms);
+        if(rota!==rotaFechamento&&rota!==rotaPrioridades)return lab.agir(rota,dono,b,ms);
         if(!b||Object.getPrototypeOf(b)!==Object.prototype||!exato(b,[]))throw new FalhaPedido();
-        return ultimo(dono,ms);
+        return rota===rotaFechamento?ultimo(dono,ms):prioridades(dono,ms);
       }});
     const nao=()=>{throw TypeError('Avulsa fora da bancada')};
     server=criarApi({registros:[],fonte,versaoLote:lote,tentativas:{emitir:nao,olhar:nao,responder:nao},
