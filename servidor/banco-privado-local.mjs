@@ -12,6 +12,9 @@ const HOST='127.0.0.1', MODO='consulta-editorial-privada';
 const TIPOS=Object.freeze(['FATUAL_HOLD','PEDAGOGIA_HOLD_SEM_ENUNCIADO','CONDICIONAL_HOLD',
   'META_HOLD','VISUAL_HOLD','ANULADA_HOLD','TEXTO_PRIVADO_HOLD_DECLARADO']);
 const FILTROS=Object.freeze(['exame','edicao','fase','dia','variante','disciplina','tipo_representacao']);
+// Alias virtual apenas no ENEM. Não reclassifica a ocorrência nem a disciplina de outros exames.
+const ARTE_ENEM="exame='ENEM' AND disciplina IN ('Arte','Artes')";
+const DISC_FACETA="CASE WHEN "+ARTE_ENEM+" THEN 'Artes' ELSE disciplina END";
 const META='id, prova_id, exame, edicao, ano_aplicacao, data_aplicacao, fase, dia, variante, area, grupo, posicao, idioma, disciplina, tema, habilidade, estado_origem, tipo_representacao';
 const COND='publicado=0 AND treino=0 AND pontuavel=0 AND qa_liberacao=0';
 const COM_CORPO=new Set(['FATUAL_HOLD','PEDAGOGIA_HOLD_SEM_ENUNCIADO','CONDICIONAL_HOLD','TEXTO_PRIVADO_HOLD_DECLARADO']);
@@ -103,7 +106,10 @@ export function criarConsultaBancoPrivado(db) {
   db.function('id_midia_valido',{deterministic:true},v=>idMidiaValido(v)?1:0);
   const checagem=db.prepare('SELECT COUNT(*) n FROM v_questoes WHERE NOT ('+COND+') OR publicado IS NULL OR treino IS NULL OR pontuavel IS NULL OR qa_liberacao IS NULL OR tipo_representacao IS NULL OR tipo_representacao NOT IN ('+TIPOS.map(()=>'?').join(',')+')').get(...TIPOS);
   if(checagem.n!==0)throw erro(409);
-  const facetas=Object.fromEntries(FILTROS.map(k=>[k,db.prepare('SELECT DISTINCT '+k+' valor FROM v_questoes WHERE '+COND+' AND '+k+' IS NOT NULL AND '+k+"<>'' ORDER BY "+k).all().map(o=>limpar(o.valor))]));
+  const facetas=Object.fromEntries(FILTROS.map(k=>{
+    const expr=k==='disciplina'?DISC_FACETA:k;
+    return [k,db.prepare('SELECT DISTINCT '+expr+' valor FROM v_questoes WHERE '+COND+' AND '+k+' IS NOT NULL AND '+k+"<>'' ORDER BY valor").all().map(o=>limpar(o.valor))];
+  }));
   const metaId=db.prepare('SELECT '+META+' FROM v_questoes WHERE '+COND+' AND id=?');
   const lerMeta=id=>{const o=metaId.get(id);if(!o)throw erro(404);return o;};
   // Instantâneos anteriores podem não ter imagens; a consulta textual permanece igual.
@@ -168,6 +174,10 @@ export function criarConsultaBancoPrivado(db) {
     for(const k of FILTROS) {
       const v=p.get(k);
       if(v!==null&&v!=='') {
+        if(k==='disciplina'&&(v==='Arte'||v==='Artes')){
+          where.push('((' + ARTE_ENEM + ") OR (exame<>'ENEM' AND disciplina=?))");args.push(v);
+          continue;
+        }
         if(['edicao','fase','dia'].includes(k))args.push(inteiro(v,0,9999));
         else args.push(v);
         where.push(k+'=?');
@@ -175,7 +185,8 @@ export function criarConsultaBancoPrivado(db) {
     }
     const q=normal(p.get('q')).trim();
     if(q){
-      where.push("instr(busca_normalizada(coalesce(exame,'')||' '||coalesce(edicao,'')||' '||coalesce(variante,'')||' '||coalesce(posicao,'')||' '||coalesce(idioma,'')||' '||coalesce(disciplina,'')||' '||coalesce(tema,'')||' '||coalesce(habilidade,'')||' '||coalesce(grupo,'')||' '||id),?)>0");
+      const busca="instr(busca_normalizada(coalesce(exame,'')||' '||coalesce(edicao,'')||' '||coalesce(variante,'')||' '||coalesce(posicao,'')||' '||coalesce(idioma,'')||' '||coalesce(disciplina,'')||' '||coalesce(tema,'')||' '||coalesce(habilidade,'')||' '||coalesce(grupo,'')||' '||id),?)>0";
+      where.push(q==='arte'||q==='artes'?'('+busca+' OR ('+ARTE_ENEM+'))':busca);
       args.push(q);
     }
     const offset=inteiro(p.get('offset'),0,1000000), limite=24, w=where.join(' AND ');
