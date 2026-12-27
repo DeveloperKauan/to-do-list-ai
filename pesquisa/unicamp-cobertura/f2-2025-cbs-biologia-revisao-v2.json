@@ -1,0 +1,32 @@
+{
+  "schema": "prepara.cobertura.unicamp.f2.cbs.metadata/2",
+  "edicao_ingresso": 2025,
+  "aplicacao": "2024-12-02",
+  "fase": 2,
+  "dia": 2,
+  "caderno": "CBS",
+  "modalidade": "regular",
+  "escopo": "Coorte nominal distinta de Ciências Biológicas/Saúde; não inferir equivalência/duplicação entre cadernos.",
+  "totais": {
+    "nominais": 20,
+    "pais_factuais_hold": 4,
+    "reservas": 16,
+    "alineas_factuais_hold": 8,
+    "liberadas": 0,
+    "treino_ativo": 0,
+    "pontuaveis": 0,
+    "publicadas": 0
+  },
+  "snapshot_sha256": "3cb80bd1a1bbc172f1343e160a5ad98fc262075682a4ac83cae478fa350988e5",
+  "predecessor_sha256": "9959f13e30fd5885560f6d7be255d76a559714a09003ff8f0af3d9f67fd71083",
+  "observacao": "Quatro pais factual HOLD, oito alíneas; dois novos pais matemática/biologia, dois apoios Biologia anteriores preservados. Q9 permanece reserva. Não somar automaticamente ao recorte F2 de 198 posições nem contar alíneas como novas questões.",
+  "gates": {
+    "prova_integral": false,
+    "guia_definitiva": false,
+    "literalidade": false,
+    "direitos_publicacao_confirmados": false,
+    "treino_ativo": false,
+    "pontuavel": false,
+    "publicado": false
+  }
+}
