@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {createConnection} from 'node:net';
 import {spawn} from 'node:child_process';
 import {once} from 'node:events';
 import {fileURLToPath} from 'node:url';
@@ -39,6 +40,30 @@ test('comando documental em loopback', {timeout:30000},async t=>{
     return b;
   }
   const get=q=>pedir('/v1/catalog?'+q);
+
+  await t.test('HTTP/1.1 exige um Host local e somente uma Origin local se enviada',async()=>{
+    const {hostname,port,host}=new URL(raiz);
+    async function status(cabecalhos) {
+      // O cliente HTTP de alto nível normaliza cabeçalhos repetidos.
+      const s=createConnection({host:hostname,port:Number(port)});
+      s.setTimeout(3000,()=>s.destroy(new Error('Tempo esgotado')));
+      try {
+        await once(s,'connect');
+        s.write(['GET /health HTTP/1.1',...cabecalhos,'Connection: close','',''].join('\r\n'));
+        let resposta='';
+        for await(const parte of s) resposta+=parte.toString();
+        return Number(/^HTTP\/1\.1 (\d{3}) /.exec(resposta)?.[1]);
+      } finally { s.destroy(); }
+    }
+    const h='Host: '+host, o='Origin: '+raiz;
+    assert.equal(await status([h]),200);
+    assert.equal(await status([h,o]),200);
+    const recusas=[[h,'Host: outro.invalid'],[h,'Origin:'],[h,h],[h,o,o],
+      [h,'Origin: http://outro.invalid'],['Host: outro.invalid'],[]];
+    const codigos=[];
+    for(const caso of recusas) codigos.push(await status(caso));
+    assert.deepEqual(codigos,recusas.map(()=>400));
+  });
 
   await t.test('saúde e lote fixo sem credenciais',async()=>{
     assert.deepEqual(await pedir('/health'),{estado:'ok',modo:'somente_consulta',

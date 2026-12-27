@@ -31,7 +31,10 @@ async function iniciar() {
       return enviar(res,405,{erro:'somente_consulta'});
     }
     const h=req.headers;
-    if(h.host!==host+':'+req.socket.localPort || (h.origin && h.origin!=='http://'+h.host) ||
+    const {host:hosts,origin:origens}=req.headersDistinct;
+    const destino=host+':'+req.socket.localPort;
+    if(hosts?.length!==1 || hosts[0]!==destino ||
+       (origens!==undefined && (origens.length!==1 || origens[0]!=='http://'+destino)) ||
        h.authorization!=null || h.cookie!=null || h['proxy-authorization']!=null ||
        h['transfer-encoding']!=null || Number(h['content-length']??0)!==0)
       return enviar(res,400,{erro:'pedido_invalido'});
