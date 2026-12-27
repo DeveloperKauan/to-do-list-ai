@@ -57,7 +57,7 @@ export async function authorizeQA(request,env) {
     const key=await crypto.subtle.importKey('raw',bytes,{name:'HMAC',hash:'SHA-256'},false,['sign']);
     const input=new TextEncoder().encode(JSON.stringify(['prepara:cloudflare-access:qa:v1',cfg.issuer,p.sub]));
     const id=outHex(await crypto.subtle.sign('HMAC',key,input));
-    return {status:204,accountRef:'qa1-'+id}; // Server-internal. Never include in network DTO.
+    return {status:204,accountRef:'qa1-'+id,expires:Math.min(p.exp,p.iat+86400)*1000}; // Server-internal. Never include in network DTO.
   } catch {
     // Do not expose tokens, provider errors or subjects. An upstream JWKS failure also denies.
     return deny;

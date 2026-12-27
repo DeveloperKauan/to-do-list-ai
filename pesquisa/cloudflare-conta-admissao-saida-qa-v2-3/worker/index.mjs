@@ -35,10 +35,23 @@ function parse(r){
  if(r.method!=='POST'||u.search||u.hash||r.headers.get('X-Prepara-Check')!=='qa-progress-v2')return null;
  const kind=u.pathname.startsWith('/_qa/conta/')?u.pathname.slice('/_qa/conta/'.length):'';
  const train=r.headers.get('X-Prepara-Train'),p=r.headers.get('X-Prepara-Position'),receipt=r.headers.get('X-Prepara-Receipt');
- if(['challenge','admit','revoke','forget-browser','current','start','resume'].includes(kind)&&train===null&&p===null&&receipt===null)return {kind,train:null,position:null,receipt:null};
+ if(['challenge','admit','revoke','forget-browser','current','start','resume','progress/save','progress/resume'].includes(kind)&&train===null&&p===null&&receipt===null)return {kind,train:null,position:null,receipt:null};
  if(['skip','open'].includes(kind)&&train&&(p==='0'||p==='1')&&(kind==='skip'?receipt!==null:receipt===null))
   return {kind,train,position:Number(p),receipt};
  return null;
+}
+async function readSave(r){
+ if(!r.body||r.headers.get('Content-Type')!=='application/json')return null;
+ const bytes=new Uint8Array(1024),reader=r.body.getReader();
+ let n=0;
+ try{
+  for(;;){
+   const {done,value}=await reader.read();if(done)break;
+   if(value.length>bytes.length-n){await reader.cancel();return null;}
+   bytes.set(value,n);n+=value.length;
+  }
+  return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes.subarray(0,n)));
+ }catch{return null;}finally{reader.releaseLock();}
 }
 async function empty(r){
  if(r.body===null)return true;
@@ -49,7 +62,8 @@ async function empty(r){
 export default {async fetch(r,env){
  const cmd=parse(r);if(!cmd)return reply(404);
  const auth=await authorizeQA(r,env);if(auth.status!==204)return reply(auth.status);
- if(!await empty(r))return reply(400);
+ const save=cmd.kind==='progress/save';
+ if(!save&&!await empty(r))return reply(400);
  const boot=cmd.kind==='challenge'||cmd.kind==='admit';
  const forget=cmd.kind==='forget-browser';
  const current=cmd.kind==='current';
@@ -72,6 +86,13 @@ export default {async fetch(r,env){
    if(!proof)return reply(403);
   }
   const stub=ns.get(ns.idFromName(auth.accountRef));
+  if(save||cmd.kind==='progress/resume'){
+   const input=save?await readSave(r):null;
+   if(save&&!input)return reply(400);
+   const result=await stub.progress(auth.accountRef,cfg.tag,hash,auth.expires,input);
+   if(result.status===200&&result.body)return reply(200,result.body);
+   return reply([400,403,409].includes(result.status)?result.status:503);
+  }
   if(cmd.kind==='challenge'){
    const c=await challengePair();
    const result=await stub.prepare(auth.accountRef,cfg.tag,proof.ticket,proof.hash,hash,c.hash);

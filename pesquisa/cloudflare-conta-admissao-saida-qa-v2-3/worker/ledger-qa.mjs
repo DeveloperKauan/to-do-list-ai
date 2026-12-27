@@ -30,6 +30,17 @@ const plan=Object.freeze({prova:'QA sintético',edicao:2026,trilha:Object.freeze
 const items=Object.freeze([{id:'qa-item-1',versao:'v1',ocorrencia:'qa-oc-1',segundos:100},{id:'qa-item-2',versao:'v1',ocorrencia:'qa-oc-2',segundos:100}].map(Object.freeze));
 const op='prepara-qa-v2';
 function exact(o,ks){return o&&Object.getPrototypeOf(o)===Object.prototype&&Object.keys(o).length===ks.length&&ks.every(k=>Object.hasOwn(o,k));}
+// One untrusted guest draft. Never used by the attempt ledger or for content admission.
+const code=x=>typeof x==='string'&&/^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}$/.test(x);
+function draft(x){
+ if(!exact(x,['ref','tentativa','versaoLote','perfilAlternativas','escolha','dica'])||
+    !exact(x.ref,['id','versao','ocorrencia'])||!Object.values(x.ref).every(code)||
+    !Number.isSafeInteger(x.tentativa)||x.tentativa<1||!code(x.versaoLote)||typeof x.dica!=='boolean')return null;
+ const {ref:{id,versao,ocorrencia},tentativa,versaoLote,perfilAlternativas,escolha,dica}=x;
+ const letters=perfilAlternativas==='A-D'?'ABCD':perfilAlternativas==='A-E'?'ABCDE':'';
+ if(!letters||!(escolha===null||typeof escolha==='string'&&escolha.length===1&&letters.includes(escolha)))return null;
+ return {ref:{id,versao,ocorrencia},tentativa,versaoLote,perfilAlternativas,escolha,dica};
+}
 function command(o){
  if(!exact(o,['kind','train','position','receipt']))return false;
  if(['current','resume','revoke','start'].includes(o.kind))return o.train===null&&o.position===null&&o.receipt===null;
@@ -235,6 +246,46 @@ export class PreparaQAAccountLedgerV2 extends DurableObject {
    });
    await this.#st.sync();return r;
   }catch{return unavailable();}
+ }
+ // Serialize with this owner's revoke. D1 stores only the latest bookmark,
+ // never a grant or an attempt. No distributed transaction is assumed.
+ async progress(ref,tag,hash,expires,input){
+  if(!isRef(ref)||!isHash(tag)||!isHash(hash)||!Number.isSafeInteger(expires))return deny();
+  const next=input===null?null:draft(input?.rascunho);
+  if(input!==null&&(!next||!exact(input,['revisao','rascunho'])||
+     !Number.isSafeInteger(input.revisao)||input.revisao<0))return {status:400};
+  return this.ctx.blockConcurrencyWhile(async()=>{
+   try{
+    const g=this.#st.transactionSync(()=>this.#assertOwner(ref,tag)?this.#boundGrant(hash):null);
+    if(!this.#live(g)||expires<=Date.now())return deny();
+    const until=Math.min(expires,g.expires);
+    const db=this.env.QA_D1.withSession('first-primary');
+    const row=await db.prepare('SELECT revision,draft FROM prepara_qa_progresso WHERE owner=?').bind(ref).first();
+    if(Date.now()>=until)return deny();
+    const revisao=row?row.revision:0,rascunho=row?draft(JSON.parse(row.draft)):null;
+    if(row)exigir(Number.isSafeInteger(revisao)&&revisao>0&&rascunho);
+    const current={status:200,body:{revisao,rascunho}};
+    if(!next)return current;
+    const json=JSON.stringify(next);
+    if(input.revisao+1===revisao&&json===JSON.stringify(rascunho))return current;
+    if(input.revisao!==revisao)return {status:409};
+    if(rascunho&&rascunho.tentativa===next.tentativa&&rascunho.versaoLote===next.versaoLote&&
+       JSON.stringify(rascunho.ref)===JSON.stringify(next.ref)&&
+       (rascunho.perfilAlternativas!==next.perfilAlternativas||rascunho.dica&&!next.dica))return {status:409};
+    const live="CAST((julianday('now')-2440587.5)*86400000 AS INTEGER) < ?";
+    const stmt=row?
+     db.prepare('UPDATE prepara_qa_progresso SET revision=revision+1,draft=? WHERE owner=? AND revision=? AND '+live)
+       .bind(json,ref,revisao,until):
+     db.prepare('INSERT INTO prepara_qa_progresso(owner,revision,draft) SELECT ?,1,? WHERE '+live+' ON CONFLICT(owner) DO NOTHING')
+       .bind(ref,json,until);
+    const result=await stmt.run();
+    if(Date.now()>=until||!this.#grant(hash))return deny();
+    exigir(result.success);
+    if(result.meta.changes===0)return {status:409};
+    exigir(result.meta.changes===1);
+    return {status:200,body:{revisao:revisao+1,rascunho:next}};
+   }catch{return unavailable();}
+  });
  }
  async execute(ref,tag,hash,o){
   if(!isRef(ref)||!isHash(tag)||!isHash(hash)||!command(o))return deny();

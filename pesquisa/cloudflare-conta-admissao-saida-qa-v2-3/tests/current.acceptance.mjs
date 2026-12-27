@@ -3,7 +3,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID,randomBytes,generateKeyPairSync,createHash,createHmac,sign} from 'node:crypto';
 import {DatabaseSync} from 'node:sqlite';
-import {mkdtemp,rm,readdir} from 'node:fs/promises';
+import {mkdtemp,rm,readdir,readFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
@@ -44,9 +44,9 @@ test('local: leitura corrente fenced e saída vinculada, sem mutação de outros
  const ta1=await token(a,{identity_nonce:'a1'}),ta2=await token(a,{identity_nonce:'a2'}),tb=await token(b),tc=await token(c);
  const d1=device(),d2=device(),dB=device();
  let egress=0,calls=0,credentialForward=0;
- function start(config=bindings){
+ function start(config=bindings,withD1=true){
   return new Miniflare({...convertV4MiniflareOptions({name:'prepara-qa-bootstrap-local',modules:true,script,compatibilityDate:'2026-12-17',
-   host:'127.0.0.1',port:0,cf:false,bindings:config,
+   host:'127.0.0.1',port:0,cf:false,bindings:config,d1Databases:withD1?{QA_D1:'prepara-qa-progresso'}:{},
    durableObjects:{ACCOUNT_QA_LEDGER_V2:{className:'PreparaQAAccountLedgerV2',useSQLite:true}},
    outboundService:r=>{
     if(r.url!==certs||r.method!=='GET'){egress++;return new Response(null,{status:503});}
@@ -55,13 +55,13 @@ test('local: leitura corrente fenced e saída vinculada, sem mutação de outros
    }}),telemetry:{enabled:false},resourcePersistencePath:dir});
  }
  let mf=start();
- async function req(kind,tok,cookie=null,extra={}){
+ async function req(kind,tok,cookie=null,extra={},body){
   const headers={Origin:origin,'X-Prepara-Check':'qa-progress-v2',...extra};
   if(tok)headers['Cf-Access-Jwt-Assertion']=tok;if(cookie)headers.Cookie=cookie;
-  return mf.dispatchFetch(origin+'/_qa/conta/'+kind,{method:'POST',headers});
+  return mf.dispatchFetch(origin+'/_qa/conta/'+kind,{method:'POST',headers,body});
  }
- async function expected(kind,tok,cookie,extra,status,wantCookie=false){
-  const r=await req(kind,tok,cookie,extra);
+ async function expected(kind,tok,cookie,extra,status,wantCookie=false,payload){
+  const r=await req(kind,tok,cookie,extra,payload);
   assert.equal(r.status,status,kind);assert.equal(r.headers.get('Cache-Control'),'private, no-store');
   const h=r.headers.get('Set-Cookie');
   if(wantCookie){assert.ok(/^__Host-prepara-qa-grant=[a-f0-9]{64}; Path=\/; Max-Age=[1-9][0-9]{0,2}; Secure; HttpOnly; SameSite=Strict$/.test(h));}
@@ -129,6 +129,42 @@ test('local: leitura corrente fenced e saída vinculada, sem mutação de outros
   await mf.dispose();mf=start();
   const ga=(await enroll(ta1,d1)).cookie,ga2=(await enroll(ta2,d2)).cookie,gb=(await enroll(tb,dB)).cookie;
   await mf.dispose();mf=null;const initial=await snapshot();assert.equal(initial.size,2);mf=start();
+  const read=(tok,c,status=200,headers={})=>expected('progress/resume',tok,c,headers,status);
+  const save=(tok,c,data,status=200)=>expected('progress/save',tok,c,
+    {'Content-Type':'application/json'},status,false,JSON.stringify(data));
+  const blank={revisao:0,rascunho:null};
+  const rascunho={ref:{id:'qa-item-1',versao:'v1',ocorrencia:'qa-oc-1'},tentativa:1,
+    versaoLote:'qa-canonical-v2',perfilAlternativas:'A-E',escolha:'E',dica:true};
+  const first={revisao:0,rascunho},saved={revisao:1,rascunho};
+  await read(ta1,ga,503); // No schema. Do not silently return a new blank account.
+  const db=await mf.getD1Database('QA_D1');
+  await db.prepare(await readFile(new URL('../migrations/0001_progresso.sql',import.meta.url),'utf8')).run();
+  await mf.dispose();mf=start({...bindings,ACCESS_AUD:''});
+  await read(ta1,ga,503);await save(ta1,ga,first,503);
+  await mf.dispose();mf=start(bindings,false);
+  await read(ta1,ga,503);await save(ta1,ga,first,503);
+  await mf.dispose();mf=start();
+  await read(null,ga,403,{'Cf-Access-Authenticated-User-Email':'qa@example.invalid'});
+  await read(tc,ga,403);await read(ta1,ga,403,{Origin:'https://other.invalid'});
+  await read(ta1,null,403);await read(await token(a,{aud:[randomBytes(32).toString('hex')]}),ga,403);
+  await read(await token(a,{exp:1}),ga,403);
+  const [head,claims,sig]=ta1.split('.');
+  await read([head,claims,(sig[0]==='A'?'B':'A')+sig.slice(1)].join('.'),ga,403);
+  await save(ta1,ga,{...first,owner:'ignored'},400);
+  await save(ta1,ga,{...first,rascunho:{...rascunho,perfilAlternativas:'A-D'}},400);
+  await save(ta1,ga,{...first,rascunho:{...rascunho,dominio:true}},400);
+  await save(ta1,ga,{text:'x'.repeat(1024)},400);
+  assert.deepEqual(await read(ta1,ga),blank);
+  assert.deepEqual(await save(ta1,ga,first),saved);
+  assert.deepEqual(await save(ta1,ga,first),saved);
+  await mf.dispose();mf=start();
+  assert.deepEqual(await read(ta2,ga2),saved);
+  await read(tb,ga,403);await save(tb,ga,saved,403);
+  assert.deepEqual(await read(tb,gb),blank);
+  await save(ta2,ga2,{...saved,rascunho:{...rascunho,dica:false}},409);
+  const next={...rascunho,escolha:'C'},second={revisao:2,rascunho:next};
+  assert.deepEqual(await save(ta2,ga2,{revisao:1,rascunho:next}),second);
+  await save(ta1,ga,saved,409);assert.deepEqual(await read(ta1,ga),second);
   await current(ta1,ga,valid);await current(ta2,ga2,valid);await current(tb,gb,valid);
   await current(ta1,null,absent);await current(tb,null,absent); // NOT global logout: old grants still valid.
   await current(ta1,'other-cookie=1; '+ga,valid);
@@ -156,6 +192,8 @@ test('local: leitura corrente fenced e saída vinculada, sem mutação de outros
   // The first revoke committed; client retains the original cookie because the
   // response was deliberately discarded. Retry only proves same owner+grant.
   const lost=await req('revoke',ta1,ga);assert.equal(lost.status,204);await lost.body?.cancel();
+  await read(ta1,ga,403);await save(ta1,ga,second,403);
+  assert.deepEqual(await read(ta2,ga2),second);assert.deepEqual(await read(tb,gb),blank);
   await expected('revoke',ta1,ga,{},204);await expected('revoke',ta2,ga,{},204);
   await expected('revoke',tb,ga,{},403);await expected('current',ta1,ga,{},403);
   await current(ta1,null,absent);await current(ta2,ga2,valid);await current(tb,gb,valid);
@@ -168,7 +206,7 @@ test('local: leitura corrente fenced e saída vinculada, sem mutação de outros
   // storage. Acknowledgement of an old revoke does not reassign anything.
   edit(A.path,db=>assert.equal(db.prepare('UPDATE prepara_qa_grant SET expires=1 WHERE hash=?').run(digestCookie(ga)).changes,1));
   edit(B.path,db=>assert.equal(db.prepare('UPDATE prepara_qa_grant SET expires=1 WHERE hash=?').run(digestCookie(gb)).changes,1));
-  const before=await snapshot();mf=start();
+  const before=await snapshot();mf=start();await read(tb,gb,403);
   await expected('revoke',ta1,ga,{},204);await expected('current',ta1,ga,{},403);
   await expected('revoke',tb,gb,{},403);await expected('current',tb,gb,{},403);
   await expected('forget-browser',tb,gb,{},204);

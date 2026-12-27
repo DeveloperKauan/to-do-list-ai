@@ -1,6 +1,18 @@
 # Prepara — admissão corrente e saída local/vinculada em QA privada V2.3
 
-Candidato add-only, separado do V2.2 de continuidade e integridade e do delta logout auditado. Nenhum deploy, cadastro consumidor, identidade oficial, pagamento, banco real, questões oficiais ou frontend. Mantém writer canônico, bootstrap, Access, esquema, classe e configuração fechada de rotas/previews. Integra somente as partes do delta logout auditado (revoke idempotente e forget-browser), acrescenta leitura de admissão e esclarece parsing de cookie alvo ambíguo. As provas são locais.
+Candidato add-only, separado do V2.2 de continuidade e integridade e do delta logout auditado. Nenhum deploy, cadastro consumidor, identidade oficial, pagamento, banco real, questões oficiais ou frontend. Mantém writer canônico, bootstrap, Access, esquema, classe e configuração fechada de rotas/previews. Integra as partes do delta logout auditado (revoke idempotente e forget-browser), acrescenta leitura de admissão e esclarece parsing de cookie alvo ambíguo. As provas são locais.
+
+## Retomada privada entre aparelhos
+
+O mesmo Worker aceita dois POSTs sob `/_qa/conta/`, com Origin HTTPS da aplicação, `X-Prepara-Check: qa-progress-v2`, sessão Access e cookie de aparelho obtido por challenge/admit. O Worker verifica o JWT RS256 com as chaves públicas do emissor, audiência, validade e sujeito autorizado. A referência interna vem do sujeito verificado. Nenhuma identidade entra pelo JSON.
+
+- `progress/resume` recebe corpo vazio e consulta o último rascunho do titular. O estado inicial é `{"revisao":0,"rascunho":null}`.
+- `progress/save` recebe `application/json` de até 1024 bytes com a revisão lida e um rascunho de `motor/progresso-convidado.mjs` contendo `ref` (id, versao, ocorrencia), tentativa, versaoLote, perfilAlternativas, escolha e dica. Retorna o estado salvo. Repetir o último envio idêntico mantém a revisão. Em 409, reler antes de conciliar. Uma dica registrada no rascunho corrente não pode ser desmarcada na mesma tentativa.
+- Dados inválidos retornam 400. Falha de identidade ou concessão retorna 403. Configuração, binding ou esquema ausentes retornam 503. O DO serializa as operações com a revogação do aparelho. O D1 consulta a primária e condiciona a escrita à revisão e à validade. São armazenamentos separados. Se a confirmação se perder, consultar de novo com sessão válida.
+
+É um único ponto de retomada declarado pelo cliente. Abrir material exige revalidar a ocorrência e a versão na fonte autorizada. Este recurso não importa histórico, corrige respostas ou concede domínio.
+
+Para validar localmente, executar `node --test tests/current.acceptance.mjs` e `npm run preflight`. A migração `migrations/0001_progresso.sql` é aplicada pelo teste no D1 descartável. Para um futuro aceite privado, fixar o `database_id` de QA_D1 na configuração privada antes de usar Wrangler remoto e aplicar a migração no banco dedicado. O arquivo versionado não aponta para banco real. Manter o DO e a aplicação Access privados, configurar ACCOUNT_ENV, QA_ORIGIN, ACCESS_TEAM, ACCESS_AUD e os segredos QA_SUBJECTS, PARTITION_KEY e QA_BOOTSTRAP_KEY sob o contrato existente. As rotas públicas continuam desativadas.
 
 ## Leitura de admissão
 
