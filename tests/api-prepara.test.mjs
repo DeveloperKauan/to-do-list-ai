@@ -204,3 +204,79 @@ test('entradas grandes ou inválidas não são ecoadas; banco local precisa ser 
   writeFileSync(f,'',{mode:0o644});
   assert.throws(()=>abrirTentativas(f),/privado/);
 });
+
+test('fase e idioma filtram a mesma ocorrência e não escolhem uma língua',async t=>{
+  const x={...azul,prova:'QA',fase:1,idioma:'en'};
+  const y={...rosa,prova:'QA',fase:1,idioma:'es'};
+  const z={...dados[2],prova:'QA',fase:2};
+  const outra={...x,id:'outra',ocorrencia:'outra-1',prova:'QB'};
+  const app=await (await montar(t)).iniciar({registros:[x,y,z,outra]});
+  for (const [q,esperadas] of [
+    ['prova=QA&fase=1',[x,y]],['prova=QA&fase=1&idioma=es',[y]],
+    ['prova=QA&fase=1&idioma=en&caderno=Rosa',[]],['prova=QB&idioma=en',[outra]],
+    ['prova=QA&fase=2',[z]],['fase=2&idioma=en',[]],['idioma=undefined',[]],
+    ['prova=QA&idioma=en&idioma=es',[x,y]]
+  ]) {
+    const b=await json(await app.get('catalog?'+q));
+    const itens=b.itens.flatMap(i=>i.ocorrencias);
+    assert.equal(b.total,new Set(esperadas.map(r=>r.id)).size);
+    assert.deepEqual(itens.map(ref),esperadas.map(ref));
+    assert.deepEqual(itens.map(o=>o.idioma),esperadas.map(o=>o.idioma));
+    assert.deepEqual(itens.map(o=>o.fase),esperadas.map(o=>o.fase));
+    camposPublicos(b);
+    assert.doesNotMatch(JSON.stringify(b),/enunciado|opcoes|autorizada|completa/);
+  }
+});
+
+test('documento consultável não emite recibo sem material válido e autorização exata',async t=>{
+  const local=await montar(t);
+  const [a,b,c,d,e]=azul.opcoes;
+  const falhas=[
+    {enunciado:undefined},{enunciado:'  '},{opcoes:undefined},{opcoes:[a,b,c,d]},
+    {opcoes:[b,a,c,d,e]},{opcoes:[a,b,c,d,d]},{opcoes:[a,b,,d,e]},
+    {opcoes:[a,b,c,d,{id:'E',texto:'  '}]},{opcoes:[a,b,c,d,{id:'E',texto:a.texto}]},
+    {gabarito:'Z'}, {opcoes:[a,b,c,d],decisao:{perfilAlternativas:'A-D'}},
+    {decisao:{autorizada:false}},{decisao:{completa:false}},
+    {decisao:{ocorrencia:rosa.ocorrencia}},{decisao:{versaoLote:'anterior'}},
+    {decisao:{id:'outro'}},{decisao:{versao:'v2'}},
+    {decisao:{perfilAlternativas:null}},{prova:'Enem',opcoes:[a,b,c,d],decisao:{perfilAlternativas:'A-D'}}
+  ];
+  const registros=falhas.map(({decisao,...f},i)=>({...azul,...f,id:'qa-'+i,ocorrencia:'oc-'+i}));
+  const app=await local.iniciar({registros,fonte:{...fonte,autorizarTentativa(r,versaoLote){
+    return {...ref(r),versaoLote,autorizada:true,completa:true,perfilAlternativas:'A-E',
+      ...falhas[registros.findIndex(o=>o.id===r.id)].decisao};
+  }}});
+  assert.equal((await json(await app.get('catalog'))).total,registros.length);
+  for (const r of registros) await json(await app.post('',caminha(randomUUID(),r)),404);
+  const sem=await local.iniciar({fonte:{...fonte,autorizarTentativa:undefined}});
+  const pedido=caminha(randomUUID());
+  await json(await sem.post('',pedido),404);
+  await json(await sem.post('',{...pedido,autorizada:true,completa:true}),400);
+  const veto=await local.iniciar({registros:[azul,rosa,vetar]});
+  for (const r of [azul,rosa]) await json(await veto.post('',caminha(randomUUID(),r)),404);
+  const db=new DatabaseSync(local.db,{readOnly:true});
+  try { assert.equal(db.prepare('SELECT count(*) AS n FROM tentativas').get().n,0); }
+  finally { db.close(); }
+});
+
+test('perfil privado A–D restringe resposta, revalida autorização e isola variante',async t=>{
+  const item={...azul,prova:'QA',opcoes:azul.opcoes.slice(0,4)};
+  const variante={...item,ocorrencia:'variante',caderno:'Outro'};
+  let vigente=true;
+  const app=await (await montar(t)).iniciar({registros:[item,variante],
+    fonte:{...fonte,autorizarTentativa(r,versaoLote){
+      return {...ref(item),versaoLote,autorizada:vigente,completa:true,perfilAlternativas:'A-D'};
+    }}});
+  const pedido=caminha(randomUUID(),item);
+  await json(await app.post('',{...pedido,...ref(variante)}),404);
+  const {recibo}=await json(await app.post('',pedido));
+  await json(await app.post('/responder',{recibo,alternativa:'E',chute:false}),400);
+  assert.equal((await json(await app.post('/consultar',{recibo}))).estado,'aberta');
+  const resposta={recibo,alternativa:'B',chute:false};
+  vigente=false;
+  await json(await app.post('/responder',resposta),409);
+  await json(await app.post('/consultar',{recibo}),409);
+  await json(await app.post('',pedido),404);
+  vigente=true;
+  assert.equal((await json(await app.post('/responder',resposta))).correcao.acertou,true);
+});
