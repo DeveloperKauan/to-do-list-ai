@@ -1,0 +1,116 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {once} from 'node:events';
+import {randomBytes,randomUUID} from 'node:crypto';
+import {criarApi} from '../servidor/api.mjs';
+import {prepararLote} from '../motor/integracao.mjs';
+import {consultaMulticadernosUnicamp} from '../servidor/unicamp-multicadernos.mjs';
+import {rotaCatalogoUnicamp} from '../servidor/unicamp-documental.mjs';
+
+const esperado=[
+  ['Q e Y',2027,1,undefined,'2026-10-18',25,72],
+  ['Q e X',2026,1,undefined,'2025-10-26',27,72],
+  ['CET',2027,2,2,'2026-11-30',21,18]
+];
+const refs=b=>b.itens.flatMap(g=>g.ocorrencias);
+const ref=({id,versao,ocorrencia})=>({id,versao,ocorrencia});
+const medir=b=>b.itens.map(g=>[g.ocorrencias[0].caderno,g.ocorrencias.length]);
+
+async function abrir(t) {
+  const lote=consultaMulticadernosUnicamp();
+  const dono=randomUUID(),token=randomBytes(32).toString('hex');
+  let acessos=0;
+  const vedado=()=>{acessos++;throw Error('Sem armazenamento');};
+  const api=criarApi({...lote,origem:'http://127.0.0.1',chavePrivada:randomBytes(32),
+    autenticar:async s=>s===token?dono:null,tentativas:{emitir:vedado,olhar:vedado,responder:vedado}});
+  api.listen(0,'127.0.0.1');await once(api,'listening');
+  t.after(async()=>{await new Promise(ok=>api.close(ok));assert.equal(acessos,0);});
+  const raiz='http://127.0.0.1:'+api.address().port;
+  async function get(p={}) {
+    const r=await fetch(raiz+rotaCatalogoUnicamp(p));
+    assert.equal(r.status,200);assert.equal(r.headers.get('cache-control'),'no-store');
+    const b=await r.json();
+    assert.equal(b.lote,lote.versaoLote);
+    assert.doesNotMatch(JSON.stringify(b),/"(idioma|recibo|enunciado|opcoes|gabarito|resposta|score|pontuacao|solucao|alineas|publicado|permissao)":/);
+    return b;
+  }
+  async function recusar(o) {
+    const r=await fetch(raiz+'/v1/tentativas',{method:'POST',headers:{Authorization:'Bearer '+token,
+      'Content-Type':'application/json'},body:JSON.stringify({operacao:randomUUID(),...ref(o)})});
+    assert.equal(r.status,404);assert.deepEqual(await r.json(),{erro:'questao_indisponivel'});
+  }
+  return {get,recusar,inventarios:lote.inventarios};
+}
+
+test('HTTP devolve três IDs de ficha e 162 localizadores vinculados às três revisões',async t=>{
+  const {get,recusar,inventarios}=await abrir(t);
+  const b=await get();
+  assert.equal(b.total,3);assert.equal(b.proximo,null);
+  assert.equal(new Set(b.itens.map(g=>g.id)).size,3);
+  assert.equal(refs(b).length,162);assert.equal(new Set(refs(b).map(r=>r.ocorrencia)).size,162);
+  for(const [i,[caderno,edicao,fase,dia,data,paginas,n]] of esperado.entries()){
+    const g=b.itens[i],f=inventarios.find(d=>d.id===g.id);
+    assert.equal(f.observado_no_caderno.data_aplicacao,data);
+    assert.equal(f.observado_no_caderno.paginas_pdf,paginas);
+    assert.equal(f.observado_no_caderno.posicoes_numeradas,n);
+    assert.equal(f.somente_consulta_documental,true);
+    assert.equal(g.ocorrencias.length,n);
+    for(const [j,o] of g.ocorrencias.entries()){
+      assert.equal(o.id,g.id);assert.equal(o.versao,f.versao);assert.equal(o.numero,String(j+1));
+      assert.deepEqual([o.caderno,o.edicao,o.fase,o.dia],[caderno,edicao,fase,dia]);
+      assert.equal(o.anoAplicacao,Number(data.slice(0,4)));
+      assert.equal(o.url,f.fontes.find(x=>x.papel==='caderno_oficial').url);
+      assert.equal(o.origem,'Comvest');assert.deepEqual(o.trilhas,[]);
+      assert.equal(o.tipo,'documental');assert.equal(o.correcao,'indisponivel');
+    }
+    await recusar(g.ocorrencias[0]);await recusar(g.ocorrencias.at(-1));
+  }
+});
+
+test('a página é de cadernos, sem duplicar pares ou criar posições para alíneas',async t=>{
+  const {get}=await abrir(t);
+  const a=await get({limite:1}),b=await get({limite:1,cursor:a.proximo}),c=await get({limite:1,cursor:b.proximo});
+  assert.deepEqual([a.proximo,b.proximo,c.proximo],[1,2,null]);
+  assert.deepEqual([a,b,c].map(r=>r.total),[3,3,3]);
+  assert.deepEqual([a,b,c].flatMap(medir),[['Q e Y',72],['Q e X',72],['CET',18]]);
+  const cet=await get({fase:2,dia:2,edicao:2027});
+  assert.equal(cet.total,1);
+  // A dimensão de alíneas de um recorte não amplia a numeração dos pais.
+  assert.deepEqual(refs(cet).map(o=>o.numero),Array.from({length:18},(_,i)=>String(i+1)));
+  const qy=await get({variante:['Q e Y','Q e Y']});
+  assert.equal(qy.total,1);assert.equal(refs(qy).length,72);
+  assert.deepEqual(qy.itens,a.itens);
+});
+
+test('filtros simultâneos respeitam a ocorrência, data, dia, variante e idioma ausente',async t=>{
+  const {get}=await abrir(t);
+  const qy=['Q e Y',72],qx=['Q e X',72],cet=['CET',18];
+  for(const [p,grupos] of [
+    [{prova:'Unicamp',edicao:2027},[qy,cet]],[{fase:1},[qy,qx]],
+    [{edicao:2026,fase:1,variante:'Q e X',anoAplicacao:2025},[qx]],
+    [{anoAplicacao:2026,dia:2},[cet]],[{anoAplicacao:2026},[qy,cet]],
+    [{edicao:2026,fase:2},[]],[{fase:1,dia:2},[]],[{edicao:2027,caderno:'Q e X'},[]],
+    [{fase:2,anoAplicacao:2025},[]],[{edicao:2026,anoAplicacao:2026},[]],
+    [{caderno:['Q','X','Y']},[]],[{idioma:'en'},[]],[{prova:'Enem'},[]],
+    [{classificacao:'revisada'},[]],[{tipo:'objetiva'},[]]
+  ]) {
+    const b=await get(p);
+    assert.equal(b.total,grupos.length);assert.deepEqual(medir(b),grupos);
+  }
+});
+
+test('veto e fotografia privada impedem promoção, duplicação e seleção para treino',()=>{
+  assert.throws(()=>consultaMulticadernosUnicamp({arquivos:[]}),TypeError);
+  const {registros,fonte}=consultaMulticadernosUnicamp(),primeira=registros[0];
+  const lote=prepararLote(registros,fonte);
+  for (const modo of ['treino','avaliacao'])
+    assert.equal(lote.simulado({modo,quantidade:1,segundos:60,vistosAntes:[]}).estado,'indisponivel');
+  assert.equal(fonte.autorizarTentativa(primeira),null);
+  assert.throws(()=>fonte.avaliar(),TypeError);
+  assert.throws(()=>lote.corrigir({...ref(primeira),ambiente:'treino'},'A'),TypeError);
+  const recorte=prepararLote([...registros,{id:primeira.id,publicado:false,correcao:'anulada'}],fonte);
+  assert.deepEqual(medir(recorte.buscar()),[['Q e X',72],['CET',18]]);
+  assert.throws(()=>fonte.criarCatalogo([primeira,primeira]),TypeError);
+  for(const delta of [{tipo:'objetiva'},{dia:2},{idioma:'en'},{correcao:'oficial'},{id:registros.at(-1).id}])
+    assert.throws(()=>fonte.criarCatalogo([{...primeira,...delta}]),TypeError);
+});
