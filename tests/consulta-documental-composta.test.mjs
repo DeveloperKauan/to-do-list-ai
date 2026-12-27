@@ -12,12 +12,6 @@ const refs=b=>b.itens.flatMap(g=>g.ocorrencias);
 const referencia=({id,versao,ocorrencia})=>({id,versao,ocorrencia});
 const seguro=b=>assert.doesNotMatch(JSON.stringify(b),
   /"(enunciado|alternativas|opcoes|gabarito|fonteCorrecao|solucao|explicacao|resposta|score|pontuacao|recibo|autorizada|completa|privado)"|SENTINELA/);
-const exemplo={id:'livro',ocorrencia:'linha',versao:'v1',origem:'INEP',prova:'ENEM',edicao:2026,
-  dia:1,caderno:'QA',numero:'1',tipo:'documental',publicado:true,permissao:'metadados',
-  correcao:'indisponivel',resolucao:'indisponivel',trilhas:[]};
-const colisoes=[exemplo,{...exemplo,prova:'Unicamp'},{...exemplo,edicao:2025},
-  {...exemplo,prova:'Provão Paulista'}];
-
 async function abrir(t,lote=docs) {
   const token=randomBytes(32).toString('hex'),dono=randomUUID();
   let acessos=0;
@@ -99,51 +93,97 @@ test('filtro por ocorrência antecede o agrupamento e a paginação global',asyn
   assert.ok(!refs(sp).some(o=>['5','34'].includes(o.numero)));
 });
 
-test('IDs locais colidentes separam provas e edições, repetição idêntica não altera lote, ordem ou cursor',async t=>{
-  const a=comporReferenciasDocumentais(colisoes,[exemplo]);
-  const b=comporReferenciasDocumentais(colisoes.slice().reverse());
-  assert.equal(a.versaoLote,b.versaoLote);assert.deepEqual(a.registros,b.registros);
-  const {get,recusar}=await abrir(t,a);
-  const resultado=await get();
-  assert.equal(resultado.total,4);
-  assert.equal(new Set(refs(resultado).map(o=>o.ocorrencia)).size,4);
-  assert.equal((await get('prova=enem&edicao=2025')).total,1);
-  assert.equal((await get('prova=Unicamp&edicao=2025')).total,0);
-  const [x,y]=refs(resultado);
-  await recusar({...x,ocorrencia:y.ocorrencia});
-  for(const delta of [{versao:'v2'},{numero:'2'},{ocorrencia:'alias'},
-    {caderno:'outra'},{id:'outro',ocorrencia:'paralela',numero:'2'}])
-    assert.throws(()=>comporReferenciasDocumentais([exemplo],[{...exemplo,...delta}]),TypeError);
+const escolher=(prova,condicao)=>docs.registros.find(o=>o.prova===prova && condicao(o));
+const enem=escolher('ENEM',o=>o.edicao===2020 && o.dia===1 && o.idioma==='Inglês');
+const comum=escolher('ENEM',o=>o.edicao===2017 && o.dia===2);
+const sp=escolher('Provão Paulista',o=>o.edicao===2023 && o.aplicacao==='reaplicacao' && !o.idioma);
+const f1=escolher('Unicamp',o=>o.fase===1);
+const cet=escolher('Unicamp',o=>o.caderno==='CET' && o.edicao===2025);
+const recusar=(r,...alteracoes)=>{
+  for(const delta of alteracoes)
+    assert.throws(()=>comporReferenciasDocumentais([{...r,...delta}]),TypeError,JSON.stringify(delta));
+};
+
+test('Enem preserva 2020 aplicado em 2021 e não admite fase, série ou aplicação de outra prova',()=>{
+  assert.equal(enem.anoAplicacao,2021);
+  assert.ok(!('idioma' in comum));
+  recusar(enem,{fase:2,serie:3,aplicacao:'SYNTH'},{fase:2},{serie:3},{aplicacao:'SYNTH'},
+    {anoAplicacao:2020},{dia:2},{idioma:'Espanhol'},{prova:'Unicamp'});
+  recusar(comum,{idioma:'Inglês'});
+  const {idioma,...semIdioma}=enem;
+  assert.throws(()=>comporReferenciasDocumentais([semIdioma]),TypeError);
+  const inventada={...comum,id:'livro',ocorrencia:'linha',caderno:'QA',dia:1,
+    fase:2,serie:3,aplicacao:'SYNTH'};
+  assert.throws(()=>comporReferenciasDocumentais([inventada]),TypeError);
 });
 
-test('a projeção elimina extras privados, aplica etiquetas da mesma trilha e falha fechada',async t=>{
-  const entrada={...exemplo,privado:'SENTINELA',enunciado:'SENTINELA',solucao:'SENTINELA',score:5,
-    trilhas:[{disciplina:'A',assunto:'X',privado:'SENTINELA'},{disciplina:'B',assunto:'Y'}]};
-  const lote=comporReferenciasDocumentais([entrada]);
-  seguro(lote.registros);
-  const {get,recusar}=await abrir(t,lote);
-  const b=await get('disciplina=A&assunto=X');
-  assert.equal(b.total,1);assert.equal((await get('disciplina=B&assunto=X')).total,0);
-  assert.equal((await get('q=SENTINELA')).total,0);await recusar(refs(b)[0]);
+test('Provão respeita série, dia e aplicação documentados inclusive na reaplicação antiga',()=>{
+  assert.ok(!('anoAplicacao' in sp));assert.ok(!('idioma' in sp));
+  recusar(sp,{serie:0},{serie:4},{serie:sp.serie===1?2:1},{dia:3},{fase:1},
+    {aplicacao:'extra'},{anoAplicacao:2023},{idioma:'Inglês'});
+});
+
+test('Unicamp não equipara cadernos, edições, fases nem dia e idioma ausentes',()=>{
+  assert.ok(!('dia' in f1));assert.ok(!('idioma' in f1));
+  recusar(f1,{dia:1},{idioma:'Português'},{fase:2},{serie:1});
+  recusar(cet,{edicao:2027,anoAplicacao:2026},{anoAplicacao:2025},{dia:1},
+    {caderno:'CBS'},{fase:1},{aplicacao:'principal'});
+  const [nativa]=consultaMulticadernosUnicamp().registros;
+  const lote=comporReferenciasDocumentais([nativa],[f1]);
+  assert.equal(lote.registros.length,1);
+  assert.deepEqual(lote.registros[0],f1);
+  recusar(nativa,{dia:1},{idioma:'Inglês'});
+  const {fase,...semFase}=nativa;
+  assert.throws(()=>comporReferenciasDocumentais([semFase]),TypeError);
+});
+
+test('recompor todas as referências na ordem inversa mantém lote, identidade e dados',()=>{
+  const inversas=JSON.parse(JSON.stringify(docs.registros)).reverse();
+  const a=comporReferenciasDocumentais(inversas,[enem,sp,cet]);
+  assert.equal(a.versaoLote,docs.versaoLote);
+  assert.deepEqual(a.registros,docs.registros);
+  assert.deepEqual(a.fonte.criarCatalogo(a.registros).buscar(),docs.fonte.criarCatalogo(docs.registros).buscar());
+  recusar(enem,{id:sp.id,ocorrencia:sp.ocorrencia},{ocorrencia:cet.ocorrencia},
+    {versao:'v2'},{numero:'99'},{ocorrencia:'alias'},{caderno:'outra'});
+});
+
+test('recorte confirmado mantém consulta, rejeita extras e não autoriza treino',async t=>{
+  const lote=comporReferenciasDocumentais([enem,comum],[sp,cet,f1]);
+  const {get,recusar:bloquear}=await abrir(t,lote);
+  const b=await get();
+  assert.equal(b.total,5);seguro(lote.registros);
+  for(const o of refs(b)) await bloquear(o);
+  assert.equal((await get('prova=ENEM&fase=2')).total,0);
+  assert.equal((await get('prova=ENEM&edicao=2020&anoAplicacao=2021')).total,1);
+  assert.equal((await get('prova=Unicamp&edicao=2025&anoAplicacao=2024')).total,1);
+  assert.equal((await get('serie='+sp.serie+'&aplicacao=reaplicacao')).total,1);
+  const [x,y]=refs(b);
+  await bloquear({...x,ocorrencia:y.ocorrencia});
+  recusar(enem,{privado:'SENTINELA',enunciado:'SENTINELA',solucao:'SENTINELA',score:5},
+    {tipo:'objetiva'},{correcao:'oficial'},{correcao:'anulada'},{publicado:false},
+    {permissao:'privada'},{url:'https://example.invalid/interno'},
+    {trilhas:[{disciplina:'A',assunto:'X'},{disciplina:'B',assunto:'Y'}]});
+  assert.equal((await get('q=SENTINELA')).total,0);
   assert.throws(()=>consultaDocumentalComposta({arquivo:'externo'}),TypeError);
-  for(const delta of [{tipo:'objetiva'},{correcao:'oficial'},{correcao:'anulada'},{publicado:false},
-    {permissao:'privada'},{url:'https://example.invalid/interno'}])
-    assert.throws(()=>comporReferenciasDocumentais([{...exemplo,...delta}]),TypeError);
-  assert.throws(()=>lote.fonte.criarCatalogo([{...lote.registros[0],tipo:'objetiva'}]),TypeError);
-  assert.equal(lote.fonte.autorizarTentativa(entrada),null);
-  assert.throws(()=>lote.fonte.avaliar(entrada),TypeError);
+  assert.throws(()=>lote.fonte.criarCatalogo([{...enem,fase:2}]),TypeError);
+  assert.equal(lote.fonte.autorizarTentativa(enem),null);
+  assert.throws(()=>lote.fonte.avaliar(enem),TypeError);
   const motor=prepararLote(lote.registros,lote.fonte);
   for(const modo of ['treino','avaliacao'])
     assert.equal(motor.simulado({modo,quantidade:1,segundos:60,vistosAntes:[]}).estado,'indisponivel');
 });
 
-test('o cursor global atravessa 100 grupos sem repetir itens nem reintroduzir o veto',async t=>{
-  const linhas=Array.from({length:103},(_,i)=>({...exemplo,id:'g'+i,caderno:'C'+i,ocorrencia:'o'+i}));
-  const lote=comporReferenciasDocumentais(linhas.slice().reverse(),[linhas[100]]);
-  const vetada=lote.registros[100].id;
-  const {get}=await abrir(t,{...lote,registros:[...lote.registros,{id:vetada,correcao:'anulada',publicado:false}]});
-  const a=await get('limite=100'),b=await get('limite=100&cursor='+a.proximo);
-  assert.equal(a.total,102);assert.equal(a.proximo,100);assert.equal(b.proximo,null);
-  assert.equal(b.itens.length,2);
-  assert.deepEqual([...a.itens,...b.itens].map(o=>o.id),lote.registros.filter(o=>o.id!==vetada).map(o=>o.id));
+test('cursor atravessa páginas de registros vigentes sem repetir ou reintroduzir o veto',async t=>{
+  const lote=comporReferenciasDocumentais(docs.registros);
+  const ids=[...new Set(lote.registros.map(o=>o.id))],vetada=ids[30];
+  // Forçar a travessia de páginas no motor sem inventar 103 cadernos.
+  const fonte={...lote.fonte,criarCatalogo(linhas){
+    const indice=lote.fonte.criarCatalogo(linhas);
+    return {buscar:p=>indice.buscar({...p,limite:Math.min(p.limite??100,30)})};
+  }};
+  const {get}=await abrir(t,{...lote,fonte,registros:[...lote.registros,{id:vetada,correcao:'anulada',publicado:false}]});
+  const a=await get('limite=100'),b=await get('cursor='+a.proximo),c=await get('cursor='+b.proximo);
+  assert.equal(a.total,ids.length-1);
+  assert.deepEqual([a.proximo,b.proximo,c.proximo],[30,60,null]);
+  assert.deepEqual([...a.itens,...b.itens,...c.itens].map(o=>o.id),ids.filter(id=>id!==vetada));
 });

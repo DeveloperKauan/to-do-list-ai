@@ -36,23 +36,58 @@ function ler(arquivo,versao,parser,prova) {
   }));
 }
 
-export function consultaDocumentalComposta() {
-  exigir(arguments.length===0);
-  return comporReferenciasDocumentais(
+const namespace=r=>origens.get(r.prova)[0]+':'+r.edicao+':';
+
+function fontesValidadas() {
+  return [
     consultaMulticadernosUnicamp().registros,
     ler('acervo-enem.json','d5e216d5fec4499c175b3d989eb233b12b64fd54b3a92866c9d0dcdbbedf7fc7',abrirIndice,'ENEM'),
     ler('acervo-provao.json','f6a063b03b68e2dcffd0832ae7c9be4e380c7d711d103a8ee8947580fa8eefcd',abrirIndiceProvao,'Provão Paulista')
-  );
+  ];
+}
+
+export function consultaDocumentalComposta() {
+  exigir(arguments.length===0);
+  return montar(...fontesValidadas());
+}
+
+// Somente recortes dos três índices vigentes. A própria referência fixa o conjunto
+// exato de dimensões, incluindo ausências e exceções como o Enem 2020 em 2021.
+// Aceita a linha original da fonte ou seu DTO composto sem duplicar prefixos.
+export function comporReferenciasDocumentais(...colecoes) {
+  const chaves=new Map();
+  for(const linhas of fontesValidadas()) for(const r of linhas) {
+    const chave=namespace(r)+r.ocorrencia;
+    exigir(!chaves.has(chave));
+    chaves.set(chave,r);
+  }
+  const selecionadas=[];
+  for(const linhas of colecoes) {
+    exigir(Array.isArray(linhas));
+    for(const entrada of linhas) {
+      exigir(entrada && origens.has(entrada.prova) && Number.isSafeInteger(entrada.edicao) &&
+        codigo(entrada.ocorrencia));
+      const original=chaves.get(namespace(entrada)+entrada.ocorrencia);
+      if (original && isDeepStrictEqual(original,entrada)) {
+        selecionadas.push(original);
+      } else {
+        const r=chaves.get(entrada.ocorrencia);
+        exigir(r && isDeepStrictEqual(projetar(r),entrada));
+        selecionadas.push(r);
+      }
+    }
+  }
+  return montar(selecionadas);
 }
 
 // Não propagar o objeto de entrada ou delegar métodos de avaliação das fontes.
 function projetar(r) {
   exigir(origens.has(r.prova) && Object.entries(politica).every(([k,v])=>r[k]===v));
-  const [sigla,origem]=origens.get(r.prova);
+  const [,origem]=origens.get(r.prova);
   exigir(Number.isSafeInteger(r.edicao) && r.edicao>=1900 && r.edicao<2200 &&
     codigo(r.id) && codigo(r.ocorrencia) && codigo(r.versao) && texto(r.caderno) &&
     typeof r.numero==='string' && /^[1-9]\d{0,5}$/.test(r.numero) && Array.isArray(r.trilhas));
-  const prefixo=sigla+':'+r.edicao+':';
+  const prefixo=namespace(r);
   const id=prefixo+r.id,ocorrencia=prefixo+r.ocorrencia;
   exigir(codigo(id) && codigo(ocorrencia));
   const o={id,ocorrencia,versao:r.versao,prova:r.prova,origem,edicao:r.edicao,
@@ -113,7 +148,7 @@ const ordem=(a,b)=>b.edicao-a.edicao || comparar(a.id,b.id) ||
   Number(a.numero)-Number(b.numero) || comparar(a.ocorrencia,b.ocorrencia);
 
 // Interface interna de composição de lotes públicos. Não recebe pedidos HTTP.
-export function comporReferenciasDocumentais(...colecoes) {
+function montar(...colecoes) {
   const mapa=new Map(),variantes=new Map(),grupos=new Map(),cadernos=new Map();
   for(const colecao of colecoes) for(const item of colecao) {
     const r=projetar(item);
