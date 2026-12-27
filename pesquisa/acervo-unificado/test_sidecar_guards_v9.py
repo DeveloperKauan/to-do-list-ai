@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Testes sintéticos offline de guarda. Nenhum PDF, pino, questão real ou dado privado.
-Uso: PREPARA_SIDECAR_SCRIPT=/path/materializador.py python -B test_sidecar_guards.py
+Uso: python -B test_sidecar_guards_v9.py
+Override explícito: PREPARA_SIDECAR_SCRIPT=/path/materializador_v9.py python -B test_sidecar_guards_v9.py
 """
 import importlib.util
 import os
@@ -14,15 +15,55 @@ import unittest
 from unittest.mock import patch
 
 sys.dont_write_bytecode=True
-def load_module():
+def sidecar_script():
     path=pathlib.Path(os.environ.get("PREPARA_SIDECAR_SCRIPT",
-        str(pathlib.Path(__file__).with_name("materializar_acessibilidade.py"))))
-    spec=importlib.util.spec_from_file_location("sidecar",path)
+        str(pathlib.Path(__file__).with_name("materializar_acessibilidade_v9.py"))))
+    # Never discover or fall back to another generation.
+    if not path.is_file():
+        raise FileNotFoundError("materializador V9 ausente")
+    return path
+
+def load_module():
+    spec=importlib.util.spec_from_file_location("sidecar",sidecar_script())
     module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
     return module
 M=load_module()
 
 class GuardTests(unittest.TestCase):
+    def test_script_default_is_v9(self):
+        with patch.dict(os.environ,{},clear=True):
+            expected=pathlib.Path(__file__).with_name("materializar_acessibilidade_v9.py")
+            self.assertEqual(sidecar_script(),expected)
+            selected=load_module()
+            self.assertEqual(pathlib.Path(selected.__file__).resolve(),expected.resolve())
+            self.assertIn(selected.LOTE12,selected.LOTES_158)
+
+    def test_script_explicit_path_is_preserved(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            explicit=pathlib.Path(tmp)/"candidate.py"
+            source=pathlib.Path(__file__).with_name("materializar_acessibilidade_v9.py")
+            explicit.write_bytes(source.read_bytes())
+            with patch.dict(os.environ,{"PREPARA_SIDECAR_SCRIPT":str(explicit)},clear=True):
+                self.assertEqual(sidecar_script(),explicit)
+                selected=load_module()
+                self.assertEqual(pathlib.Path(selected.__file__).resolve(),explicit.resolve())
+                self.assertIn(selected.LOTE12,selected.LOTES_158)
+
+    def test_script_missing_never_falls_back(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=pathlib.Path(tmp)
+            legacy=root/"materializar_acessibilidade.py"
+            legacy.write_text("raise AssertionError('legacy fallback')\n")
+            # An installed older generation cannot satisfy the V9 default.
+            with patch.dict(globals(),{"__file__":str(root/"test_sidecar_guards_v9.py")}), \
+                    patch.dict(os.environ,{},clear=True):
+                with self.assertRaises(FileNotFoundError):load_module()
+            # An explicit missing/empty override cannot fall back even if the
+            # true V9 default is present.
+            for bad in (str(root/"absent.py"),""):
+                with patch.dict(os.environ,{"PREPARA_SIDECAR_SCRIPT":bad},clear=True):
+                    with self.assertRaises(FileNotFoundError):load_module()
+
     def test_sealed_and_bounded_pin(self):
         with tempfile.TemporaryDirectory() as tmp:
             p=pathlib.Path(tmp).resolve()/"sealed.sqlite";p.write_bytes(b"synthetic sealed bytes");p.chmod(0o600)
@@ -131,8 +172,7 @@ class GuardTests(unittest.TestCase):
                     with self.assertRaisesRegex(M.Refusa,"destino_git"):M.preflight_cli(ns([[q,a]],out))
                 self.assertFalse(out.exists())
             # Unknown argument must not echo operator paths or a traceback.
-            script=pathlib.Path(os.environ.get("PREPARA_SIDECAR_SCRIPT",
-                str(pathlib.Path(__file__).with_name("materializar_acessibilidade.py"))))
+            script=sidecar_script()
             result=subprocess.run([sys.executable,"-B",str(script),"--invalid","/synthetic/private/path"],capture_output=True,text=True)
             self.assertNotEqual(result.returncode,0)
             self.assertEqual(result.stderr.strip(),"materializacao_recusada")
