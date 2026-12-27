@@ -7,7 +7,8 @@ import {isDeepStrictEqual} from 'node:util';
 const fontes=[
   ['uc-2027-f1-qy','consulta-2027-f1-q-y.json','247a546af29f341d5361c3e2567e159672a1d30e806fe038925aa6f96bdaa096'],
   ['uc-2026-f1-qx','consulta-2026-f1-q-x.json','bce79b91833abb3a371c7b73a96d11c3ef801234ee77776c648b5def093abbfe'],
-  ['uc-2027-f2-d2-cet','consulta-2027-f2-d2-cet.json','6c683bbaa14c30c000e3085fa4bdfbf11fb490c27db3ab0b7a483d6bf8574725']
+  ['uc-2027-f2-d2-cet','consulta-2027-f2-d2-cet.json','6c683bbaa14c30c000e3085fa4bdfbf11fb490c27db3ab0b7a483d6bf8574725'],
+  ['uc-2026-f2-d2-cbs','consulta-2026-f2-d2-cbs.json','5212e68da18ab2fba67668bae25b6607c4a8516d3a6e42c01635b3fcea312e78']
 ];
 const sha=s=>createHash('sha256').update(s).digest('hex');
 const exigir=ok=>{if(!ok) throw new TypeError('Inventário documental Unicamp incompatível');};

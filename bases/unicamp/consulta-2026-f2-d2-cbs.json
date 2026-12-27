@@ -1,0 +1,27 @@
+{
+  "schema": "prepara.inventario-caderno-documental.v1",
+  "prova": "unicamp",
+  "edicao_ingresso": "2026",
+  "titulo": "Vestibular Unicamp 2026 · 2ª fase, 2º dia (CBS)",
+  "recorte": "Caderno CBS do segundo dia da segunda fase, publicado pela Comvest.",
+  "somente_consulta_documental": true,
+  "observado_no_caderno": {
+    "fase": 2,
+    "dia": 2,
+    "data_aplicacao": "2025-12-01",
+    "versao_publicada": "CBS",
+    "paginas_pdf": 21,
+    "posicoes_numeradas": 18
+  },
+  "nota": "As 18 posições correspondem às questões-pai numeradas do caderno CBS. As alíneas não aumentam essa contagem. A aplicação ocorreu em 2025 para ingresso em 2026. Esta ficha se limita ao caderno CBS e não habilita exercícios nem correção.",
+  "fontes": [
+    {
+      "papel": "indice_oficial",
+      "url": "https://www.comvest.unicamp.br/ingresso-2026/vestibular-2026/"
+    },
+    {
+      "papel": "caderno_oficial",
+      "url": "https://www.comvest.unicamp.br/vest2026/F2/provas/2026F2CB.pdf"
+    }
+  ]
+}
