@@ -2,7 +2,10 @@
 import {authorizeQA} from './access.mjs';
 import {digestGrant,context,material,challengePair,credentialHeaders} from './bootstrap.mjs';
 import {PreparaQAAccountLedgerV2} from './ledger-qa.mjs';
+import {criarConsultaBancoPrivadoD1} from '../../../servidor/banco-privado-d1.mjs';
 export {PreparaQAAccountLedgerV2};
+const BANCO_MODO='consulta-editorial-qa-privada';
+const BANCO_PATH='/_qa/conta/banco';
 const COOKIE='__Host-prepara-qa-grant';
 const cookieRegex=/^[a-f0-9]{64}$/;
 const CLEAR_COOKIE=COOKIE+'=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Strict';
@@ -32,7 +35,15 @@ function cookie(r){
 }
 function parse(r){
  const u=new URL(r.url);
- if(r.method!=='POST'||u.search||u.hash||r.headers.get('X-Prepara-Check')!=='qa-progress-v2')return null;
+ if(r.method!=='POST'||u.hash||r.headers.get('X-Prepara-Check')!=='qa-progress-v2')return null;
+ // Only the private catalogue command accepts query parameters. POST keeps the
+ // existing explicit Origin/Cookie contract; the command itself never writes.
+ if(u.pathname===BANCO_PATH){
+  if(r.url.length>4096||!u.search||['X-Prepara-Train','X-Prepara-Position','X-Prepara-Receipt'].some(n=>r.headers.has(n))||
+    (r.headers.has('Sec-Fetch-Site')&&r.headers.get('Sec-Fetch-Site')!=='same-origin'))return null;
+  return {kind:'banco',train:null,position:null,receipt:null};
+ }
+ if(u.search)return null;
  const kind=u.pathname.startsWith('/_qa/conta/')?u.pathname.slice('/_qa/conta/'.length):'';
  const train=r.headers.get('X-Prepara-Train'),p=r.headers.get('X-Prepara-Position'),receipt=r.headers.get('X-Prepara-Receipt');
  if(['challenge','admit','revoke','forget-browser','current','start','resume','progress/save','progress/resume','progress/complete','progress/history','progress/import'].includes(kind)&&train===null&&p===null&&receipt===null)return {kind,train:null,position:null,receipt:null};
@@ -61,6 +72,9 @@ async function empty(r){
 }
 export default {async fetch(r,env){
  const cmd=parse(r);if(!cmd)return reply(404);
+ // Existing deployments stay closed. The operator must explicitly authorize
+ // this QA cohort and supply a distinct, sealed editorial D1 binding.
+ if(cmd.kind==='banco'&&env.QA_BANCO_MODO!==BANCO_MODO)return reply(404);
  const auth=await authorizeQA(r,env);if(auth.status!==204)return reply(auth.status);
  const adoption=cmd.kind==='progress/import';
  const write=adoption||cmd.kind==='progress/save'||cmd.kind==='progress/complete';
@@ -87,6 +101,28 @@ export default {async fetch(r,env){
    if(!proof)return reply(403);
   }
   const stub=ns.get(ns.idFromName(auth.accountRef));
+  if(cmd.kind==='banco'){
+   // Use the existing current-grant fence, not a second login, cookie or
+   // client-supplied account reference. Recheck after the asynchronous read.
+   const db=env.QA_BANCO_D1;
+   if(!db||db===env.QA_D1)return reply(503);
+   const corrente={kind:'current',train:null,position:null,receipt:null};
+   async function verificar(){
+    if(Date.now()>=auth.expires)return 403;
+    const v=await stub.execute(auth.accountRef,cfg.tag,hash,corrente);
+    if(Date.now()>=auth.expires||v?.status===403)return 403;
+    return v?.status===200&&v.body?.status==='admissao_confirmada'?204:503;
+   }
+   const antes=await verificar();if(antes!==204)return reply(antes);
+   let dto;
+   try{
+    dto=await criarConsultaBancoPrivadoD1(db)(new URL(r.url).searchParams);
+   }catch(e){
+    return reply([400,404,409].includes(e?.status)?e.status:503,{erro:'consulta_indisponivel'},{'X-Robots-Tag':'noindex, nofollow'});
+   }
+   const depois=await verificar();if(depois!==204)return reply(depois);
+   return reply(200,dto,{'X-Robots-Tag':'noindex, nofollow'});
+  }
   if(cmd.kind.startsWith('progress/')){
    const input=write?await readSave(r,adoption?256*1024:1024):null;
    if(write&&!input)return reply(400);
