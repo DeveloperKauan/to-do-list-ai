@@ -18,6 +18,15 @@ const eAutoral=m=>m.tipo_representacao==='MODELO_AUTORAL'||m.exame==='AUTORAL_PR
 const identidade=m=>m.exame==='AUTORAL_PREPARACAO'?[nome('exame',m.exame),m.grupo,'Coleção autoral'].filter(Boolean).join(' · '):m.tipo_representacao==='MODELO_AUTORAL'?[nome('exame',m.exame),m.grupo,'Estilo de prova'].join(' · '):[nome('exame',m.exame),m.edicao,m.fase==null?null:m.fase+'ª fase',m.dia==null?null:m.dia+'º dia',m.variante,m.grupo,m.idioma].filter(v=>v!==null&&v!==undefined&&v!=='').join(' · ');
 const titulo=m=>(eAutoral(m)?'Modelo ':'Q')+m.posicao+' · '+(m.tema||m.disciplina||'Referência documental');
 const endpoint='/api/banco-privado';
+// A letra só pertence ao DTO de revelação do pai. Não é correção de tentativa.
+export function respostaEditorial(dto){
+ const r=dto?.resposta;
+ if(dto?.alinea!==null||!r||typeof r.letra!=='string'||!/^[A-E]$/.test(r.letra))return null;
+ if(r.tipo==='RESPOSTA_MODELO_AUTORAL_GO'&&r.validade==='MODELO_AUTORAL_NAO_OFICIAL')return {titulo:'Resposta do modelo autoral',letra:r.letra,nota:'Não é gabarito oficial. Somente consulta.'};
+ if(r.tipo==='GABARITO_PUBLICADO_FINALIDADE_NAO_CONFIRMADA'&&r.validade==='PRELIMINAR_NAO_DEFINITIVA')return {titulo:'Gabarito preliminar',letra:r.letra,nota:'Preliminar — não definitiva. Somente consulta.'};
+ if(r.tipo==='GABARITO_PUBLICADO_FINALIDADE_NAO_CONFIRMADA'&&r.validade==='DEFINITIVIDADE_NAO_CONFIRMADA')return {titulo:'Letra publicada',letra:r.letra,nota:'Definitividade não confirmada. Somente consulta.'};
+ return null;
+}
 // Sem localStorage/cookies, sem acesso ao estado do treinamento.
 // A mesma consulta visual pode receber uma amostra AUTORAL fixa, sem API,
 // sem IDs de provas e sem carregar o banco. Solução por gesto é apresentação,
@@ -192,7 +201,14 @@ export function montarBancoPrivado({modelos=null}={}){
      revele.disabled=true;sol.textContent='Abrindo apoio…';
      const p={acao:'resolucao',id};if(alinea!==null)p.alinea=alinea;
      pedir(p,r=>{
-      sol.replaceChildren();texto(sol,'Resolução disponível',r.solucao);texto(sol,'Erro comum',r.erro_comum);
+      sol.replaceChildren();
+      const resposta=amostra?null:respostaEditorial(r);
+      if(resposta){
+       const box=el('section','panel stack');
+       box.append(el('h3','',resposta.titulo),el('p','','Alternativa '+resposta.letra),el('p','fine',resposta.nota));
+       sol.append(box);
+      }
+      texto(sol,'Resolução disponível',r.solucao);texto(sol,'Erro comum',r.erro_comum);
       adicionarImagens(sol,r.imagens,id,'resolucao',alinea);
       if(!sol.hasChildNodes())sol.textContent='Explicação textual indisponível.';
      },()=>{sol.textContent='Não foi possível abrir a resolução.';revele.disabled=false;},()=>{sol.textContent='';revele.disabled=false;});

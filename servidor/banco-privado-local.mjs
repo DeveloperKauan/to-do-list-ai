@@ -16,6 +16,21 @@ const META='id, prova_id, exame, edicao, ano_aplicacao, data_aplicacao, fase, di
 const COND='publicado=0 AND treino=0 AND pontuavel=0 AND qa_liberacao=0';
 const COM_CORPO=new Set(['FATUAL_HOLD','PEDAGOGIA_HOLD_SEM_ENUNCIADO','CONDICIONAL_HOLD','TEXTO_PRIVADO_HOLD_DECLARADO']);
 const TEXTOS=['prompt','como_comecar','dica1','dica2'];
+const R_PUBLICADA='GABARITO_PUBLICADO_FINALIDADE_NAO_CONFIRMADA';
+const R_AUTORAL='RESPOSTA_MODELO_AUTORAL_GO';
+const R_VALIDIDADE=Object.freeze({
+  [R_PUBLICADA]:'DEFINITIVIDADE_NAO_CONFIRMADA',
+  [R_AUTORAL]:'MODELO_AUTORAL_NAO_OFICIAL'
+});
+const tipoResposta=m=>m.tipo_representacao==='FATUAL_HOLD'?R_AUTORAL:
+  ['TEXTO_PRIVADO_HOLD_DECLARADO','PEDAGOGIA_HOLD_SEM_ENUNCIADO'].includes(m.tipo_representacao)?R_PUBLICADA:null;
+const R_PRED=`r.questao_id=? AND r.tipo=? AND r.representacao=? AND r.publicado=0 AND r.treino=0 AND r.pontuavel=0
+  AND r.letra IN ('A','B','C','D','E') AND typeof(r.fonte_sha256)='text' AND length(r.fonte_sha256)=64
+  AND r.fonte_sha256 NOT GLOB '*[^0-9a-f]*'
+  AND (r.tipo<>'${R_AUTORAL}' OR EXISTS(SELECT 1 FROM fontes f WHERE f.questao_id=r.questao_id AND f.snapshot_sha256=r.fonte_sha256))
+  AND (? IS NULL OR r.opcoes_sha256=?)
+  AND (NOT EXISTS(SELECT 1 FROM alternativas o WHERE o.questao_id=r.questao_id)
+    OR EXISTS(SELECT 1 FROM alternativas o WHERE o.questao_id=r.questao_id AND o.rotulo=r.letra))`;
 // Apenas bytes selecionados no próprio banco privado e já classificados pelo escritor.
 const LIM_PNG=8*1024*1024,LIM_SVG=256*1024;
 const TIPO_FICHA=['ENUNCIADO_RASTER_PRIVADO','FIGURA_PARCIAL_PRIVADA'];
@@ -110,6 +125,33 @@ export function criarConsultaBancoPrivado(db) {
   const fichaImagens=id=>descritores(sqlFicha?.all(id,...TIPO_FICHA)??[]);
   const solImagens=(id,a)=>descritores(sqlSol?.all(id,...TIPO_SOL,a)??[]);
   const temSol=(id,a)=>!!sqlTemSol?.get(id,...TIPO_SOL,a);
+  const tabelaResp=db.prepare("SELECT type FROM sqlite_master WHERE name='respostas'").get();
+  if(tabelaResp&&tabelaResp.type!=='table')throw erro(409);
+  const sqlTemResp=tabelaResp?db.prepare('SELECT 1 FROM respostas r WHERE '+R_PRED+' LIMIT 1'):null;
+  const sqlResp=tabelaResp?db.prepare(`SELECT r.tipo,r.letra,
+    CASE WHEN r.tipo='${R_PUBLICADA}' AND json_valid(r.autoridade_json) THEN
+      CASE WHEN json_extract(r.autoridade_json,'$.validade')='PRELIMINAR_NAO_DEFINITIVA' THEN 1 ELSE 0 END ELSE 0 END preliminar
+    FROM respostas r WHERE `+R_PRED):null;
+  const sqlOpcResp=tabelaResp?db.prepare('SELECT rotulo,texto FROM alternativas WHERE questao_id=? ORDER BY rotulo'):null;
+  function contextoResposta(m){
+    const tipo=tipoResposta(m);
+    if(!tipo||!sqlResp)return null;
+    // Mantém a opção própria presa à lista atual; não usa textos sanitizados ou ordem de exibição.
+    const opcoes=sqlOpcResp.all(m.id).map(o=>({rotulo:o.rotulo,texto:o.texto}));
+    if(new Set(opcoes.map(o=>o.rotulo)).size!==opcoes.length||
+      !opcoes.every(o=>/^[A-E]$/.test(o.rotulo)&&typeof o.texto==='string'))return null;
+    if(tipo===R_AUTORAL&&opcoes.length<2)return null;
+    if(m.tipo_representacao==='TEXTO_PRIVADO_HOLD_DECLARADO'&&!opcoes.length)return null;
+    const digest=tipo===R_AUTORAL?createHash('sha256').update(JSON.stringify(opcoes),'utf8').digest('hex'):null;
+    return [m.id,tipo,m.tipo_representacao,digest,digest];
+  }
+  // Para a ficha, só uma existência compatível, nunca recuperar o conteúdo da letra.
+  const temResp=m=>{const args=contextoResposta(m);return !!(args&&sqlTemResp.get(...args));};
+  function lerResposta(m){
+    const args=contextoResposta(m);if(!args)return null;
+    const r=sqlResp.get(...args);
+    return r?{tipo:r.tipo,letra:r.letra,validade:r.tipo===R_PUBLICADA&&r.preliminar===1?'PRELIMINAR_NAO_DEFINITIVA':R_VALIDIDADE[r.tipo]}:null;
+  }
   function imagem(p){
     valida(p,['acao','id','imagem','escopo','alinea']);
     const m=lerMeta(idExato(p.get('id')));
@@ -152,7 +194,7 @@ export function criarConsultaBancoPrivado(db) {
     const alternativas=m.tipo_representacao==='CONDICIONAL_HOLD'?[]:db.prepare('SELECT rotulo,texto FROM alternativas WHERE questao_id=? ORDER BY rotulo').all(id).map(proj);
     const alineas=db.prepare('SELECT id,rotulo,'+TEXTOS.join(',')+', (solucao IS NOT NULL OR erro_comum IS NOT NULL) resolucao_disponivel FROM alineas WHERE questao_id=? ORDER BY rotulo,id').all(id)
       .map(x=>({...proj(x),resolucao_disponivel:!!x.resolucao_disponivel||temSol(id,x.id)}));
-    return {questao:proj(m),...proj(apoio),resolucao_disponivel:!!apoio.resolucao_disponivel||temSol(id,null),
+    return {questao:proj(m),...proj(apoio),resolucao_disponivel:!!apoio.resolucao_disponivel||temSol(id,null)||temResp(m),
       alternativas,alineas,imagens:fichaImagens(id)};
   }
   function resolucao(p) {
@@ -164,8 +206,10 @@ export function criarConsultaBancoPrivado(db) {
       db.prepare('SELECT solucao,erro_comum FROM alineas WHERE questao_id=? AND id=?').get(m.id,idExato(a));
     if(!o)throw erro(404);
     const imagens=solImagens(m.id,a);
-    if(!o.solucao&&!o.erro_comum&&!imagens.length)throw erro(404);
-    return {id:m.id,alinea:a,...proj(o),imagens};
+    // A leitura do conteúdo de resposta acontece exclusivamente nesta ação, para a questão-pai.
+    const resposta=a===null?lerResposta(m):null;
+    if(!o.solucao&&!o.erro_comum&&!imagens.length&&!resposta)throw erro(404);
+    return {id:m.id,alinea:a,...proj(o),imagens,resposta};
   }
   return p=>{
     const a=p.get('acao');
