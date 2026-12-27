@@ -41,6 +41,80 @@ function draft(x){
  if(!letters||!(escolha===null||typeof escolha==='string'&&escolha.length===1&&letters.includes(escolha)))return null;
  return {ref:{id,versao,ocorrencia},tentativa,versaoLote,perfilAlternativas,escolha,dica};
 }
+// The signed V3 snapshot is study data, never evidence of a correct answer.
+function guest(input){
+ if(!exact(input,['consentimento','revisao','progresso'])||input.consentimento!==true||
+    !Number.isSafeInteger(input.revisao)||input.revisao<0)return null;
+ const p=input.progresso;
+ if(!exact(p,['v','sequencia','rascunhos','historico'])||p.v!==3||
+    !Number.isSafeInteger(p.sequencia)||p.sequencia<1||
+    ![p.historico,p.rascunhos].every(a=>Array.isArray(a)&&a.length<=160))return null;
+ const seen=new Set(),items=[];
+ for(const list of [p.historico,p.rascunhos])for(const entry of list){
+  const x=draft(entry),done=list===p.historico;
+  if(!x||x.tentativa>p.sequencia||seen.has(x.tentativa)||done&&x.escolha===null)return null;
+  seen.add(x.tentativa);
+  items.push({x,done});
+ }
+ return items.length?items:null;
+}
+const matches=(a,b)=>a.versaoLote===b.versaoLote&&a.perfilAlternativas===b.perfilAlternativas&&
+ JSON.stringify(a.ref)===JSON.stringify(b.ref);
+const progressOrigin=hash=>digestGrant('prepara:progress:origin:v1:'+hash);
+const live="CAST((julianday('now')-2440587.5)*86400000 AS INTEGER) < ?";
+async function adopt(db,ref,origin,until,expected,items,row,current){
+ const conflict={status:409};
+ const {revisao,rascunho}=current.body;
+ if(expected>revisao)return conflict;
+ const entries=await db.prepare(`SELECT origin,draft FROM prepara_qa_historico
+  WHERE owner=? AND attempt IN (SELECT value FROM json_each(?))`)
+  .bind(ref,JSON.stringify(items.map(({x})=>x.tentativa))).all();
+ exigir(entries.success);
+ const previous=new Map();
+ for(const item of entries.results){
+  const x=draft(JSON.parse(item.draft));exigir(x&&x.escolha!==null);
+  if(item.origin===origin)previous.set(x.tentativa,x);
+  // A matching number from an untraceable or ambiguous source cannot be adopted.
+  else if(item.origin==='legacy'||items.some(i=>i.x.tentativa===x.tentativa&&matches(i.x,x)))return conflict;
+ }
+ let active=rascunho,source=row?.origin??origin;
+ const append=[];
+ for(const {x,done} of items){
+  const old=previous.get(x.tentativa);
+  if(old){
+   if(!matches(old,x)||done&&old.escolha!==x.escolha||x.dica&&!old.dica)return conflict;
+   continue; // A stale guest pause must never reopen a completed attempt.
+  }
+  if(active&&active.tentativa===x.tentativa){
+   if(source!==origin||!matches(active,x)||
+      active.escolha!==null&&x.escolha!==null&&active.escolha!==x.escolha)return conflict;
+   x.dica ||= active.dica;
+   x.escolha ??= active.escolha;
+   active=null;
+  }
+  if(done)append.push(x);
+  else{
+   if(active)return conflict; // One cursor. Never silently evict a different draft.
+   active=x;source=origin;
+  }
+ }
+ if(!append.length&&JSON.stringify(active)===JSON.stringify(rascunho))return current;
+ if(expected!==revisao)return conflict;
+ const base=Math.max(1,revisao),revision=append.length?base+append.length:revisao+1;
+ // D1 batch rolls back on any constraint error. A stale revision or deadline
+ // deliberately fails NOT NULL instead of letting the history insert run alone.
+ const cursor=db.prepare(`INSERT INTO prepara_qa_progresso(owner,revision,draft,origin)
+  VALUES(?,CASE WHEN COALESCE((SELECT revision FROM prepara_qa_progresso WHERE owner=?),0)=?
+  AND `+live+` THEN ? END,?,?) ON CONFLICT(owner) DO UPDATE SET
+  revision=excluded.revision,draft=excluded.draft,origin=excluded.origin`)
+  .bind(ref,ref,revisao,until,revision,JSON.stringify(active),source);
+ const events=db.prepare(`INSERT INTO prepara_qa_historico(owner,origin,attempt,revision,draft)
+  SELECT ?,?,json_extract(value,'$.tentativa'),?+key+1,value FROM json_each(?)`)
+  .bind(ref,origin,base,JSON.stringify(append));
+ const [a,b]=await db.batch([cursor,events]);
+ exigir(a.success&&a.meta.changes===1&&b.success&&b.meta.changes===append.length);
+ return {status:200,body:{revisao:revision,rascunho:active}};
+}
 function command(o){
  if(!exact(o,['kind','train','position','receipt']))return false;
  if(['current','resume','revoke','start'].includes(o.kind))return o.train===null&&o.position===null&&o.receipt===null;
@@ -248,11 +322,15 @@ export class PreparaQAAccountLedgerV2 extends DurableObject {
   }catch{return unavailable();}
  }
  // Serialize with revoke. D1 holds guest progress, never grants or scored attempts.
- async progress(ref,tag,hash,expires,kind,input){
+ async progress(ref,tag,hash,expires,kind,input,challengeHash){
   if(!isRef(ref)||!isHash(tag)||!isHash(hash)||!Number.isSafeInteger(expires))return deny();
   const complete=kind==='progress/complete',write=complete||kind==='progress/save';
   const next=write?draft(input?.rascunho):null;
-  if(write){
+  const importing=kind==='progress/import',snapshot=importing?guest(input):null;
+  if(importing){
+   if(!isHash(challengeHash))return deny();
+   if(!snapshot)return {status:400};
+  }else if(write){
    if(!next||!exact(input,['revisao','rascunho'])||!Number.isSafeInteger(input.revisao)||
       input.revisao<0||complete&&next.escolha===null)return {status:400};
   }else if(input!==null||!['progress/resume','progress/history'].includes(kind))return {status:400};
@@ -260,7 +338,13 @@ export class PreparaQAAccountLedgerV2 extends DurableObject {
    try{
     const g=this.#st.transactionSync(()=>this.#assertOwner(ref,tag)?this.#boundGrant(hash):null);
     if(!this.#live(g)||expires<=Date.now())return deny();
-    const until=Math.min(expires,g.expires);
+    let until=Math.min(expires,g.expires);
+    if(importing){
+     // Only the currently admitted key can consent using its own fresh challenge.
+     const [b]=this.#rows('SELECT expires FROM prepara_qa_bootstrap WHERE grant_hash=? AND challenge_hash=? AND used=1',hash,challengeHash);
+     if(!b||b.expires<=Date.now())return deny();
+     until=Math.min(until,b.expires);
+    }
     const db=this.env.QA_D1.withSession('first-primary');
     if(kind==='progress/history'){
      const rows=await db.prepare('SELECT revision,draft FROM prepara_qa_historico WHERE owner=? ORDER BY revision DESC LIMIT 160')
@@ -280,9 +364,12 @@ export class PreparaQAAccountLedgerV2 extends DurableObject {
     if(row)exigir(Number.isSafeInteger(revisao)&&revisao>0&&(row.origin==='legacy'||isHash(row.origin))&&
       (rascunho||row.draft==='null'));
     const current={status:200,body:{revisao,rascunho}};
+    if(importing){
+     const result=await adopt(db,ref,await progressOrigin(hash),until,input.revisao,snapshot,row,current);
+     return Date.now()<until&&this.#grant(hash)?result:deny();
+    }
     if(!next)return current;
     const json=JSON.stringify(next),same=json===JSON.stringify(rascunho);
-    const live="CAST((julianday('now')-2440587.5)*86400000 AS INTEGER) < ?";
     if(complete){
      // A retry may acknowledge the identical terminal event, never a stale edit.
      if(!rascunho&&input.revisao+1===revisao){
@@ -312,11 +399,10 @@ export class PreparaQAAccountLedgerV2 extends DurableObject {
     if(input.revisao+1===revisao&&same)return current;
     if(input.revisao!==revisao)return {status:409};
     const continuing=rascunho&&rascunho.tentativa===next.tentativa;
-    if(continuing&&(rascunho.versaoLote!==next.versaoLote||JSON.stringify(rascunho.ref)!==JSON.stringify(next.ref)||
-       rascunho.perfilAlternativas!==next.perfilAlternativas||rascunho.dica&&!next.dica))return {status:409};
+    if(continuing&&(!matches(rascunho,next)||rascunho.dica&&!next.dica))return {status:409};
     // Bind once to the initiating grant. A second device keeps the original
     // scope. No client origin, cookie digest or device identifier in the DTO.
-    const origin=continuing?row.origin:await digestGrant('prepara:progress:origin:v1:'+hash);
+    const origin=continuing?row.origin:await progressOrigin(hash);
     const unused="NOT EXISTS(SELECT 1 FROM prepara_qa_historico WHERE owner=? AND origin IN (?,'legacy') AND attempt=?)";
     const stmt=row?
      db.prepare('UPDATE prepara_qa_progresso SET revision=revision+1,draft=?,origin=? WHERE owner=? AND revision=? AND '+live+' AND '+unused)

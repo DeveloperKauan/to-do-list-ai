@@ -35,14 +35,14 @@ function parse(r){
  if(r.method!=='POST'||u.search||u.hash||r.headers.get('X-Prepara-Check')!=='qa-progress-v2')return null;
  const kind=u.pathname.startsWith('/_qa/conta/')?u.pathname.slice('/_qa/conta/'.length):'';
  const train=r.headers.get('X-Prepara-Train'),p=r.headers.get('X-Prepara-Position'),receipt=r.headers.get('X-Prepara-Receipt');
- if(['challenge','admit','revoke','forget-browser','current','start','resume','progress/save','progress/resume','progress/complete','progress/history'].includes(kind)&&train===null&&p===null&&receipt===null)return {kind,train:null,position:null,receipt:null};
+ if(['challenge','admit','revoke','forget-browser','current','start','resume','progress/save','progress/resume','progress/complete','progress/history','progress/import'].includes(kind)&&train===null&&p===null&&receipt===null)return {kind,train:null,position:null,receipt:null};
  if(['skip','open'].includes(kind)&&train&&(p==='0'||p==='1')&&(kind==='skip'?receipt!==null:receipt===null))
   return {kind,train,position:Number(p),receipt};
  return null;
 }
-async function readSave(r){
+async function readSave(r,limit=1024){
  if(!r.body||r.headers.get('Content-Type')!=='application/json')return null;
- const bytes=new Uint8Array(1024),reader=r.body.getReader();
+ const bytes=new Uint8Array(limit),reader=r.body.getReader();
  let n=0;
  try{
   for(;;){
@@ -62,14 +62,15 @@ async function empty(r){
 export default {async fetch(r,env){
  const cmd=parse(r);if(!cmd)return reply(404);
  const auth=await authorizeQA(r,env);if(auth.status!==204)return reply(auth.status);
- const write=cmd.kind==='progress/save'||cmd.kind==='progress/complete';
+ const adoption=cmd.kind==='progress/import';
+ const write=adoption||cmd.kind==='progress/save'||cmd.kind==='progress/complete';
  if(!write&&!await empty(r))return reply(400);
  const boot=cmd.kind==='challenge'||cmd.kind==='admit';
  const forget=cmd.kind==='forget-browser';
  const current=cmd.kind==='current';
  const parsed=forget?null:cookie(r);
  if(!forget&&(!parsed.valid||(!boot&&!current&&!parsed.value)))return reply(403);
- if(!boot&&credentialHeaders.some(n=>r.headers.has(n)))return reply(404);
+ if(!boot&&!adoption&&credentialHeaders.some(n=>r.headers.has(n)))return reply(404);
  try{
   const cfg=await context(auth.accountRef,env);if(!cfg)return reply(503);
   // Explicit local cleanup; never query or revoke a grant. Not global logout.
@@ -87,9 +88,14 @@ export default {async fetch(r,env){
   }
   const stub=ns.get(ns.idFromName(auth.accountRef));
   if(cmd.kind.startsWith('progress/')){
-   const input=write?await readSave(r):null;
+   const input=write?await readSave(r,adoption?256*1024:1024):null;
    if(write&&!input)return reply(400);
-   const result=await stub.progress(auth.accountRef,cfg.tag,hash,auth.expires,cmd.kind,input);
+   if(adoption){
+    if(input.consentimento!==true)return reply(403);
+    proof=await material(r,cfg,auth.accountRef,true,input);
+    if(!proof||proof.hash!==hash)return reply(403);
+   }
+   const result=await stub.progress(auth.accountRef,cfg.tag,hash,auth.expires,cmd.kind,input,proof?.challengeHash);
    if(result.status===200&&result.body)return reply(200,result.body);
    return reply([400,403,409].includes(result.status)?result.status:503);
   }

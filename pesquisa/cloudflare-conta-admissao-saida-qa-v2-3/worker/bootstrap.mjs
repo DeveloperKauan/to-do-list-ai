@@ -30,7 +30,7 @@ export async function context(ref,env){
 }
 const requiredProofFields=['X-Prepara-Bootstrap-Id','X-Prepara-Bootstrap-Key'];
 export const credentialHeaders=Object.freeze([...requiredProofFields,'X-Prepara-Challenge','X-Prepara-Proof']);
-export async function material(req,ctx,ref,wantsProof){
+export async function material(req,ctx,ref,wantsProof,adoption){
  try{
   const id=req.headers.get(requiredProofFields[0]),pub=req.headers.get(requiredProofFields[1]);
   const challenge=req.headers.get('X-Prepara-Challenge'),sig=req.headers.get('X-Prepara-Proof');
@@ -39,7 +39,8 @@ export async function material(req,ctx,ref,wantsProof){
   const data=b64Bytes(pub,91);if(!data)return null;
   const pk=await crypto.subtle.importKey('spki',data,{name:'ECDSA',namedCurve:'P-256'},true,['verify']);
   if(b64Encode(await crypto.subtle.exportKey('spki',pk))!==pub)return null;
-  const suite=['prepara-qa-bootstrap:proof:v2',id,pub];
+  const suite=adoption===undefined?['prepara-qa-bootstrap:proof:v2',id,pub]:
+    ['prepara-qa-bootstrap:import:v3',id,pub,adoption];
   if(wantsProof){
    const signature=b64Bytes(sig,64);if(!isHex(challenge)||!signature)return null;
    // Signature proves possession of the key for THIS challenge; consumed

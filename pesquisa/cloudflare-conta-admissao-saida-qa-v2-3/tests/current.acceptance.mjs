@@ -44,9 +44,9 @@ test('local: leitura corrente fenced e saída vinculada, sem mutação de outros
  const ta1=await token(a,{identity_nonce:'a1'}),ta2=await token(a,{identity_nonce:'a2'}),tb=await token(b),tc=await token(c);
  const d1=device(),d2=device(),dB=device();
  let egress=0,calls=0,credentialForward=0;
- function start(config=bindings,withD1=true){
+ function start(config=bindings,withD1=true,dbName='prepara-qa-progresso'){
   return new Miniflare({...convertV4MiniflareOptions({name:'prepara-qa-bootstrap-local',modules:true,script,compatibilityDate:'2026-12-17',
-   host:'127.0.0.1',port:0,cf:false,bindings:config,d1Databases:withD1?{QA_D1:'prepara-qa-progresso'}:{},
+   host:'127.0.0.1',port:0,cf:false,bindings:config,d1Databases:withD1?{QA_D1:dbName}:{},
    durableObjects:{ACCOUNT_QA_LEDGER_V2:{className:'PreparaQAAccountLedgerV2',useSQLite:true}},
    outboundService:r=>{
     if(r.url!==certs||r.method!=='GET'){egress++;return new Response(null,{status:503});}
@@ -76,7 +76,7 @@ test('local: leitura corrente fenced e saída vinculada, sem mutação de outros
   return wantCookie?{cookie:h.split(';')[0],maxAge:Number(h.match(/Max-Age=(\d+);/)[1])}:null;
  }
  async function challenge(tok,d,cookie=null){const q=await expected('challenge',tok,cookie,bootHeaders(d),200);assert.ok(/^[a-f0-9]{64}$/.test(q.challenge));assert.deepEqual(Object.keys(q),['challenge']);return q.challenge;}
- async function enroll(tok,d,cookie=null){const q=await challenge(tok,d,cookie);return expected('admit',tok,cookie,proofHeaders(d,q),204,true);}
+ async function enroll(tok,d,cookie=null){const q=await challenge(tok,d,cookie);d.challenge=q;return expected('admit',tok,cookie,proofHeaders(d,q),204,true);}
  const tr=(train,position,receipt)=>({'X-Prepara-Train':train,'X-Prepara-Position':String(position),...(receipt?{'X-Prepara-Receipt':receipt}:{})});
 
 
@@ -200,6 +200,52 @@ test('local: leitura corrente fenced e saída vinculada, sem mutação de outros
   const final={revisao:5,rascunho:null},both={...one,historico:[{revisao:5,...other},...one.historico]};
   assert.deepEqual(await Promise.all([complete(ta1,ga,fresh),complete(ta2,ga2,fresh)]),[final,final]);
   assert.deepEqual(await history(ta2,ga2),both);
+  // Reuse the admitting device proof for consent to one exact V3 snapshot.
+  function consent(d,input,q=d.challenge){
+   const bytes=Buffer.from(JSON.stringify(['prepara-qa-bootstrap:import:v3',d.id,d.pk,input,q]));
+   return {...bootHeaders(d),'X-Prepara-Challenge':q,
+    'X-Prepara-Proof':sign('sha256',bytes,{key:d.sk,dsaEncoding:'ieee-p1363'}).toString('base64url')};
+  }
+  const send=(tok,c,p,status=200,h=consent(d1,p))=>expected('progress/import',tok,c,
+    {'Content-Type':'application/json',...h},status,false,JSON.stringify(p));
+  const old={...next,dica:false},done={...other,tentativa:2},pending={...rascunho,tentativa:3};
+  const p={consentimento:true,revisao:5,progresso:{v:3,sequencia:3,rascunhos:[pending],historico:[old,done]}};
+  const change=fields=>({...p,progresso:{...p.progresso,...fields}});
+  await send(ta1,ga,{...p,consentimento:false},403);
+  await send(ta1,ga,{...p,titular:'client'},400);
+  await send(ta1,ga,p,403,{});await send(ta1,ga,p,403,proofHeaders(d1,d1.challenge));
+  await send(ta1,ga,p,403,consent(d1,p,d2.challenge));
+  await send(ta1,ga,change({historico:[]}),403,consent(d1,p));
+  await send(ta2,ga2,p,403);await send(tb,gb,p,403);await send(tb,ga,p,403);
+  await send(ta1,ga,change({historico:[done,done]}),400);
+  await send(ta1,ga,change({historico:[done,rascunho]}),409);
+  await send(ta1,ga,{...p,revisao:4},409);
+  assert.deepEqual(await history(ta1,ga),both);assert.deepEqual(await read(ta1,ga),final);
+  const migrated={revisao:6,rascunho:pending};
+  const merged={...both,historico:[{revisao:6,...done},...both.historico]};
+  assert.deepEqual(await send(ta1,ga,p),migrated);
+  assert.deepEqual(await send(ta1,ga,p),migrated);
+  assert.deepEqual(await history(ta2,ga2),merged);assert.deepEqual(await read(ta2,ga2),migrated);
+  const another={...done,tentativa:4};
+  await send(ta1,ga,{...change({sequencia:4,rascunhos:[another],historico:[]}),revisao:6},409);
+  const finished={revisao:7,rascunho:null};
+  assert.deepEqual(await complete(ta2,ga2,migrated),finished);
+  const log={...merged,historico:[{revisao:7,...pending},...merged.historico]};
+  assert.deepEqual(await send(ta1,ga,p),finished);
+  assert.deepEqual(await history(ta1,ga),log);assert.deepEqual(await history(tb,gb),emptyLog);
+  // First adoption on an empty D1 with the same verified sessions.
+  await mf.dispose();mf=start(bindings,true,'prepara-qa-fresh');
+  const emptyDb=await mf.getD1Database('QA_D1');
+  await emptyDb.prepare(await readFile(new URL('../migrations/0001_progresso.sql',import.meta.url),'utf8')).run();
+  await emptyDb.batch(migration.trim().split(/;\s*\n/).map(q=>emptyDb.prepare(q)));
+  const pause={...change({historico:[]}),revisao:0};
+  assert.deepEqual(await send(ta1,ga,pause),{revisao:1,rascunho:pending});
+  const add={...change({rascunhos:[]}),revisao:1};
+  const kept={revisao:3,rascunho:pending};
+  assert.deepEqual(await send(ta1,ga,add),kept);assert.deepEqual(await read(ta2,ga2),kept);
+  assert.deepEqual(await history(ta2,ga2),{...emptyLog,historico:[{revisao:3,...done},{revisao:2,...old}]});
+  assert.deepEqual(await history(tb,gb),emptyLog);
+  await mf.dispose();mf=start();
   await current(ta1,ga,valid);await current(ta2,ga2,valid);await current(tb,gb,valid);
   await current(ta1,null,absent);await current(tb,null,absent); // NOT global logout: old grants still valid.
   await current(ta1,'other-cookie=1; '+ga,valid);
@@ -227,15 +273,15 @@ test('local: leitura corrente fenced e saída vinculada, sem mutação de outros
   // The first revoke committed; client retains the original cookie because the
   // response was deliberately discarded. Retry only proves same owner+grant.
   const lost=await req('revoke',ta1,ga);assert.equal(lost.status,204);await lost.body?.cancel();
-  await read(ta1,ga,403);await save(ta1,ga,second,403);
+  await read(ta1,ga,403);await save(ta1,ga,second,403);await send(ta1,ga,p,403);
   await history(ta1,ga,403);await complete(ta1,ga,fresh,403);
-  assert.deepEqual(await history(ta2,ga2),both);assert.deepEqual(await history(tb,gb),emptyLog);
-  assert.deepEqual(await read(ta2,ga2),final);assert.deepEqual(await read(tb,gb),prior);
+  assert.deepEqual(await history(ta2,ga2),log);assert.deepEqual(await history(tb,gb),emptyLog);
+  assert.deepEqual(await read(ta2,ga2),finished);assert.deepEqual(await read(tb,gb),prior);
   const own=await save(tb,gb,{revisao:1,rascunho});
   assert.deepEqual(await complete(tb,gb,own),closed);
   await save(tb,gb,{revisao:3,rascunho},409);
   assert.deepEqual(await history(tb,gb),{...emptyLog,historico:[{revisao:3,...rascunho}]});
-  assert.deepEqual(await history(ta2,ga2),both);
+  assert.deepEqual(await history(ta2,ga2),log);
   await expected('revoke',ta1,ga,{},204);await expected('revoke',ta2,ga,{},204);
   await expected('revoke',tb,ga,{},403);await expected('current',ta1,ga,{},403);
   await current(ta1,null,absent);await current(ta2,ga2,valid);await current(tb,gb,valid);

@@ -4,7 +4,7 @@ Candidato add-only, separado do V2.2 de continuidade e integridade e do delta lo
 
 ## Retomada privada entre aparelhos
 
-O mesmo Worker aceita quatro POSTs sob `/_qa/conta/`, com Origin HTTPS da aplicação, `X-Prepara-Check: qa-progress-v2`, sessão Access e cookie de aparelho obtido por challenge/admit. O Worker verifica o JWT RS256 com as chaves públicas do emissor, audiência, validade e sujeito autorizado. A referência interna vem do sujeito verificado. Nenhuma identidade entra pelo JSON.
+O mesmo Worker aceita cinco POSTs sob `/_qa/conta/`, com Origin HTTPS da aplicação, `X-Prepara-Check: qa-progress-v2`, sessão Access e cookie de aparelho obtido por challenge/admit. O Worker verifica o JWT RS256 com as chaves públicas do emissor, audiência, validade e sujeito autorizado. A referência interna vem do sujeito verificado. Nenhuma identidade entra pelo JSON.
 
 - `progress/resume` recebe corpo vazio e consulta o último rascunho do titular. O estado inicial é `{"revisao":0,"rascunho":null}`.
 - `progress/save` recebe `application/json` de até 1024 bytes com a revisão lida e um rascunho de `motor/progresso-convidado.mjs` contendo `ref` (id, versao, ocorrencia), tentativa, versaoLote, perfilAlternativas, escolha e dica. Retorna o estado salvo. Repetir o último envio idêntico mantém a revisão. Em 409, reler antes de conciliar. Uma dica registrada no rascunho corrente não pode ser desmarcada na mesma tentativa.
@@ -14,9 +14,17 @@ O mesmo Worker aceita quatro POSTs sob `/_qa/conta/`, com Origin HTTPS da aplica
 
 Há um único ponto de retomada por titular. A origem interna vem da concessão de abertura e permanece a mesma quando outro aparelho edita ou conclui aquela tentativa. A chave única no D1 combina titular, origem e número da tentativa. A origem não sai na resposta. Uma nova admissão independente pode ter outra origem mesmo no mesmo aparelho. Não há prova permanente de instalação. Rascunhos anteriores à migração compartilham a origem reservada `legacy` por titular. Depois da conclusão legada, o número fica reservado para esse titular em todas as origens.
 
-Os dados de estudo são declarados pelo cliente. Abrir material exige revalidar a ocorrência e a versão na fonte autorizada. Este recurso não importa histórico, corrige respostas ou concede domínio.
+Os dados de estudo são declarados pelo cliente. Abrir material exige revalidar a ocorrência e a versão na fonte autorizada. A importação não corrige respostas nem concede domínio.
 
 Para validar localmente, executar `node --test tests/current.acceptance.mjs` e `npm run preflight`. O teste aplica `migrations/0001_progresso.sql` e `migrations/0002_historico.sql` nessa ordem no D1 descartável. Para um futuro aceite privado, fixar o `database_id` de QA_D1 na configuração privada antes de usar Wrangler remoto e aplicar as migrações pendentes no banco dedicado antes de atualizar o Worker. O arquivo versionado não aponta para banco real. Manter o DO e a aplicação Access privados, configurar ACCOUNT_ENV, QA_ORIGIN, ACCESS_TEAM, ACCESS_AUD e os segredos QA_SUBJECTS, PARTITION_KEY e QA_BOOTSTRAP_KEY sob o contrato existente. As rotas públicas continuam desativadas.
+
+## Importação consentida de visitante
+
+`POST /_qa/conta/progress/import` usa a mesma sessão Access, cookie, Origin e marcador de progresso. O corpo `application/json` de até 256 KiB contém exatamente `{consentimento:true,revisao,progresso}`. Obter `revisao` de `progress/resume` e usar a estrutura V3 de `prepara-convidado-v3:questoes` em `progresso`. Nenhum identificador de titular ou origem é aceito.
+
+Após consentimento explícito, usar a chave P-256 da admissão e os quatro cabeçalhos de prova de `admit`. Para este POST, assinar em ECDSA/SHA-256 os bytes UTF-8 de `JSON.stringify(['prepara-qa-bootstrap:import:v3',id,pub,corpo,challenge])`, com o objeto exato enviado na mesma ordem. Usar o desafio da admissão confirmada ainda dentro dos seus 60 segundos. Se expirou, repetir challenge/admit com a mesma chave e concessão vigente antes de assinar de novo. Revogação, ausência de prova ou troca de titular impedem o acesso. A prova vincula a solicitação à chave atual e ao conteúdo consentido. O armazenamento anterior ao login não atesta autoria, identidade permanente da instalação ou gesto humano. A integração do gesto no navegador fica pendente.
+
+O servidor concilia por origem da concessão e tentativa. Um reenvio já incorporado devolve o estado atual, inclusive após conclusão em outro aparelho. O D1 grava o lote e o cursor em uma transação. Há até 160 entradas por lista V3 e apenas um rascunho pendente na conta. Conflito de resposta, origem ambígua, revisão desatualizada com alteração ou dois rascunhos pendentes retornam 409 sem importação parcial. Conservar a cópia local, reler e pedir confirmação de uma seleção compatível. A migração não apaga dados do navegador. Não fazer importação automática em outra admissão.
 
 ## Leitura de admissão
 
