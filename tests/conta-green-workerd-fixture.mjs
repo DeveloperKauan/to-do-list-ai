@@ -12,7 +12,7 @@ import {resolve,dirname,isAbsolute,join} from 'node:path';
 const MODO='somente-qa-conta-green-workerd';
 const origin='https://prepara-qa.invalid',team='prepara-synthetic-example',issuer='https://'+team+'.cloudflareaccess.com',certs=issuer+'/cdn-cgi/access/certs';
 const PIN={
- 'worker/index.mjs':'01bf167a4862dd9aa786fdcaec488a7e25da264e',
+ 'worker/index.mjs':'4737ffc4800908308410b995b4f591a32649b281',
  'worker/ledger-qa.mjs':'2abdd11634dc214f833641ffb6216f131d0c13a0',
  'worker/bootstrap.mjs':'SHA256:d211c0ed19c5c0ca6ed3d3963b42c9de27606db579745382b1ee87b50cbb4d7f'
 };

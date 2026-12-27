@@ -121,6 +121,9 @@ export default {async fetch(r,env){
     return reply([400,404,409].includes(e?.status)?e.status:503,{erro:'consulta_indisponivel'},{'X-Robots-Tag':'noindex, nofollow'});
    }
    const depois=await verificar();if(depois!==204)return reply(depois);
+   if(dto instanceof Uint8Array)return new Response(dto,{status:200,headers:{...common,
+    'Content-Type':'image/png','Content-Security-Policy':"default-src 'none'; sandbox",
+    'Cross-Origin-Resource-Policy':'same-origin','X-Robots-Tag':'noindex, nofollow'}});
    return reply(200,dto,{'X-Robots-Tag':'noindex, nofollow'});
   }
   if(cmd.kind.startsWith('progress/')){

@@ -1,5 +1,5 @@
 // Leitor assíncrono para um snapshot editorial privado e imutável importado em D1.
-// Sem entrypoint HTTP, escrita, acesso ao acervo de mídia ou decisão de autorização.
+// Sem entrypoint HTTP, escrita ou decisão de autorização. Mídia somente na ação explícita.
 import {TIPOS,FILTROS,DISC_FACETA,META,COND,COM_CORPO,TEXTOS,R_PUBLICADA,R_AUTORAL,R_VALIDIDADE,
   tipoResposta,R_PRED,limpar,proj,normal,erro,valida,idExato,ORDEM,CHAVE_BUSCA,filtroBase,opcoesRespostaValidas} from './banco-privado-comum.mjs';
 
@@ -7,6 +7,33 @@ const LIM_BUSCA=10000;
 const COL_META=META.split(', ');
 const META_ID='SELECT '+META+' FROM v_questoes WHERE '+COND+' AND id=?';
 const GATES='SELECT COUNT(*) n FROM v_questoes WHERE NOT ('+COND+') OR publicado IS NULL OR treino IS NULL OR pontuavel IS NULL OR qa_liberacao IS NULL OR tipo_representacao IS NULL OR tipo_representacao NOT IN ('+TIPOS.map(()=>'?').join(',')+')';
+// Só os dois papéis de imagem de enunciado presentes no acervo. SVG de resolução não entra.
+const MIDIA_TABELA="SELECT type FROM sqlite_master WHERE name='imagens'";
+const MIDIA_WHERE=` FROM imagens i WHERE i.questao_id=? AND i.publicado=0 AND i.treino=0 AND i.pontuavel=0
+ AND i.tipo IN ('ENUNCIADO_RASTER_PRIVADO','FIGURA_PARCIAL_PRIVADA') AND i.mime='image/png'
+ AND i.tamanho_bytes BETWEEN 45 AND 2097152 AND typeof(i.dados)='blob' AND length(i.dados)=i.tamanho_bytes
+ AND (i.alinea_id IS NULL OR EXISTS(SELECT 1 FROM alineas a WHERE a.id=i.alinea_id AND a.questao_id=i.questao_id))`;
+const IMG_LIST='SELECT i.id,i.alinea_id alinea,i.tipo,i.mime,i.alt'+MIDIA_WHERE+' ORDER BY i.alinea_id,i.tipo,i.id';
+const IMG_ONE='SELECT i.sha256,i.tamanho_bytes,i.dados'+MIDIA_WHERE+' AND i.id=? AND i.alinea_id IS ?';
+const idImagem=v=>typeof v==='string'&&/^[A-Za-z0-9][A-Za-z0-9._:-]{0,239}$/.test(v);
+function descrever(rows){
+ return rows.filter(r=>idImagem(r.id)&&(r.alinea===null||idImagem(r.alinea))).map(r=>({
+  id:r.id,alinea:r.alinea,tipo:r.tipo,mime:r.mime,
+  alt:typeof r.alt==='string'&&r.alt.length<=512&&!/[\x00-\x1f\x7f]/.test(r.alt)?limpar(r.alt):null}));
+}
+async function lerPNG(r){
+ // D1 devolve BLOB como array de bytes. O shim local também aceita Uint8Array.
+ const b=r.dados;
+ if(!(Array.isArray(b)||b instanceof Uint8Array)||!Number.isSafeInteger(r.tamanho_bytes)||r.tamanho_bytes!==b.length||
+   b.length<45||b.length>2097152||typeof r.sha256!=='string'||!/^[0-9a-f]{64}$/.test(r.sha256))throw erro(404);
+ const bytes=b instanceof Uint8Array?b:Uint8Array.from(b),v=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+ const w=v.getUint32(16),h=v.getUint32(20);
+ if(v.getUint32(0)!==0x89504e47||v.getUint32(4)!==0x0d0a1a0a||v.getUint32(8)!==13||v.getUint32(12)!==0x49484452||
+    !w||!h||w>8192||h>8192||w*h>16000000||v.getUint32(b.length-12)!==0||v.getUint32(b.length-8)!==0x49454e44)throw erro(404);
+ const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');
+ if(hash!==r.sha256)throw erro(404);
+ return bytes;
+}
 const TABELA_RESP="SELECT type FROM sqlite_master WHERE name='respostas'";
 const OPCOES='SELECT rotulo,texto FROM alternativas WHERE questao_id=? ORDER BY rotulo';
 const atualOpcional=m=>m.tipo_representacao==='CONDICIONAL_HOLD'?'SELECT rotulo,texto FROM alternativas WHERE questao_id=? AND 0':OPCOES;
@@ -74,12 +101,12 @@ export function criarConsultaBancoPrivadoD1(db){
   }
   return {total:uma(pagina[0]).n,limite,offset,facetas,linhas:pagina[1].map(metaSafe)};
  }
- async function contexto(id){
-  const [g,metas,tabelas]=await ler([gate(),req(META_ID,id),req(TABELA_RESP)]);
+ async function contexto(id,comMidia=false){
+  const [g,metas,tabelas,mt=[]]=await ler([gate(),req(META_ID,id),req(TABELA_RESP),...(comMidia?[req(MIDIA_TABELA)]:[])]);
   gates(g);
-  const m=uma(metas),t=uma(tabelas,false);
-  if(t&&t.type!=='table')throw erro(409);
-  return {m,tabela:!!t};
+  const m=uma(metas),t=uma(tabelas,false),img=uma(mt,false);
+  if((t&&t.type!=='table')||(img&&img.type!=='table'))throw erro(409);
+  return {m,tabela:!!t,midia:!!img};
  }
  function mesmos(rows,m){
   const atual=uma(rows);
@@ -94,23 +121,33 @@ export function criarConsultaBancoPrivadoD1(db){
  }
  async function detalhe(p){
   valida(p,['acao','id']);
-  const {m,tabela}=await contexto(idExato(p.get('id'))),id=m.id;
+  const {m,tabela,midia}=await contexto(idExato(p.get('id')),true),id=m.id;
   const vazio=Object.fromEntries(TEXTOS.map(k=>[k,null]));
   if(!COM_CORPO.has(m.tipo_representacao))return {questao:metaSafe(m),...vazio,alternativas:[],alineas:[],imagens:[],resolucao_disponivel:false};
   const rc=respostaCmd(m,tabela,false);
-  const [ms,aps,opts,children,rs=[]]=await ler([
+  const [ms,aps,opts,children,...rest]=await ler([
    req(META_ID,id),
    req('SELECT '+TEXTOS.join(',')+','+SOL_FLAG+' FROM questoes WHERE id=?',id),
    req(atualOpcional(m),id),
    req('SELECT id,rotulo,'+TEXTOS.join(',')+','+SOL_FLAG+' FROM alineas WHERE questao_id=? ORDER BY rotulo,id',id),
-   ...(rc?[rc]:[])
+   ...(rc?[rc]:[]),...(midia?[req(IMG_LIST,id)]:[])
   ]);
   const atual=mesmos(ms,m),a=uma(aps),opcoes=opcoesRaw(opts);
-  const temResp=await respostaCompat(atual,opcoes,uma(rs,false));
+  const temResp=await respostaCompat(atual,opcoes,rc?uma(rest[0],false):null);
   return {questao:metaSafe(atual),...selecionar(a,TEXTOS),resolucao_disponivel:!!a.resolucao_disponivel||temResp,
     alternativas:atual.tipo_representacao==='CONDICIONAL_HOLD'?[]:opcoes.map(proj),
     alineas:children.map(x=>({...selecionar(x,['id','rotulo',...TEXTOS]),resolucao_disponivel:!!x.resolucao_disponivel})),
-    imagens:[]};
+    imagens:midia?descrever(rest[rc?1:0]):[]};
+ }
+ async function imagem(p){
+  valida(p,['acao','id','imagem','escopo','alinea']);
+  const id=idExato(p.get('id')),i=p.get('imagem'),a=p.get('alinea');
+  if(!idImagem(i)||(a!==null&&!idImagem(a))||p.get('escopo')!=='enunciado')throw erro(400);
+  const {m,midia}=await contexto(id,true);
+  if(!midia||!COM_CORPO.has(m.tipo_representacao))throw erro(404);
+  const [ms,rows]=await ler([req(META_ID,id),req(IMG_ONE,id,i,a)]);
+  mesmos(ms,m);
+  return lerPNG(uma(rows));
  }
  async function resolucao(p){
   valida(p,['acao','id','alinea']);
@@ -135,7 +172,8 @@ export function criarConsultaBancoPrivadoD1(db){
   if(a==='listar')return listar(p);
   if(a==='detalhe')return detalhe(p);
   if(a==='resolucao')return resolucao(p);
-  // O export D1 não leva mídia; sem fallback a PDF, URL ou storage.
+  if(a==='imagem')return imagem(p);
+  // Sem fallback a PDF, URL ou storage.
   throw erro(400);
  };
 }

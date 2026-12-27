@@ -5,7 +5,7 @@ import {createRequire} from 'node:module';
 import {dirname,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {randomUUID,randomBytes,generateKeyPairSync,createHash,sign} from 'node:crypto';
-import {fixture} from './banco-privado-imagens-fixture.mjs';
+import {fixture,png} from './banco-privado-imagens-fixture.mjs';
 
 const worker=fileURLToPath(new URL('../pesquisa/cloudflare-conta-admissao-saida-qa-v2-3/worker/index.mjs',import.meta.url));
 const origin='https://prepara-qa.invalid',team='prepara-synthetic-example',issuer='https://'+team+'.cloudflareaccess.com';
@@ -86,7 +86,7 @@ test('Access QA + concessão existente + D1 editorial separado, positivo e 403',
   await progress.prepare("INSERT INTO progresso_sentinela VALUES('SENTINELA_PROGRESSO')").run();
   // Um banco editorial ainda não importado falha fechado; não cai no progresso.
   await expect(listar,ta,ga,503);
-  const d=fixture({comImagens:false});
+  const d=fixture();
   try{
    d.exec("CREATE TABLE fontes(questao_id TEXT,snapshot_sha256 TEXT); CREATE TABLE respostas(questao_id TEXT,tipo TEXT,letra TEXT,representacao TEXT,fonte_sha256 TEXT,opcoes_sha256 TEXT,autoridade_json TEXT,publicado INTEGER,treino INTEGER,pontuavel INTEGER);");
    d.prepare("INSERT INTO fontes VALUES(?,?)").run('q1',src);
@@ -107,7 +107,22 @@ test('Access QA + concessão existente + D1 editorial separado, positivo e 403',
   const lista=await expect(listar,ta,ga,200);assert.equal(lista.total,4);assert.equal(lista.linhas.length,4);
   const ficha=await expect(detalhe,ta,ga,200);
   assert.doesNotMatch(JSON.stringify(ficha),/"letra"|"resposta"|"solucao"|Solução fictícia/);
-  assert.equal(ficha.resolucao_disponivel,true);assert.deepEqual(ficha.imagens,[]);
+  assert.equal(ficha.resolucao_disponivel,true);assert.deepEqual(ficha.imagens.map(i=>i.id),['i-enun','i-fig-a']);
+  assert.doesNotMatch(JSON.stringify(ficha.imagens),/dados|sha256|SENTINELA|fonte\.invalid/);
+  const img=route+'?acao=imagem&id=q1&imagem=i-enun&escopo=enunciado';
+  await expect(img,ta,null,403);
+  await expect(img,tb,ga,403);
+  for(const path of [img,img.replace('i-enun','i-fig-a')+'&alinea=q1-a']){
+   const r=await req(path,ta,ga);assert.equal(r.status,200);
+   assert.equal(r.headers.get('content-type'),'image/png');assert.equal(r.headers.get('cache-control'),'private, no-store');
+   assert.equal(r.headers.get('x-content-type-options'),'nosniff');
+   assert.equal(r.headers.get('cross-origin-resource-policy'),'same-origin');assert.match(r.headers.get('content-security-policy'),/sandbox/);
+   assert.deepEqual(Buffer.from(await r.arrayBuffer()),png);
+  }
+  await expect(img.replace('i-enun','i-fig-a'),ta,ga,404);
+  await expect(img.replace('id=q1','id=q2'),ta,ga,404);
+  await expect(img.replace('i-enun','i-sol-pai'),ta,ga,404);
+  await expect(img.replace('id=q1','id=q2').replace('i-enun','i-bad-hash'),ta,ga,404);
   const r=await expect(resolucao,ta,ga,200);
   assert.deepEqual(r.resposta,{tipo,letra:'B',validade:'MODELO_AUTORAL_NAO_OFICIAL'});
   assert.deepEqual(r.imagens,[]);
@@ -118,7 +133,7 @@ test('Access QA + concessão existente + D1 editorial separado, positivo e 403',
   assert.deepEqual(await expect(detalhe,tb,gb,200),ficha); // editorial shared, not progress or account.
   assert.deepEqual(await expect('/_qa/conta/current',ta,ga,200),{status:'admissao_confirmada'});
   await expect('/_qa/conta/revoke',ta,ga,204);
-  await expect(listar,ta,ga,403);await expect(resolucao,ta,ga,403);
+  await expect(listar,ta,ga,403);await expect(resolucao,ta,ga,403);await expect(img,ta,ga,403);
   await expect(listar,tb,gb,200);assert.deepEqual(await expect('/_qa/conta/current',tb,gb,200),{status:'admissao_confirmada'});
   assert.deepEqual(await db.prepare('SELECT COUNT(*) n FROM questoes').first(),before);
   assert.equal(await progress.prepare('SELECT valor FROM progresso_sentinela').first('valor'),'SENTINELA_PROGRESSO');
