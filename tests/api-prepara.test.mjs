@@ -280,3 +280,35 @@ test('perfil privado A–D restringe resposta, revalida autorização e isola va
   vigente=true;
   assert.equal((await json(await app.post('/responder',resposta))).correcao.acertou,true);
 });
+
+test('avaliador divergente da chave autorizada falha sem gravar e permite resposta consistente',async t=>{
+  const local=await montar(t);
+  let diverge=true;
+  const app=await local.iniciar({fonte:{...fonte,avaliar(r,t){
+    const c=fonte.avaliar(r,t);
+    return diverge?{...c,acertou:!c.acertou,explicacao:'INTERNO_DIVERGENTE'}:c;
+  }}});
+  // O mesmo ID tem chaves B e C em ocorrências distintas. Cobrir erro nos dois sentidos.
+  const envios=[];
+  for (const item of [azul,rosa]) {
+    const inicio=await json(await app.post('',caminha(randomUUID(),item)));
+    const envio={recibo:inicio.recibo,alternativa:'B',chute:false};
+    envios.push(envio);
+    assert.deepEqual(await json(await app.post('/responder',envio),503),
+      {erro:'temporariamente_indisponivel'});
+    assert.deepEqual(await json(await app.post('/consultar',{recibo:inicio.recibo})),inicio);
+  }
+  const db=new DatabaseSync(local.db,{readOnly:true});
+  try {
+    const rows=db.prepare('SELECT digest,resultado,evento,respondida FROM tentativas').all();
+    assert.equal(rows.length,2);
+    assert.ok(rows.every(r=>Object.values(r).every(v=>v===null)));
+  } finally { db.close(); }
+  diverge=false;
+  for (const [i,envio] of envios.entries()) {
+    const r=await json(await app.post('/responder',envio));
+    assert.equal(r.correcao.acertou,i===0);
+    assert.equal(r.estado,'respondida');
+    assert.deepEqual(await json(await app.post('/responder',envio)),r);
+  }
+});

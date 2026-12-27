@@ -233,6 +233,10 @@ export function criarApi({
         }
         const {evento,correcao} = lote.corrigir({...recRef(row),tentativaId:row.recibo,
           em:new Date(ms).toISOString(),ambiente:'treino',dica:false,chute:corpo.chute},corpo.alternativa);
+        // O avaliador não pode contrariar a chave da ocorrência que foi aprovada.
+        if (correcao.estado!=='oficial' ||
+            correcao.acertou!==(politicas.get(chave(recRef(row))).gabarito===corpo.alternativa))
+          negar(503,'temporariamente_indisponivel');
         // Devolver apenas o feedback já autorizado, nunca entradas subjetivas ou metadados internos.
         return {evento,correcao:{estado:correcao.estado,acertou:correcao.acertou,
           explicacao:typeof correcao.explicacao==='string'?correcao.explicacao:null},digest,agora:ms};
