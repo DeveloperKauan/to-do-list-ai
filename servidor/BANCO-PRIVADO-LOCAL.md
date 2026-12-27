@@ -9,11 +9,11 @@ node servidor/banco-privado-local.mjs /caminho/para/prepara-banco-canonico-priva
 
 Abra a URL de loopback impressa. A página usa o visual verde atual e permite filtrar exame, edição, fase, dia, variante, disciplina, tipo de material e buscar tema, habilidade ou número. Abra uma ficha para ver somente o material textual disponível e use o botão para revelar a explicação. Alíneas ficam no pai; metadados, pendências visuais, condicionais e materiais textuais não atestados têm rótulos próprios. Não há gabarito, pontuação, treino, upload, conta ou persistência nesta consulta. O texto não substitui o original e uma ficha sem enunciado não é uma questão completa.
 
-O servidor escuta somente em 127.0.0.1, lê o arquivo em modo somente leitura e não serve o SQLite, imagens ou referências internas. É uma ferramenta editorial para execução local por operador autorizado, não uma autenticação/release pública. Não exponha a porta nem copie o conteúdo para assets estáticos.
+O servidor escuta somente em 127.0.0.1 e lê o arquivo em modo somente leitura. Se o banco escolhido possuir a tabela privada de imagens, a ficha recebe apenas descritores de rasters/figuras aprovados para consulta local; imagens autorais da resolução só aparecem pela ação explícita de resolução, com vínculo exato ao pai e à alínea. A ação `imagem` devolve somente PNG ou SVG autoral previamente selecionado, por identificador, escopo e cabeçalho local. Não disponibiliza o SQLite, arquivos de origem, nomes de caminho, hashes, chaves ou referências de custódia. Bancos legados sem imagens continuam textuais. Esta ferramenta editorial não é autenticação/release pública; não exponha a porta ou copie conteúdo para assets estáticos.
 
 Teste sintético:
 ```sh
-node --test tests/banco-privado-local.test.mjs
+node --test tests/banco-privado-local.test.mjs tests/banco-privado-imagens.test.mjs
 ```
 
 Para executar também o percurso Chromium, informe PREPARA_CHROMIUM com o caminho do executável (Playwright disponível no ambiente). O teste não usa material privado real.
