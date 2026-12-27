@@ -13,7 +13,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright, expect
 
-APP_SHA="9b25efa1f672fa4ef83582e83bda15b2f7ef3057"
+APP_SHA="0371ab67b823250ae7c2f98dcb0b36ac1ba6e424"
 BOOT_SHA="f05c0b5425dcd0ac9143e308ca019baa3b87f263"
 CLIENT_SHA="d2eb909e136c0ec97217f981f6c16cb005101709"
 

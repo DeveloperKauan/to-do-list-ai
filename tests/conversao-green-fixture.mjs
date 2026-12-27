@@ -9,7 +9,7 @@ import {criarCheckoutFixture} from '../servidor/checkout-fixture.mjs';
 const raiz=new URL('../',import.meta.url),ler=p=>readFileSync(new URL(p,raiz));
 const pinos=Object.freeze({
  'prepara/index.html':'cd2bb670522956c04531a588f36a3ed93e7759c0',
- 'prepara/app.js':'9b25efa1f672fa4ef83582e83bda15b2f7ef3057',
+ 'prepara/app.js':'0371ab67b823250ae7c2f98dcb0b36ac1ba6e424',
  'prepara/boot.js':'f05c0b5425dcd0ac9143e308ca019baa3b87f263',
  'prepara/demo.js':'270eeb5abbdc553359a6ff9236cb6c050ea14c9b',
  'prepara/state.js':'d9a90a527ff160f53cc8691760c9fa43dc0226f8',

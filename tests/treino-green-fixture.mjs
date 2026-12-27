@@ -11,7 +11,7 @@ import {criarLaboratorioTreinoFixture} from './treino-local-fixture.mjs';
 
 const pins=Object.freeze({
  'prepara/index.html':'cd2bb670522956c04531a588f36a3ed93e7759c0',
- 'prepara/app.js':'9b25efa1f672fa4ef83582e83bda15b2f7ef3057',
+ 'prepara/app.js':'0371ab67b823250ae7c2f98dcb0b36ac1ba6e424',
  'prepara/boot.js':'f05c0b5425dcd0ac9143e308ca019baa3b87f263',
  'prepara/demo.js':'270eeb5abbdc553359a6ff9236cb6c050ea14c9b',
  'prepara/state.js':'d9a90a527ff160f53cc8691760c9fa43dc0226f8',
@@ -32,14 +32,14 @@ const pins=Object.freeze({
  'tests/treino-green-client.js':'d2eb909e136c0ec97217f981f6c16cb005101709',
  'servidor/tentativas.mjs':'f464ce69825a6273f21df79618df7a308103e7c4',
  'servidor/tentativas-operacoes.mjs':'154a58ccf389d3a144387c5770ffc088add37ae3',
- 'servidor/api.mjs':'ed725a3d2193a49888c747a079b7228cf79f81d1',
+ 'servidor/api.mjs':'f1dc326dbf465ccb75a3c0c0bfeef515597bb271',
  'motor/integracao.mjs':'0b10a6c4bf4b9c270bc6ac3d90ca2872e01c36c7',
  'motor/plano-inicio-treino.mjs':'02c5cfbbcca91a7d266e0dec3564c26e6e32a350',
  'motor/simulado.mjs':'f3e17f444f6336e086e89bdd12f05358b1268796',
  'motor/aprendizado.mjs':'d7e9dfcd2986b0d3a960d44f70c3e44687f80f1f',
  'motor/caderno.mjs':'731aeabc165bae077cb42f2afd1f210c35740d8f',
  'motor/rubrica.mjs':'b47e063b4ac0fa729b4b996c1e03a3ae4f506b97',
- 'tests/fonte-ficticia.mjs':'0faea94f9ffff5906c511b45208752c1f2e6ba6b'
+ 'tests/fonte-ficticia.mjs':'fd6b50808217ff7bc6bdc20c49a61271e8e3243b'
 });
 const hash=b=>createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
 const tipo=p=>p.endsWith('.html')?'text/html; charset=utf-8':p.endsWith('.js')?'text/javascript; charset=utf-8':

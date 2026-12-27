@@ -10,7 +10,7 @@ const { montarTreinoFixture } = boot;
 const main = $('main');
 const dialog = $('#tutor');
 let page, context, options, toastTimer, acervo;
-let redacaoFixture = null, conversaoFixture = null;
+let redacaoFixture = null, conversaoFixture = null, jornadaConvidadaFixture = null;
 const has = (dict, key) => Object.hasOwn(dict, key);
 function toast(text) {
   clearTimeout(toastTimer);
@@ -67,6 +67,7 @@ function render() {
   acervo?.sair();
   redacaoFixture?.sair();
   conversaoFixture?.sair();
+  jornadaConvidadaFixture?.sair();
   const [route, id, ...subrota] = location.hash.slice(1).split('/');
   const retornoHistorico = page === 'historico' && route === 'progresso' ? context.attempt?.historicoId : null;
 
@@ -87,6 +88,9 @@ function render() {
     historico: 'Histórico de respostas',
     redacao: 'Redação',
   };
+  // Rota exclusivamente da bancada opt-in; o boot estático não a conhece.
+  if (jornadaConvidadaFixture && route === 'pratica-convidado' && !subrota.length && (id === undefined || id === 'historico'))
+    titles[route] = 'Prática de convidado · Bancada';
   page = has(titles, route) ? route : 'inicio';
   if (page === 'diagnostico' && state.run.length === diagnostic.length && !state.pending) page = 'resultado';
   if (page === 'resultado' && state.run.length !== diagnostic.length) page = 'painel';
@@ -128,7 +132,15 @@ function render() {
     redacao: writing,
   };
   document.title = (page === 'aula' ? context.l.title : titles[page]) + ' · Prepara';
-  frame({ aula: 'aulas', diagnostico: 'painel', resultado: 'painel', historico: 'progresso' }[page] || page);
+  frame(page === 'pratica-convidado' && id === 'historico' ? 'progresso' :
+    ({ aula: 'aulas', diagnostico: 'painel', resultado: 'painel', historico: 'progresso', 'pratica-convidado': 'questoes' }[page] || page));
+  if (page === 'pratica-convidado') {
+    $('header [data-act="tutor"]')?.remove();
+    $('footer span').textContent = 'Bancada convidado · Questões fictícias · Sem nota';
+    main.innerHTML = '<div class="wrap workspace"></div>';
+    jornadaConvidadaFixture.montar({ raiz: main.firstElementChild, historico: id === 'historico' });
+    return;
+  }
   if (page === 'historico') {
     $('header [data-act="tutor"]')?.remove();
     $('footer span').textContent = 'Histórico de exemplos · Só leitura';
@@ -179,6 +191,8 @@ function render() {
   main.innerHTML =
     page === 'inicio' ? content[page]() : `<div class="wrap workspace">${content[page]()}</div>`;
   if (redacaoFixture && (page === 'painel' || page === 'redacao')) redacaoFixture.montar({ pagina: page, raiz: main });
+  if (jornadaConvidadaFixture && ['inicio', 'painel', 'exemplos', 'progresso'].includes(page))
+    jornadaConvidadaFixture.montarEntrada({ pagina: page, raiz: main });
   if (page === 'historico') {
     const h = main.querySelector('h1');
     h.tabIndex = -1;
@@ -437,6 +451,13 @@ if (montarTreinoFixture === null) {
     conversaoFixture = boot.montarConversaoFixture();
     if (!conversaoFixture || typeof conversaoFixture.montar !== 'function' || typeof conversaoFixture.sair !== 'function')
       throw new TypeError('Fixture de conversão inválida');
+  }
+  // Só o launcher de QA fornece a fonte sintética de convidado.
+  if (boot.montarJornadaConvidadaFixture !== undefined && boot.montarJornadaConvidadaFixture !== null) {
+    if (typeof boot.montarJornadaConvidadaFixture !== 'function') throw new TypeError('Fixture de convidado inválida');
+    jornadaConvidadaFixture = boot.montarJornadaConvidadaFixture();
+    if (!jornadaConvidadaFixture || ['montar', 'montarEntrada', 'sair'].some(k => typeof jornadaConvidadaFixture[k] !== 'function'))
+      throw new TypeError('Fixture de convidado inválida');
   }
   iniciarDemonstracao();
 }
