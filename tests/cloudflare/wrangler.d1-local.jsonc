@@ -1,0 +1,8 @@
+{
+  "compatibility_date": "2026-12-17",
+  "workers_dev": false,
+  "preview_urls": false,
+  "d1_databases": [
+    { "binding": "QA_D1", "database_name": "prepara-jornada-local" }
+  ]
+}
