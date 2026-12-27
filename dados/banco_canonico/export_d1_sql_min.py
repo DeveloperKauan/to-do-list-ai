@@ -9,7 +9,37 @@ from pathlib import Path
 import sqlite3
 import sys
 
-ORDER = ("provas", "questoes", "alternativas", "alineas", "fontes", "respostas", "imagens")
+ORDER = ("provas", "questoes", "alternativas", "alineas", "fontes", "respostas", "imagens",
+         "tri_item_parametro_documental", "tri_item_exclusao_documental",
+         "propostas_redacao", "criterios_redacao_consulta")
+# Extensões documentais opcionais. Apenas o contrato de metadados selado;
+# uma coluna futura (inclusive dado de aluno) não entra por coincidência de nome.
+OPTIONAL_METADATA_COLUMNS = {
+    "tri_item_parametro_documental": (
+        "questao_id", "co_item", "co_prova", "co_posicao_inep", "tp_lingua_inep",
+        "codigo_habilidade", "nu_param_a_original", "nu_param_b_original",
+        "nu_param_c_original", "fonte_item_sha256", "fonte_dic_sha256", "fonte_commit",
+    ),
+    "tri_item_exclusao_documental": (
+        "questao_id", "co_item", "co_prova", "co_posicao_inep", "tp_lingua_inep",
+        "in_item_aban", "anulada_publica_catalogo_na_observacao",
+        "fonte_item_sha256", "fonte_dic_sha256", "fonte_commit",
+    ),
+    "propostas_redacao": (
+        "id", "exame", "edicao", "ano_aplicacao", "serie", "fase", "dia",
+        "aplicacao", "caderno_id", "proposta", "data_aplicacao", "data_prevista_no_edital",
+        "titulo_exato", "tema_resumo", "formato", "estado", "fonte_json", "catalogo_sha256",
+        "correcao_habilitada", "pontuacao_habilitada", "treino_habilitado", "publicado",
+    ),
+    "criterios_redacao_consulta": (
+        "exame", "edicao_referencia", "fonte", "formato", "dimensoes_resumidas_json",
+        "limite", "catalogo_sha256", "correcao_habilitada", "pontuacao_habilitada", "publicado",
+    ),
+}
+OPTIONAL_METADATA_GATES = {
+    "propostas_redacao": ("correcao_habilitada", "pontuacao_habilitada", "treino_habilitado", "publicado"),
+    "criterios_redacao_consulta": ("correcao_habilitada", "pontuacao_habilitada", "publicado"),
+}
 MAX_SQL_BYTES = 100_000
 
 def ident(s):
@@ -47,6 +77,18 @@ def export_sqlite(source, target):
         tables = {name: sql for typ,name,_,sql in schemas if typ=="table"}
         if not set(ORDER[:5]) <= tables.keys() or not tables.keys() <= set(ORDER):
             raise ValueError("Unexpected schema; do not silently export an unrecognized table")
+        for t, allowed in OPTIONAL_METADATA_COLUMNS.items():
+            if t not in tables:
+                continue
+            # table_xinfo inclui colunas geradas/ocultas: jamais exportar um
+            # esquema diferente; a fonte continua sendo o snapshot autorizado.
+            actual = tuple(row[1] for row in c.execute("PRAGMA table_xinfo("+ident(t)+")"))
+            if actual != allowed:
+                raise ValueError("Unexpected documentary metadata columns")
+            gates = OPTIONAL_METADATA_GATES.get(t, ())
+            if gates and c.execute("SELECT count(*) FROM "+ident(t)+" WHERE "+
+                                   " OR ".join(ident(g)+" IS NOT 0" for g in gates)).fetchone()[0]:
+                raise ValueError("Source documentary metadata gates not zero")
         if c.execute("SELECT count(*) FROM questoes WHERE publicado!=0 OR treino!=0 OR pontuavel!=0 OR qa_liberacao!=0").fetchone()[0]:
             raise ValueError("Source question gates not zero")
         for t in ("respostas", "imagens"):
