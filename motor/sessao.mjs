@@ -1,5 +1,7 @@
 // Servidor local. Este módulo decide apenas o próximo passo; não pontua nem persiste.
 const HORA = 3_600_000;
+// Um localizador pode se repetir entre edições. Só o trio identifica a ocorrência.
+const chaveOcorrencia = ({id, versao, ocorrencia}) => JSON.stringify([id, versao, ocorrencia]);
 const campos = ['disciplina', 'assunto', 'habilidade'];
 const texto = v => typeof v === 'string' && !!v.trim();
 const positivo = n => Number.isSafeInteger(n) && n > 0;
@@ -30,7 +32,7 @@ function selecionar(itens, trilha, prova) {
           o.correcao !== 'oficial' || o.resolucao !== 'revisada' ||
           o.classificacao !== 'revisada' || o.trilhas.length !== 1) continue;
       const {ocorrencia, versao} = o;
-      opcoes.set(ocorrencia, {id, ocorrencia, versao, segundos});
+      opcoes.set(chaveOcorrencia(o), {id, ocorrencia, versao, segundos});
     }
   }
   return {opcoes, exposicoes};
@@ -57,7 +59,7 @@ function reconstruir(tentativas, {opcoes, exposicoes}, vistos, agora, intervalo)
     if (passo.etapa === 'revisao' && exposicoes.has(t.id)) {
       passo.aPartirDe = em + intervalo;
     }
-    const o = opcoes.get(t.ocorrencia);
+    const o = opcoes.get(chaveOcorrencia(t));
     if (!o || o.id !== t.id || o.versao !== t.versao || t.correcao !== 'oficial' ||
         (t.classificacao != null && t.classificacao !== 'revisada') ||
         typeof t.acertou !== 'boolean') continue;

@@ -158,6 +158,8 @@ function alternativas(raw){
     if(!x||x.id!=='ABCDE'[i]||!texto(x.texto,3000))return null;
     r.push(Object.freeze(x));
   }
+  // Mesma regra de unicidade do material objetivo em servidor/api.mjs.
+  if(new Set(r.map(o=>o.texto.normalize('NFC'))).size!==r.length)return null;
   return Object.freeze(r);
 }
 // 'preparar' é executor privado de fixture em memória, não um endpoint,

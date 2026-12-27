@@ -129,9 +129,11 @@ export function proximoEstudo(caderno, agora, ocorrencias) {
   const quando = instante(agora);
   const {vistos} = indice(caderno);
   const elegiveis = ocorrencias?.filter(o => o.correcao === 'oficial' && o.tipo === 'objetiva');
-  const porOcorrencia = new Map(elegiveis?.map(o => [o.ocorrencia, o]));
+  // Preservar o agrupamento do histórico por item e versão, mas localizar a variante exata.
+  const chaveOcorrencia = o => JSON.stringify(referencia(o));
+  const porOcorrencia = new Map(elegiveis?.map(o => [chaveOcorrencia(o), o]));
   for (const r of listarRevisoes(caderno)) {
-    const origem = porOcorrencia.get(r.ocorrencia);
+    const origem = porOcorrencia.get(chaveOcorrencia(r));
     if (elegiveis && (!origem || chave(origem) !== chave(r))) continue; // Não redirecionar para versão diferente ou anulada.
     if (r.para > quando) return {estado:'agendada', para:r.para};
     const trilha = origem?.classificacao === 'revisada' ? origem.trilhas[0] : null;

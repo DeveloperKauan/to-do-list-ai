@@ -84,6 +84,11 @@ function banco(t,{marca=true,foraFixture=false,anomalia=null}={}){
   if(anomalia==='ano_2025_2026')db.exec('UPDATE caderno SET ano_aplicacao=2026');
   if(anomalia==='ano_2020_correto')db.exec('UPDATE caderno SET edicao=2020,ano_aplicacao=2021');
   if(anomalia==='ano_2020_incorreto')db.exec('UPDATE caderno SET edicao=2020,ano_aplicacao=2020');
+  if(anomalia==='duplicada'||anomalia==='equivalente_nfc'){
+    const repetidas=structuredClone(ops);
+    repetidas[4].texto=anomalia==='duplicada'?ops[0].texto:ops[0].texto.normalize('NFD');
+    db.prepare('UPDATE questao SET alternativas_json=? WHERE nominal_id=?').run(JSON.stringify(repetidas),ID.figura);
+  }
   db.exec('PRAGMA query_only=ON');
   return db;
 }
@@ -265,4 +270,22 @@ test('identidade regular azul exige C1/D1, C7/D2, posições/idiomas próprios e
   const {criar}=montar(t,{anomalia:'ano_2020_correto'}),a=criar();
   assert.ok(a.buscar().itens.every(x=>x.edicao===2020&&x.anoAplicacao===2021));
   assert.throws(()=>a.buscar({filtros:{caderno:[6]}}));
+});
+
+test('alternativas equivalentes fecham detalhe e apoios sem apagar a referência documental',t=>{
+  for(const anomalia of ['duplicada','equivalente_nfc']){
+    const {criar,grants,g,sql}=montar(t,{anomalia});
+    grants.set(ID.figura,g(ID.figura,{contextos:[solo],midias:[fig]}));
+    const a=criar();
+    assert.ok(a.buscar().itens.some(i=>i.id===ID.figura));
+    assert.equal(a.lerQuestao(ID.texto).situacao,'fixture');
+    const inicio=sql.length;
+    const negado={situacao:'indisponivel',dados:null};
+    assert.deepEqual(a.lerQuestao(ID.figura),negado);
+    assert.deepEqual(a.lerContexto(ID.figura,solo),negado);
+    assert.deepEqual(a.lerImagem(ID.figura,fig),negado);
+    for(const etapa of ['como_comecar','dica_1','dica_2','resolucao'])
+      assert.deepEqual(a.lerApoio(ID.figura,etapa),negado);
+    assert.equal(sql.slice(inicio).some(s=>/SELECT (como_comecar|dicas_json|resolucao)/.test(s)),false);
+  }
 });
