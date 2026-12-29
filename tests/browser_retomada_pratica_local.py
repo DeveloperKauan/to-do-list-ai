@@ -24,13 +24,15 @@ def entrada(pg):
 
 
 def painel(pg):
-    nav(pg,'Painel').press('Enter')
+    nav(pg,'Hoje').press('Enter')
     pg.wait_for_url('**/#painel')
     expect(pg.locator('main h1')).to_have_text('Bora estudar?')
 
 
 def planejar(pg):
-    nav(pg,'Planejar').press('Enter')
+    nav(pg,'Planejar').press('Enter');pg.wait_for_url('**/#planejamento')
+    expect(pg.locator('main h1')).to_have_text('Planejamento')
+    pg.get_by_role('link',name='Planejar minha semana',exact=True).press('Enter')
     pg.wait_for_url('**/#planejar')
     expect(pg.locator('main h1')).to_have_text('Planeje sua semana.')
 

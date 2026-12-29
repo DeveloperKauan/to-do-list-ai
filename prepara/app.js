@@ -3,6 +3,8 @@ import { state, fresh, save, load, persistent, diagnostic, record, overview, ten
 import { $, safe, frame, home, action } from './ui.js';
 import { dashboard, hasFirstDiagnosticDraft, praticasEmAndamento, catalog, matches, lesson, progress, writing, words, filters } from './workspace.js';
 import { practice, tutorContent } from './practice.js';
+import * as S from './estudos.js';
+import { telas, iniciarTelas, versoesRedacao, temaRedacao } from './telas.js';
 
 const main = $('main');
 const dialog = $('#tutor');
@@ -58,10 +60,11 @@ function render() {
   const retornoHistorico = page === 'historico' && route === 'progresso' ? context.attempt?.historicoId : null;
 
   if (dialog.open) dialog.close();
+  if ($('#ficha').open) $('#ficha').close();
   context = {};
   const titles = {
+    ...Object.fromEntries(Object.entries(telas).map(([rota, [nome]]) => [rota, nome])),
     inicio: 'Cursinho para o vestibular',
-    painel: 'Meu painel',
     planejar: 'Meu plano semanal',
     aulas: 'Aulas',
     aula: 'Aula',
@@ -103,7 +106,6 @@ function render() {
       return home(state.answers.length || state.read.length || etapa === 'concluida',
         hasFirstDiagnosticDraft(), etapa === 'em-andamento', praticasEmAndamento());
     },
-    painel: () => dashboard(),
     resultado: () => dashboard(true),
     aulas: () => catalog(false),
     exemplos: () => catalog(true),
@@ -112,10 +114,12 @@ function render() {
     diagnostico: () => practice(context),
     progresso: progress,
     historico: () => context.attempt ? practice(context) : '<div class="narrow"><h1>Tentativa indisponível</h1><p role="alert">Este registro não está disponível nesta versão da demonstração. Nenhuma nova tentativa foi registrada.</p><a class="btn outline" href="#progresso">Voltar ao histórico</a></div>',
-    redacao: writing,
+    redacao: () => writing(temaRedacao()) + versoesRedacao(),
+    ...Object.fromEntries(Object.entries(telas).map(([rota, [, desenhar]]) => [rota, desenhar])),
   };
   document.title = (page === 'aula' ? context.l.title : titles[page]) + ' · Prepara';
-  frame({ aula: 'aulas', diagnostico: 'painel', resultado: 'painel', historico: 'progresso' }[page] || page);
+  frame({ aula: 'cursos', aulas: 'cursos', exemplos: 'questoes', questao: 'questoes', diagnostico: 'painel', resultado: 'painel', historico: 'progresso', planejar: 'planejamento' }[page] || page,
+    { nome: S.dados.perfil.nome.split(' ')[0] });
   if (page === 'historico') {
     $('header [data-act="tutor"]')?.remove();
     $('footer span').textContent = 'Histórico de exemplos · Só leitura';
@@ -177,6 +181,18 @@ function render() {
   main.focus({ preventScroll: true });
   if (route === 'metodo') $('#metodo').scrollIntoView();
   else window.scrollTo(0, 0);
+}
+// Redesenha a tela atual depois de um registro, sem perder rolagem nem foco.
+function redesenhar() {
+  const route = location.hash.slice(1).split('/')[0];
+  if (!Object.hasOwn(telas, route) && route !== 'redacao') return render();
+  const a = document.activeElement;
+  const seletor = a?.id ? '#' + CSS.escape(a.id)
+    : ['do', 'muda', 'busca'].filter((k) => a?.dataset?.[k]).map((k) =>
+      `[data-${k}="${CSS.escape(a.dataset[k])}"]` + (a.dataset.arg !== undefined ? `[data-arg="${CSS.escape(a.dataset.arg)}"]` : ''))[0];
+  const conteudo = route === 'redacao' ? writing(temaRedacao()) + versoesRedacao() : telas[route][1]();
+  main.innerHTML = `<div class="wrap workspace quieto">${conteudo}</div>`;
+  if (seletor && !$('#ficha').open) main.querySelector(seletor)?.focus({ preventScroll: true });
 }
 function showPractice() {
   main.querySelector('.workspace').innerHTML = practice(context);
@@ -389,5 +405,6 @@ document.addEventListener('keydown', (e) => {
   }
 });
 load();
+iniciarTelas({ avisar: toast, desenhar: redesenhar, rotaAtual: () => location.hash.slice(1).split('/')[0] });
 window.addEventListener('hashchange', render);
 render();

@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#fffbf3" />
+    <meta name="theme-color" content="#f6f5f1" />
     <meta
       name="description"
-      content="Consulte provas do Enem por ano, disciplina, assunto e habilidade. Experimente a rodada de questões de exemplo do Prepara."
+      content="Organize seus estudos, revise no dia certo, treine com simulados e consulte provas do Enem e do Provão no Prepara."
     />
     <link rel="icon" href="assets/miolo.svg" />
     <link rel="preload" href="assets/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin />
@@ -24,6 +24,10 @@
     </main>
     <footer></footer>
     <dialog id="tutor" aria-labelledby="tutor-title"></dialog>
+    <dialog id="ficha" aria-labelledby="ficha-titulo"></dialog>
+    <a id="cronometro" href="#tempo" hidden></a>
+    <a id="prova-aberta" href="#simulados" hidden>Simulado em andamento · voltar</a>
+    <button type="button" id="desfazer" data-do="desfazer" hidden>Desfazer exclusão</button>
     <div id="toast" role="status"></div>
   </body>
 </html>

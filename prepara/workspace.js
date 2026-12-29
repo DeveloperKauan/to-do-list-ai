@@ -50,7 +50,8 @@ export function praticasEmAndamento() {
   // Ordem estável do catálogo, nunca uma suposição sobre a mais recente.
   return bank.filter(praticaEmAndamento).map(q => ({ id: q.id, titulo: topics[q.topic].title }));
 }
-export function dashboard(result = false) {
+// Painel "o que praticar agora" da demonstração, com os atalhos de retomada em volta.
+export function sugestao(result = false) {
   const list = overview();
   const main = list[0];
   const firstDraft = hasFirstDiagnosticDraft();
@@ -71,18 +72,21 @@ export function dashboard(result = false) {
     dica: 'A última tentativa teve acerto e uma dica registrada. Você pode tentar de novo.',
     acerto: 'Os exemplos desta prévia já foram acertados na última tentativa. Escolha um para rever.',
   }[main.stage];
-  return `<div class="between lead"><div>${kicker(result ? 'Rodada de exemplo' : 'Meu cursinho', 'graduation-cap')}<h1>${result ? 'Você acertou ' + n + ' de ' + diagnostic.length + ' exemplos.' : 'Bora estudar?'}</h1></div>
- ${result ? link('painel', 'Meu painel', 'arrow-up-right', 'outline small') : link('planejar', 'Planejar minha semana', 'list-checks', 'outline small')}</div>
- <div class="layout">
- <div class="stack">
- ${rodadaEmCurso ? '' : blocoPraticas}
- <section class="focus panel">
+  const foco = `<section class="focus panel">
  <div>${kicker(showDiagnostic ? (started ? 'Em andamento' : 'Comece aqui') : 'Sugestão de prática', 'target')}
  <h2>${showDiagnostic ? (started ? 'Retome de onde parou.' : 'Experimente a rodada.') : reviewAll ? 'Escolha o que rever.' : main.title}</h2>
  <p>${showDiagnostic ? (state.pending ? 'Sua correção está aberta. Continue para ver o próximo passo.' : firstDraft ? 'Sua primeira questão está em andamento. Nenhuma resposta da rodada foi conferida ainda.' : started ? state.run.length + ' de ' + diagnostic.length + ' exemplos respondidos. Seu próximo assunto é ' + topics[diagnostic[state.run.length].topic].title + '.' : 'Responda um exemplo por disciplina e acompanhe as correções.') : practiceReason}</p>
  ${showDiagnostic ? '' : '<p class="fine">A sugestão considera exemplos ainda não respondidos e a última resposta dos demais, inclusive fora da rodada. Não mede domínio.</p>'}
- ${showDiagnostic ? link('diagnostico', firstDraft ? 'Retomar primeira questão' : started ? 'Continuar diagnóstico' : 'Fazer diagnóstico') : link(practiceRoute, practiceLabel)}</div>${mascot}</section>
- ${rodadaEmCurso ? blocoPraticas : ''}
+ ${showDiagnostic ? link('diagnostico', firstDraft ? 'Retomar primeira questão' : started ? 'Continuar diagnóstico' : 'Fazer diagnóstico') : link(practiceRoute, practiceLabel)}</div>${mascot}</section>`;
+  return { list, main, any, n, showDiagnostic, html: `${rodadaEmCurso ? '' : blocoPraticas}${foco}${rodadaEmCurso ? blocoPraticas : ''}` };
+}
+export function dashboard(result = false) {
+  const { list, main, any, n, showDiagnostic, html } = sugestao(result);
+  return `<div class="between lead"><div>${kicker(result ? 'Rodada de exemplo' : 'Meu cursinho', 'graduation-cap')}<h1>${result ? 'Você acertou ' + n + ' de ' + diagnostic.length + ' exemplos.' : 'Bora estudar?'}</h1></div>
+ ${result ? link('painel', 'Meu painel', 'arrow-up-right', 'outline small') : link('planejar', 'Planejar minha semana', 'list-checks', 'outline small')}</div>
+ <div class="layout">
+ <div class="stack">
+ ${html}
  ${
    result
      ? report()
@@ -187,9 +191,9 @@ export function progress() {
    .join('')}${link('exemplos', 'Abrir questões de exemplo', 'arrow-right', 'plain')}</section>
  <section class="panel"><h3>Meus dados</h3>${remember()}${action('reset', 'Apagar progresso da demonstração', 'trash-2', 'plain')}</section></aside></div>`;
 }
-export function writing() {
+export function writing(tema = essayTopic) {
   return `${title('Laboratório de escrita', 'Redação', 'Escreva no seu ritmo e use o roteiro do Miolo para revisar.', 'notebook-pen')}
- <div class="layout"><article class="panel"><label for="essay">${kicker('Tema de prática', 'pencil')}<span class="topic">${essayTopic}</span></label><textarea rows="14" maxlength="6000" id="essay" placeholder="Escreva seu texto aqui…">${safe(state.essay)}</textarea><div class="between"><small id="count">${words()}</small>${action('download', 'Baixar texto', 'download', 'plain')}</div></article>
+ <div class="layout"><article class="panel"><label for="essay">${kicker('Tema de prática', 'pencil')}<span class="topic">${tema}</span></label><textarea rows="14" maxlength="6000" id="essay" placeholder="Escreva seu texto aqui…">${safe(state.essay)}</textarea><div class="between"><small id="count">${words()}</small>${action('download', 'Baixar texto', 'download', 'plain')}</div></article>
  <aside class="stack"><section class="panel peach">${kicker('Revisão guiada', 'list-checks')}<h3>Releia seu texto</h3>
  ${['Apresentei minha posição?', 'Expliquei como o exemplo sustenta a ideia?', 'Liguei os parágrafos?', 'Retomei a tese na conclusão?'].map((t, i) => `<label class="check"><input type="checkbox" data-check="${i}" ${state.checks.includes(i) ? 'checked' : ''}>${t}</label>`).join('')}
  ${tutorButton()}</section>${remember()}</aside></div>`;

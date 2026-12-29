@@ -48,7 +48,15 @@ MONITOR = """
 
 
 def nav(pg, nome):
-    return pg.get_by_role('navigation', name='Cursinho', exact=True).get_by_role('link', name=nome, exact=True)
+    # Cinco áreas no menu; as demais páginas são abas dentro da área.
+    area = {'Progresso': 'Revisar', 'Questões': 'Praticar', 'Redação': 'Praticar'}.get(nome)
+    menu = pg.get_by_role('navigation', name='Cursinho', exact=True)
+    if not area:
+        return menu.get_by_role('link', name=nome, exact=True)
+    aba = pg.get_by_role('navigation', name='Seção', exact=True).get_by_role('link', name=nome, exact=True)
+    if not aba.count():
+        menu.get_by_role('link', name=area, exact=True).click()
+    return aba
 
 
 def estado(pg):
@@ -72,11 +80,14 @@ def abrir(pg, do_painel=False):
     # render do Painel, não só o hash, antes de focar/ativar o link novo.
     pg.wait_for_url('**/#painel')
     expect(pg.locator('main h1')).to_have_text('Bora estudar?')
-    expect(nav(pg, 'Painel')).to_have_attribute('aria-current', 'page')
+    expect(nav(pg, 'Hoje')).to_have_attribute('aria-current', 'page')
     if do_painel:
         pg.get_by_role('link', name='Planejar minha semana', exact=True).press('Enter')
     else:
         nav(pg, 'Planejar').press('Enter')
+        pg.wait_for_url('**/#planejamento')
+        expect(pg.locator('main h1')).to_have_text('Planejamento')
+        pg.get_by_role('link', name='Planejar minha semana', exact=True).press('Enter')
     pg.wait_for_url('**/#planejar')
     expect(pg.locator('main h1')).to_have_text('Planeje sua semana.')
     expect(pg.locator('main h1')).to_be_focused()

@@ -84,6 +84,7 @@ def check(browser, origin, width, reduced):
         first.tap()
         assert first.locator("input").is_checked()
     page.locator('.narrow [href="#painel"]').click()
+    page.locator('nav [href="#simulados"]').click()
     page.locator('nav [href="#questoes"]').click()
     page.get_by_role('link', name='Treinar com os exemplos da demonstração').click()
     select = page.locator("#subject")
